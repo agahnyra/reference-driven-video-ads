@@ -1,0 +1,77 @@
+{
+  "version": "1.2",
+  "description": "DFD 8.0 Generate Visual (UC14, F6): frame candidates from library clips, frame observations, code frame score, headline checks and layout templates per format (C3).",
+  "items": {
+    "aspect_ratios": {
+      "value": ["9:16", "4:5", "16:9"],
+      "source": "design decision",
+      "ref": "C3 (P1, P3: 4:5 and occasionally 16:9 besides 9:16); default formats generated for one visual request; sizes in render.json -> formats"
+    },
+    "candidates": {
+      "value": {
+        "roles": ["hook", "closing"],
+        "min_role_score": 3.0,
+        "top_k": 5,
+        "one_per_source_shot": true
+      },
+      "source": "design decision",
+      "ref": "T3.4 role scores, T3.5 candidate threshold (RS >= 3.0, five best). A static ad has to stop the scroll (hook) and show the product and brand (closing); a clip is ranked by the higher of the two role scores"
+    },
+    "frame_time": {
+      "value": {
+        "mode": "evidence",
+        "fallback": "clip_middle"
+      },
+      "source": "design decision",
+      "ref": "R8 indicator rationale timestamps (CLIP.rationales[f].at_sec): the frame is taken at the observed moment of the role's first listed evidence feature (selection.json -> in_point.evidence_features), else at the middle of the clip"
+    },
+    "min_mean_luma": {
+      "value": 40,
+      "source": "design decision",
+      "ref": "dark-frame filter (8-bit mean luma, 0-255); fades and transitions start some clips with dark frames; if every candidate is dark, none is dropped"
+    },
+    "frame_score": {
+      "value": {
+        "product_visible": {"yes": 1.0, "no": 0.0},
+        "sharp": {"yes": 1.0, "no": 0.0},
+        "text_free_area": {"top": 1.0, "bottom": 1.0, "none": 0.0},
+        "ui_clutter": {"low": 1.0, "medium": 0.5, "high": 0.0},
+        "tie_break": "role_score"
+      },
+      "source": "design decision",
+      "ref": "code turns the model's fixed-answer frame observations into a frame score (CLAUDE.md §3: the model never picks); product understood at a glance (Elsen et al., 2016) -> product_visible; readable headline needs a free area; ties broken by the clip's role score"
+    },
+    "headline": {
+      "value": {
+        "max_chars": 40,
+        "max_words": 7
+      },
+      "source": "platform practice",
+      "ref": "headline readable on a phone at a glance (Elsen et al., 2016: ads are judged within a fraction of a second); claim terms from selection.json -> claim_terms (R9)"
+    },
+    "claim_match": {
+      "value": {"en": "word", "tr": "stem"},
+      "source": "design decision (R9: Turkish is agglutinative, a claim term takes case, possessive and copula suffixes, e.g. kalıcı → kalıcıdır, garanti → garantili, so a Turkish term matches as a word start; English terms keep the whole-word match) (Ç-35)",
+      "ref": "F6 design (visual headline claim check: every language's selection.json claim_terms are checked, language-aware lower case, Unicode word boundaries)"
+    },
+    "cta_source": {
+      "value": "brief_first",
+      "source": "design decision (Ç-19)",
+      "ref": "BRIEF.cta_text if set, else the model's CTA; the model's suggestion is always kept in the visual report"
+    },
+    "cta_max_chars": {
+      "value": 24,
+      "source": "platform practice",
+      "ref": "CTA button text length"
+    },
+    "layouts": {
+      "value": {
+        "9:16": {"headline_scale": 1.25, "headline_gap_share": 0.02, "margin_share": 0.06, "cta_scale": 1.0, "cta_y_share": 0.84, "logo_width_share": 0.28},
+        "4:5": {"headline_scale": 1.15, "headline_gap_share": 0.025, "margin_share": 0.06, "cta_scale": 1.0, "cta_y_share": 0.84, "logo_width_share": 0.24},
+        "16:9": {"headline_scale": 1.0, "headline_gap_share": 0.03, "margin_share": 0.06, "cta_scale": 0.9, "cta_y_share": 0.82, "logo_width_share": 0.16}
+      },
+      "source": "design decision (Ç-18: no layout field in D6; templates kept in settings, D8)",
+      "ref": "DFD 8.0 Layout template (canvas sizes in render.json formats; the headline box goes to the free area the model observed, the CTA button near the bottom above the channel safe zone, the logo above the CTA; headline and CTA styles from text_styles.json and end_cards.json through the project brand kit)"
+    }
+  }
+}

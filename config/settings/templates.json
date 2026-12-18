@@ -1,0 +1,1333 @@
+{
+  "version": "2.14",
+  "description": "Channels and output templates (R1, R7) and goal-adaptive structures (F3x-3). Values are design decisions / platform practice; an approved reference profile wins over the goal structure, the channel template is the fallback. F3x-4 (v2.1): a concept library on top of the goal structures and a music beat grid for slot lengths.",
+  "items": {
+    "channels": {
+      "value": [
+        "instagram_reels",
+        "facebook_reels",
+        "reddit",
+        "x",
+        "meta_ads"
+      ],
+      "source": "design decision (report §1.5: Meta Ad Library, Reddit, X; vertical short video)",
+      "ref": "§1.5, R1"
+    },
+    "output_resolution": {
+      "value": {
+        "9:16": [
+          1080,
+          1920
+        ]
+      },
+      "source": "platform practice",
+      "ref": "R7"
+    },
+    "proxy_height": {
+      "value": 720,
+      "source": "design decision (report §3.3.1: 720p proxy for the model)",
+      "ref": "§3.3.1"
+    },
+    "default_role_sequence": {
+      "value": [
+        "hook",
+        "establishing",
+        "feature",
+        "usage",
+        "climax",
+        "closing"
+      ],
+      "source": "Quesenberry and Coolsen (2014), five-act form adapted with a hook (design decision)",
+      "ref": "§3.3.3"
+    },
+    "default_slot_range_sec": {
+      "value": {
+        "hook": [
+          1.0,
+          3.0
+        ],
+        "establishing": [
+          1.5,
+          4.0
+        ],
+        "feature": [
+          1.5,
+          4.0
+        ],
+        "usage": [
+          1.5,
+          5.0
+        ],
+        "climax": [
+          1.0,
+          3.0
+        ],
+        "closing": [
+          1.5,
+          4.0
+        ]
+      },
+      "source": "design decision (hook in the first 2–3 s per interviews P1–P3)",
+      "ref": "§3.2, T3.5 plan checks"
+    },
+    "default_role_share": {
+      "value": {
+        "hook": 0.12,
+        "establishing": 0.15,
+        "feature": 0.2,
+        "usage": 0.2,
+        "climax": 0.15,
+        "closing": 0.18
+      },
+      "source": "design decision",
+      "ref": "T3.5 plan checks (template slot lengths); used only when no approved profile exists"
+    },
+    "extendable_roles": {
+      "value": [
+        "feature",
+        "usage"
+      ],
+      "source": "design decision (rising/falling action may span several clips, Quesenberry and Coolsen (2014))",
+      "ref": "§3.3.3; T3.5 plan checks (total length within ±10% of the target)"
+    },
+    "profile_slot_tolerance": {
+      "value": 0.25,
+      "source": "design decision",
+      "ref": "T3.5 reference profile (median slot length) → template range = median × (1 ± tolerance), inside the 1–8 s clip limits"
+    },
+    "profile_validity": {
+      "value": {
+        "require_roles": ["hook", "closing"],
+        "min_cut_frequency": 0.0,
+        "cap_to_role_range": true
+      },
+      "source": "design decision",
+      "ref": "v2.14 template.profile_problem: an approved profile gives the structure only when it can make an ad: cut_frequency above min_cut_frequency (cuts per 10 s; missing or 0 is a single take), every require_roles role in role_sequence, at least ceil(target / the longest default_slot_range_sec maximum) slots, and no slot over its role maximum. Otherwise the goal structure or channel template builds it and template.source names the rejected profile and the reason; the profile's emotion and tempo still reach the audio step. cap_to_role_range: a profile section is cut so no slot exceeds the role's default_slot_range_sec maximum (as the channel template), never only the 8 s clip limit"
+    },
+    "role_purposes": {
+      "value": {
+        "hook": "stop the scroll in the first seconds",
+        "establishing": "show where and what (exposition)",
+        "feature": "make a product claim concrete (rising action)",
+        "usage": "show the product in use (rising or falling action)",
+        "climax": "the strongest moment",
+        "closing": "brand and call to action (resolution)"
+      },
+      "source": "Quesenberry and Coolsen (2014); hook: design decision",
+      "ref": "§3.3.3 six roles; SEQUENCE.purpose"
+    },
+    "goal_structures": {
+      "value": {
+        "sharing": {
+          "role_sequence": [
+            "hook",
+            "establishing",
+            "feature",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.1,
+            "establishing": 0.12,
+            "feature": 0.2,
+            "usage": 0.2,
+            "climax": 0.2,
+            "closing": 0.18
+          },
+          "pacing_variants": [
+            "build",
+            "punchy",
+            "steady"
+          ],
+          "default_pacing": "build",
+          "hook_types": [
+            "surprise",
+            "humor",
+            "near_miss",
+            "challenge",
+            "curiosity_gap",
+            "face_or_reaction"
+          ],
+          "arc": "emotional rise: a surprising or funny opening, the world, what you do in it, the best moment, a short brand close; worth sending to a friend"
+        },
+        "awareness": {
+          "role_sequence": [
+            "hook",
+            "establishing",
+            "feature",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "establishing": 0.2,
+            "feature": 0.25,
+            "climax": 0.23,
+            "closing": 0.2
+          },
+          "pacing_variants": [
+            "steady",
+            "build"
+          ],
+          "default_pacing": "steady",
+          "hook_types": [
+            "product_first",
+            "surprise",
+            "face_or_reaction",
+            "sudden_motion"
+          ],
+          "arc": "make the product and brand memorable: show it early and clearly, one distinctive world, one memorable moment, brand at the end"
+        },
+        "conversion": {
+          "role_sequence": [
+            "hook",
+            "feature",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "feature": 0.28,
+            "usage": 0.22,
+            "climax": 0.18,
+            "closing": 0.2
+          },
+          "pacing_variants": [
+            "punchy",
+            "build"
+          ],
+          "default_pacing": "punchy",
+          "hook_types": [
+            "product_first",
+            "challenge",
+            "near_miss",
+            "curiosity_gap",
+            "sudden_motion"
+          ],
+          "arc": "product first, then the core loop (what the player actually does), the reward or payoff, a clear call to act"
+        },
+        "skippable": {
+          "role_sequence": [
+            "hook",
+            "feature",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.14,
+            "feature": 0.26,
+            "usage": 0.22,
+            "climax": 0.18,
+            "closing": 0.2
+          },
+          "pacing_variants": [
+            "punchy",
+            "steady"
+          ],
+          "default_pacing": "punchy",
+          "hook_types": [
+            "product_first",
+            "sudden_motion",
+            "challenge",
+            "surprise"
+          ],
+          "arc": "the product and the brand in the first seconds (viewers may skip), then short repeated product moments and a clear close"
+        }
+      },
+      "source": "Quesenberry and Coolsen (2014) role order; goal split as in Table 3.4 (Tellis et al. (2019) sharing, Teixeira et al. (2010) skippable, Elsen et al. (2016) awareness); shares and arcs: design decision",
+      "ref": "§3.3.3, T3.4 (goal-dependent brand weight), T3.5 plan checks; F3x-3 design §2 (used when no approved reference profile exists)"
+    },
+    "concepts": {
+      "value": {
+        "challenge": {
+          "label": "Challenge: a dare with a stake, the attempt, the squeeze, the winning turn, then your turn",
+          "goals": [
+            "conversion",
+            "sharing"
+          ],
+          "role_sequence": [
+            "hook",
+            "usage",
+            "feature",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "usage": 0.24,
+            "feature": 0.22,
+            "climax": 0.22,
+            "closing": 0.2
+          },
+          "hook_angles": [
+            "challenge",
+            "curiosity"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "dare",
+              "text": "the dare: a question or a challenge to the viewer that names the stake",
+              "tools": [
+                "punch_in",
+                "impact"
+              ],
+              "vo": "the dare, said to the viewer"
+            },
+            "usage": {
+              "beat": "attempt",
+              "text": "the attempt: what the user does to meet the dare",
+              "tools": [
+                "speed"
+              ],
+              "vo": "what the user tries"
+            },
+            "feature": {
+              "beat": "stake",
+              "text": "the squeeze: the limit or risk that makes it hard",
+              "tools": [
+                "freeze",
+                "whip"
+              ],
+              "vo": "what makes it hard"
+            },
+            "climax": {
+              "beat": "turn",
+              "text": "the turn: the move that wins it",
+              "tools": [
+                "punch_in",
+                "impact",
+                "freeze"
+              ],
+              "vo": "the winning move"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "second person: the narrator dares the viewer and calls the moves; over on-screen text a line adds what the text leaves out (why it matters, how it feels), in its own words, never the text read out",
+          "requires_voiceover": false,
+          "needs": {
+            "hook_types": [
+              "challenge",
+              "near_miss",
+              "sudden_motion"
+            ],
+            "min_hook_clips": 2
+          }
+        },
+        "problem_solution": {
+          "label": "Problem and solution: the way is blocked, the move that answers it, the change, the result",
+          "goals": [
+            "conversion",
+            "awareness"
+          ],
+          "role_sequence": [
+            "hook",
+            "feature",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "feature": 0.24,
+            "usage": 0.22,
+            "climax": 0.22,
+            "closing": 0.2
+          },
+          "hook_angles": [
+            "problem",
+            "curiosity"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "problem",
+              "text": "the problem the footage shows: the obstacle the user faces, as the viewer would feel it; never a problem the clip does not show",
+              "tools": [
+                "punch_in",
+                "impact"
+              ],
+              "vo": "the problem, felt"
+            },
+            "feature": {
+              "beat": "solution",
+              "text": "the solution move: the product action that answers the problem",
+              "tools": [
+                "callout",
+                "freeze"
+              ],
+              "vo": "the move that answers it"
+            },
+            "usage": {
+              "beat": "transformation",
+              "text": "the change: what the move turns the situation into",
+              "tools": [
+                "punch_in",
+                "speed"
+              ],
+              "vo": "what changes"
+            },
+            "climax": {
+              "beat": "payoff",
+              "text": "the result: the problem solved, the reward",
+              "tools": [
+                "punch_in",
+                "impact",
+                "freeze"
+              ],
+              "vo": "the result"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "second person: the narrator names the problem and walks the viewer to the result; over on-screen text a line adds what the text leaves out (why it matters, how it feels), in its own words, never the text read out",
+          "requires_voiceover": false,
+          "needs": {
+            "min_role_clips": {
+              "hook": 1
+            }
+          },
+          "role_filters": {
+            "hook": {
+              "hook_types_any": [
+                "near_miss",
+                "challenge"
+              ]
+            }
+          }
+        },
+        "payoff_first": {
+          "label": "Payoff first: open on the reward with a curiosity question, rewind, show how it was built, the reward again (callback)",
+          "goals": [
+            "sharing",
+            "skippable"
+          ],
+          "role_sequence": [
+            "hook",
+            "establishing",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "establishing": 0.16,
+            "usage": 0.24,
+            "climax": 0.24,
+            "closing": 0.24
+          },
+          "hook_angles": [
+            "curiosity",
+            "challenge"
+          ],
+          "callback": {
+            "role": "climax",
+            "of_role": "hook",
+            "rank_by": "climax"
+          },
+          "beats": {
+            "hook": {
+              "beat": "payoff_tease",
+              "text": "a curiosity question over the reward moment (do not explain it yet)",
+              "tools": [
+                "freeze",
+                "punch_in"
+              ],
+              "vo": "the question the reward raises"
+            },
+            "establishing": {
+              "beat": "rewind",
+              "text": "the rewind: back to the start of the run (a short time-jump line)",
+              "tools": [
+                "whip"
+              ],
+              "vo": "back to the start"
+            },
+            "usage": {
+              "beat": "setup",
+              "text": "the setup: the moves that lead to the reward",
+              "tools": [
+                "speed"
+              ],
+              "vo": "how it was built"
+            },
+            "climax": {
+              "beat": "callback",
+              "text": "the callback: the same reward, now earned (a short line or none)",
+              "tools": [
+                "punch_in",
+                "impact"
+              ],
+              "vo": "the reward, now earned"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "a storyteller: asks the question over the reward, then tells how it was built; over on-screen text a line adds what the text leaves out (why it matters, how it feels), in its own words, never the text read out",
+          "requires_voiceover": false,
+          "needs": {
+            "min_role_clips": {
+              "climax": 3
+            }
+          }
+        },
+        "three_reasons": {
+          "label": "Three things: a numbered list of what the viewer can do, the strongest last",
+          "goals": [
+            "awareness",
+            "skippable",
+            "conversion"
+          ],
+          "role_sequence": [
+            "hook",
+            "feature",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "feature": 0.22,
+            "usage": 0.22,
+            "climax": 0.24,
+            "closing": 0.2
+          },
+          "hook_angles": [
+            "list",
+            "challenge"
+          ],
+          "numbered": [
+            "feature",
+            "usage",
+            "climax"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "list_promise",
+              "text": "the promise of the list: how many things the viewer can do in the product",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the promise of the list, said to the viewer: how many things and why they are worth a look"
+            },
+            "feature": {
+              "beat": "reason_1",
+              "text": "thing 1: one thing the viewer can do, as a keyword (code shows the 1 as a chip; never write the number)",
+              "tools": [
+                "callout"
+              ],
+              "vo": "thing 1: the slot with the numbered on-screen text says the number (one or first) and why that thing is fun; a slot before it without text leads into it with what its clip shows, no number"
+            },
+            "usage": {
+              "beat": "reason_2",
+              "text": "thing 2: the next thing the viewer can do, as a keyword (code shows the 2 as a chip)",
+              "tools": [
+                "callout",
+                "speed"
+              ],
+              "vo": "thing 2: the slot with the numbered on-screen text says the number (two or second) and why that thing is fun; a slot before it without text leads into it with what its clip shows, no number"
+            },
+            "climax": {
+              "beat": "reason_3",
+              "text": "thing 3, the strongest, as a keyword (code shows the 3 as a chip)",
+              "tools": [
+                "punch_in",
+                "impact",
+                "freeze"
+              ],
+              "vo": "thing 3, the best one: the slot with the numbered on-screen text says the number (three or third) and why it is the best; a slot before it without text builds up to it with what its clip shows, no number"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "a guide counting the three things out loud; over on-screen text a line adds what the text leaves out (why it matters, how it feels), in its own words, never the text read out",
+          "requires_voiceover": false,
+          "needs": {
+            "min_product_parts": 3
+          }
+        },
+        "pov_story": {
+          "label": "POV story: the viewer is the user, told in the first person, from the world to the reward",
+          "goals": [
+            "sharing"
+          ],
+          "role_sequence": [
+            "hook",
+            "establishing",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "establishing": 0.18,
+            "usage": 0.24,
+            "climax": 0.24,
+            "closing": 0.22
+          },
+          "hook_angles": [
+            "pov",
+            "curiosity"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "pov",
+              "text": "the POV line: 'POV:' and the viewer's situation in the first person",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the POV line"
+            },
+            "establishing": {
+              "beat": "world",
+              "text": "the world the POV user is in",
+              "tools": [],
+              "vo": "where I am"
+            },
+            "usage": {
+              "beat": "move",
+              "text": "the move the POV user makes",
+              "tools": [
+                "speed"
+              ],
+              "vo": "what I do"
+            },
+            "climax": {
+              "beat": "payoff",
+              "text": "the reward the POV user gets",
+              "tools": [
+                "punch_in",
+                "impact",
+                "freeze"
+              ],
+              "vo": "what I get"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "first person: the user tells their own story; over on-screen text a line adds what the text leaves out (why it matters, how it feels), in its own words, never the text read out",
+          "requires_voiceover": true,
+          "needs": {
+            "min_role_clips": {
+              "establishing": 2
+            }
+          }
+        },
+        "testimonial": {
+          "label": "Testimonial: a real person says what it did for them, in their own words, between short cutaways",
+          "goals": [
+            "conversion",
+            "awareness"
+          ],
+          "role_sequence": [
+            "hook",
+            "establishing",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.18,
+            "establishing": 0.12,
+            "usage": 0.32,
+            "climax": 0.16,
+            "closing": 0.22
+          },
+          "hook_angles": [
+            "quote",
+            "curiosity"
+          ],
+          "pacing_variants": [
+            "talk"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "quote_hook",
+              "text": "the speaker's strongest line, condensed from what they say in this clip, in quotation marks; never a claim they do not make",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "none: the speaker is heard"
+            },
+            "establishing": {
+              "beat": "context",
+              "text": "who is speaking or where, in a few words",
+              "tools": [
+                "callout"
+              ],
+              "vo": "what the speaker is talking about"
+            },
+            "usage": {
+              "beat": "experience",
+              "text": "what the speaker says about using it, condensed from this clip's words",
+              "tools": [],
+              "vo": "none: the speaker is heard"
+            },
+            "climax": {
+              "beat": "result",
+              "text": "the result the speaker describes, shown",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the result, in the viewer's terms"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "a calm narrator who never talks over the speaker: lines only on the cutaways (context, result, call to action); over on-screen text a line adds what the text and the speaker leave out, in its own words, never the text read out",
+          "requires_voiceover": false,
+          "role_filters": {
+            "hook": {
+              "speech": true
+            },
+            "usage": {
+              "speech": true
+            }
+          },
+          "source_audio_roles": [
+            "hook",
+            "usage"
+          ],
+          "voiceover_roles": [
+            "establishing",
+            "climax",
+            "closing"
+          ],
+          "needs": {
+            "min_speech_clips": 2
+          }
+        },
+        "before_after": {
+          "label": "Before and after: how it looked, the move that changes it, the same place transformed",
+          "goals": [
+            "conversion",
+            "sharing",
+            "awareness"
+          ],
+          "role_sequence": [
+            "hook",
+            "establishing",
+            "feature",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "establishing": 0.2,
+            "feature": 0.22,
+            "climax": 0.24,
+            "closing": 0.22
+          },
+          "hook_angles": [
+            "transformation",
+            "curiosity"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "contrast_tease",
+              "text": "the change the video shows, as a question or a from-to line",
+              "tools": [
+                "punch_in",
+                "impact"
+              ],
+              "vo": "the change, teased"
+            },
+            "establishing": {
+              "beat": "before",
+              "text": "the before: how it looks at the start",
+              "tools": [
+                "freeze"
+              ],
+              "vo": "how it starts"
+            },
+            "feature": {
+              "beat": "change",
+              "text": "the move that changes it: the product action",
+              "tools": [
+                "callout",
+                "speed"
+              ],
+              "vo": "the move that changes it"
+            },
+            "climax": {
+              "beat": "after",
+              "text": "the after: the same place transformed",
+              "tools": [
+                "punch_in",
+                "impact"
+              ],
+              "vo": "the difference, felt"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "second person: the narrator sets up the before, names the move and lands the after; over on-screen text a line adds what the text leaves out, in its own words, never the text read out",
+          "requires_voiceover": false,
+          "pairs": {
+            "before_after": {
+              "before": "establishing",
+              "after": "climax",
+              "min_gap_sec": 3.0
+            }
+          },
+          "needs": {
+            "min_pairs": 1
+          }
+        },
+        "demo_howto": {
+          "label": "Demo / how-to: three steps the viewer can follow (set it up in seconds), then what they get",
+          "goals": [
+            "conversion",
+            "awareness",
+            "skippable"
+          ],
+          "role_sequence": [
+            "hook",
+            "feature",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.17,
+            "feature": 0.24,
+            "usage": 0.23,
+            "climax": 0.12,
+            "closing": 0.24
+          },
+          "hook_angles": [
+            "howto",
+            "curiosity"
+          ],
+          "numbered": [
+            "feature"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "promise",
+              "text": "what the viewer will be able to do, as a how-to line",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "what you will learn to do"
+            },
+            "feature": {
+              "beat": "steps",
+              "text": "one step per shot, an imperative keyword (code shows 1, 2, 3 as chips; never write the number)",
+              "tools": [
+                "callout"
+              ],
+              "vo": "the steps as a quick run in the order they really happen, one verb on each shot"
+            },
+            "usage": {
+              "beat": "in_use",
+              "text": "the product in use once it is set up, as a keyword",
+              "tools": [
+                "callout",
+                "speed"
+              ],
+              "vo": "what the set-up gives you, said over the product in use"
+            },
+            "climax": {
+              "beat": "payoff",
+              "text": "the result the viewer gains, held",
+              "tools": [
+                "punch_in",
+                "impact"
+              ],
+              "vo": "the reward: the one thing the product makes possible"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "second person, like a friend showing a trick: the steps as instructions in the viewer's words, each said on its own shot; over on-screen text a line adds what the text leaves out (why the step matters), in its own words, never the text read out",
+          "requires_voiceover": false,
+          "pairs": {
+            "steps": {
+              "roles": [
+                "feature",
+                "usage",
+                "climax"
+              ]
+            }
+          },
+          "needs": {
+            "min_role_clips": {
+              "feature": 2,
+              "usage": 2
+            }
+          },
+          "numbered_by": "slot",
+          "callback": {
+            "role": "closing",
+            "of_role": "usage",
+            "rank_by": "usage",
+            "only_when_short": true
+          },
+          "rhythm": {
+            "run_roles": [
+              "feature"
+            ]
+          }
+        },
+        "hype_montage": {
+          "label": "Hype montage: fast cuts on the beat, the best moments back to back, few words",
+          "goals": [
+            "sharing",
+            "awareness"
+          ],
+          "role_sequence": [
+            "hook",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "usage": 0.38,
+            "climax": 0.3,
+            "closing": 0.2
+          },
+          "hook_angles": [
+            "challenge",
+            "curiosity"
+          ],
+          "pacing_variants": [
+            "montage"
+          ],
+          "text_roles": [
+            "hook",
+            "closing"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "energy_hook",
+              "text": "a punchy line of at most four words",
+              "tools": [
+                "impact"
+              ],
+              "vo": "one short line that sets the energy"
+            },
+            "usage": {
+              "beat": "montage",
+              "text": "none: the images carry it",
+              "tools": [
+                "speed"
+              ],
+              "vo": "none"
+            },
+            "climax": {
+              "beat": "peak",
+              "text": "none: the peak moment speaks",
+              "tools": [
+                "impact"
+              ],
+              "vo": "none"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "sparse: one line on the hook and the call to action on the closing, the music carries the rest; over on-screen text a line adds what the text leaves out, in its own words, never the text read out",
+          "requires_voiceover": false,
+          "role_filters": {
+            "usage": {
+              "max_static_share": 0.3
+            },
+            "climax": {
+              "max_static_share": 0.3
+            }
+          },
+          "voiceover_roles": [
+            "hook",
+            "closing"
+          ],
+          "music": "lead",
+          "needs": {
+            "min_role_clips": {
+              "usage": 4,
+              "climax": 3
+            }
+          },
+          "rhythm": {
+            "payoff_role": null
+          }
+        },
+        "comparison": {
+          "label": "Comparison: two of the product's own options side by side, then which one fits you",
+          "goals": [
+            "conversion"
+          ],
+          "role_sequence": [
+            "hook",
+            "feature",
+            "usage",
+            "climax",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "feature": 0.24,
+            "usage": 0.24,
+            "climax": 0.18,
+            "closing": 0.22
+          },
+          "hook_angles": [
+            "versus",
+            "challenge"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "versus",
+              "text": "the choice between the two options, as a question",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the choice, as a question"
+            },
+            "feature": {
+              "beat": "option_a",
+              "text": "option A, named by what it does (never another brand)",
+              "tools": [
+                "callout"
+              ],
+              "vo": "what option A gives you"
+            },
+            "usage": {
+              "beat": "option_b",
+              "text": "option B, named by what it does (never another brand)",
+              "tools": [
+                "callout"
+              ],
+              "vo": "what option B gives you"
+            },
+            "climax": {
+              "beat": "verdict",
+              "text": "which one fits which user, or that both work; no claim against another brand",
+              "tools": [
+                "punch_in",
+                "impact"
+              ],
+              "vo": "the verdict"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "second person: the narrator weighs the product's own two options fairly and lands the verdict, never names or compares another brand; over on-screen text a line adds what the text leaves out, in its own words, never the text read out",
+          "requires_voiceover": false,
+          "pairs": {
+            "options": {
+              "roles": [
+                "feature",
+                "usage"
+              ],
+              "distinct_by": "product_part"
+            }
+          },
+          "needs": {
+            "min_product_parts": 2,
+            "parts_roles": [
+              "feature",
+              "usage"
+            ]
+          }
+        },
+        "product_reveal": {
+          "label": "Product reveal / unboxing: a tease without the product, the build-up (the box, the unpacking), the reveal, the first look",
+          "goals": [
+            "awareness",
+            "sharing",
+            "skippable",
+            "conversion"
+          ],
+          "role_sequence": [
+            "hook",
+            "establishing",
+            "climax",
+            "feature",
+            "closing"
+          ],
+          "role_share": {
+            "hook": 0.12,
+            "establishing": 0.2,
+            "climax": 0.24,
+            "feature": 0.22,
+            "closing": 0.22
+          },
+          "hook_angles": [
+            "reveal",
+            "curiosity"
+          ],
+          "beats": {
+            "hook": {
+              "beat": "tease",
+              "text": "a hint of what is coming, without showing or naming it",
+              "tools": [
+                "freeze"
+              ],
+              "vo": "the tease"
+            },
+            "establishing": {
+              "beat": "build_up",
+              "text": "the anticipation, one step closer",
+              "tools": [
+                "speed"
+              ],
+              "vo": "the build-up"
+            },
+            "climax": {
+              "beat": "reveal",
+              "text": "the product, clearly, named once",
+              "tools": [
+                "punch_in",
+                "impact"
+              ],
+              "vo": "the reveal"
+            },
+            "feature": {
+              "beat": "first_look",
+              "text": "the first thing it does",
+              "tools": [
+                "callout"
+              ],
+              "vo": "the first thing it does for you"
+            },
+            "closing": {
+              "beat": "cta_line",
+              "text": "a short lead-in that hands the action to the viewer, ending the one message (code adds the call to action itself; do not repeat it)",
+              "tools": [
+                "punch_in"
+              ],
+              "vo": "the call to action, said out loud"
+            }
+          },
+          "voiceover": "second person, building suspense: the narrator holds the name back until the reveal; over on-screen text a line adds what the text leaves out, in its own words, never the text read out",
+          "requires_voiceover": false,
+          "role_filters": {
+            "hook": {
+              "hook_types_none": [
+                "product_first"
+              ]
+            },
+            "climax": {
+              "hook_types_any": [
+                "product_first"
+              ]
+            }
+          },
+          "needs": {
+            "min_role_clips": {
+              "hook": 1,
+              "climax": 1
+            }
+          }
+        }
+      },
+      "source": "Quesenberry and Coolsen (2014) (dramatic form: setup, rising action, turn, payoff); Table 3.5 hook types; Elsen et al. (2016) (brand and message early for awareness); platform practice (Meta Reels and TikTok creative guidance: challenge, problem-solution, payoff-first, list and POV formats); beats, shares and needs: design decision; role orders, shares, filters and needs: design decision; 2A's 1.1 s steps could not carry a voiced headline. Design decision.",
+      "ref": "F3x-4 design §3 and planning design: each concept is a role order of the existing six roles (T3.4 role scores unchanged), one beat per role with its headline task, suggested devices (edit_tools.json tool names; render's accent rules still apply), the voiceover line task, the clip needs code checks before offering it (hook types of hook candidates, eligible clips per role, distinct product parts) and the goals it is made for. Code offers the concepts whose needs the library meets; the model chooses one and a hook angle (plan_concept 2.0); the hook angles are selection.json hook_angles. callback (payoff_first): the hook is ranked by the climax role and the climax sequence's last slot repeats its clip (selection.json concept_beats.callback_exempt). numbered (three_reasons): the headlines of these sequences start with 1, 2, 3; three_reasons speaks each number in the slot that shows the numbered text. Prompts with the voiceover off are unchanged (RQ2). candidates are filtered, a slot with none keeps its list with a note), pacing_variants (the concept's own variants replace the goal's), text_roles (headlines only on these roles), voiceover_roles / source_audio_roles / music (read by audio and render), pairs (before_after: the after clip comes from the same footage at least min_gap_sec later than the before clip; steps: step clips of the same footage keep its time order; options: the two option clips show different product parts) and needs min_speech_clips, min_pairs, parts_roles. comparison compares only the product's own options, never another brand (R9, Report §3.4). problem_solution: the hook must be a clip whose observed hook types include near_miss or challenge (the footage shows a difficulty; before_after pairs (selection.json concept_rules 1.36): the before and the after also share the setting (text_match), so two moments of one long mixed video that show different places are no pair. demo_howto: the numbered steps are one quick run on the feature role (numbered_by slot, chips 1, 2, 3), usage shows the product in use, climax is the held payoff; shares hook 0.17, feature 0.18, usage 0.23, climax 0.12, closing 0.30 (the 2A timing: 3.3 s hook, a 3.3 s run, the offer and the card about 5.7 s). hype_montage: rhythm payoff_role null (a montage keeps a new image every 1.2-1.6 s; no held payoff). two angles per concept). After the steps the product is installed, so usage, climax and closing must all show it in use (selection.json story_continuity) with role scores of at least the T3.5 minimum; a library with one in-use clip fewer than these six slots can still fill them, and a how-to never ends on an earlier stage. kept, it shows another window of the clip than its source slot (selection.distinct_window; selection.json concept_beats.callback_window_level). the step run gains 0.06 from the closing (the hook keeps its 3.4 s at 20 s, usage keeps the product in use, the closing keeps the end card and one shot before it: 2 x 2.4 s at 20 s, 3.6 s at 15 s). With shot_rhythm run_shot_sec 1.4-1.6 s the 20 s run is three 1.6 s steps (2A had 1.2 s, the grid snapped one to 1.05 s): a step headline the voice opens with needs reading (text_styles reading_time, min 0.834 s) + entry and exit (about 0.27 s) + text_system.on_word min_hold_sec 0.3 = about 1.4 s inside its slot (narration.validate keyword timing, render on_word_start); at 15 s the 3.6 s run is two 1.8 s steps (three would be 1.2 s each, too short to voice)."
+    },
+    "pacing_variants": {
+      "value": {
+        "punchy": {
+          "label": "fast cuts: a new image at least every 2 s",
+          "max_shot_sec": {
+            "hook": 2.2,
+            "establishing": 2.0,
+            "feature": 2.0,
+            "usage": 1.8,
+            "climax": 1.8,
+            "closing": 4.0
+          }
+        },
+        "build": {
+          "label": "calmer start, faster cuts in the middle, a held payoff",
+          "max_shot_sec": {
+            "hook": 2.6,
+            "establishing": 2.6,
+            "feature": 2.2,
+            "usage": 1.8,
+            "climax": 3.0,
+            "closing": 4.0
+          }
+        },
+        "steady": {
+          "label": "longer, readable shots of up to 3 s",
+          "max_shot_sec": {
+            "hook": 2.6,
+            "establishing": 3.2,
+            "feature": 3.0,
+            "usage": 3.0,
+            "climax": 3.0,
+            "closing": 4.0
+          }
+        },
+        "montage": {
+          "label": "montage: a new image every 1.2-1.6 s, cut on the beat, the music leads",
+          "max_shot_sec": {
+            "hook": 1.6,
+            "establishing": 1.4,
+            "feature": 1.4,
+            "usage": 1.2,
+            "climax": 1.4,
+            "closing": 3.0
+          }
+        },
+        "talk": {
+          "label": "talk: speech shots long enough for a whole sentence, short cutaways between them",
+          "max_shot_sec": {
+            "hook": 4.5,
+            "establishing": 2.6,
+            "feature": 3.0,
+            "usage": 6.0,
+            "climax": 3.0,
+            "closing": 4.0
+          }
+        }
+      },
+      "source": "platform practice (Meta Reels and TikTok creative guidance: hook in the first seconds, change the image every 2–3 s); design decision (per-role values); v2.3 montage and talk: platform practice (Meta Reels and TikTok creative guidance: fast beat-synced montages; talking-head testimonials hold the speaker), design decision (shot lengths)",
+      "ref": "F3x-3 design §2: section = target × role share; slots per section = ceil (section / max_shot_sec), kept inside the 1–8 s clip limits; slot range = d × (1 ± profile_slot_tolerance). Closing keeps one slot for the call to action and end card. the goal structures keep their own variants (RQ2 and earlier plans unchanged). montage: the shortest shots the 1 s clip minimum allows for a beat-driven montage; talk: a speech slot holds a whole sentence (clip maximum 8 s)."
+    },
+    "beat_grid": {
+      "value": {
+        "enabled": true,
+        "bar_roles": [
+          "climax"
+        ],
+        "bar_roles_no_voice": [
+          "climax",
+          "closing"
+        ],
+        "bar_max_shift_beats": 2
+      },
+      "source": "design decision (F3x-4 PQ-7: cuts on the music beat); the tempo and the snap are audio.json cut_grid and music_generation (their sources; not repeated here); v2.5 bar_roles: design decision (F3x-5 WP-C2; editing practice: the big moment and the close start on the downbeat of a bar)",
+      "ref": "F3x-4 planning design §5: goal and concept templates snap every cut to a beat of the audio cut grid (p4_planning/audio/grid.py choose_grid, snap_lengths) inside the slot ranges, the video length stays; build_plan stores it with store_grid (plan_meta.audio.cut_grid, with the on-beat share of the planned lengths) for the music and the voiceover fit. Approved reference profiles keep their own lengths. only those two slots change length, every other cut stays where it was and the video length stays. A cut with no such bar keeps its beat (reported in plan_meta.audio.cut_grid.template.bars). Before any music exists; nothing is re-snapped after generation. the cut into the closing follows the voice (audio moves it to the offer sentence). The end-card cut sits at the video end less the card (render), not moved by planning. Ç-49's VO-off path stays unchanged."
+    },
+    "cutdowns": {
+      "value": {
+        "targets": [
+          6,
+          15,
+          20,
+          30,
+          60
+        ],
+        "bumper": {
+          "max_sec": 6,
+          "roles": [
+            "hook",
+            "climax",
+            "closing"
+          ],
+          "shares": {
+            "hook": 0.5,
+            "climax": 0.5
+          },
+          "closing_min_sec": 2.2,
+          "voiceover_roles": [
+            "closing"
+          ],
+          "text_roles": [
+            "hook"
+          ]
+        },
+        "keep": {
+          "hook": "first",
+          "closing": "last",
+          "default": "role_score"
+        },
+        "text_drop_rules": [
+          "text_reading_time",
+          "text_breath",
+          "text_coverage",
+          "text_length",
+          "concept_numbered",
+          "concept_beat_text",
+          "concept_text_roles"
+        ],
+        "edit_drop_rules": [
+          "editor_accent_budget",
+          "editor_accent_purpose",
+          "edit_rationale_stale"
+        ]
+      },
+      "source": "platform practice (6 s bumper and 15/30/60 s cutdowns of one ad, Meta and YouTube placement lengths); the bumper's roles, shares and the keep order: design decision",
+      "ref": "F3x-5 WP-C3: a cutdown is its own PLAN (parent_plan_id, variation_axis duration, total exactly the target), derived by code from a ready parent plan (no model call). Template: the concept's goal template at the target length on the parent's tempo, or for targets up to bumper.max_sec the bumper hook -> climax -> closing (hook and climax share the rest; the closing lasts at least closing_min_sec, render: the end card needs min_clip_sec of picture, or the spoken call to action if longer: closing_cta). The bumper is narrated on the closing only and carries a headline on the hook only. Each slot keeps the parent's slot of its role (keep: hook the first, closing the last, other roles the best role scores in the parent's order), cut from the parent's in point; slots the parent cannot fill take the best legal library candidate. Headlines and slot edits that break the listed rules at the new lengths are dropped and recorded (plan_meta.cutdown). The cutdown is approved on its own (UC10); audio reuses the parent's music."
+    },
+    "shot_rhythm": {
+      "value": {
+        "run_shot_sec": [
+          1.4,
+          1.6
+        ],
+        "payoff_shot_sec": [
+          2.0,
+          2.5
+        ],
+        "payoff_role": "climax"
+      },
+      "source": "design decision; 2A's 1.1 s steps could not carry a voiced headline. Design decision.",
+      "ref": "the last slot of payoff_role (every goal and concept; a concept's rhythm.payoff_role overrides, null = none) is held payoff_shot_sec when its section allows (a section shorter than the minimum is one payoff shot; the rest of a longer section is cut before it as usual). numbered_by slot (demo_howto): every slot of the numbered roles gets its own number (the steps 1, 2, 3), not one per sequence. Audio moves the cuts to the phrases inside these ranges (voice-led cuts); the no-long-plain-shot check is selection.json long_shot_change. The climax bar cut (beat_grid.bar_roles) is the cut into the held payoff (template.snap_bars last_of), as in the 2A storyboard (riser ends on the cut into the payoff). only demo_howto has run_roles."
+    }
+  }
+}

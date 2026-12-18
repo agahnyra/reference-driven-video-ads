@@ -1,0 +1,229 @@
+{
+  "version": "1.10",
+  "description": "Modular end card: variants of layout, background, entry animation and components that code draws inside the channel safe zone, and that the project brand kit can choose or override (DFD 5.0) (Ç-23).",
+  "items": {
+    "selection": {
+      "value": {"family": ["product_hero", "offer_card", "bold_type", "split_panel", "key_art", "clean_minimal"], "vertical_of": {"purchase": "product", "install": "game_app", "visit": "product"}, "default_vertical": "product", "requires": {"offer_card": ["offers"]}, "offers_need_offer_component": true, "secondary_max_gap": 1, "vertical": {"product": {"product_hero": 3, "offer_card": 2, "bold_type": 1, "split_panel": 2, "key_art": 0, "clean_minimal": 1}, "game_app": {"product_hero": 0, "offer_card": 0, "bold_type": 2, "split_panel": 1, "key_art": 3, "clean_minimal": 1}}, "goal": {"conversion": {"offer_card": 1, "split_panel": 1, "key_art": 1}, "awareness": {"product_hero": 1, "bold_type": 1}, "sharing": {"offer_card": -1, "bold_type": 1, "key_art": -1, "clean_minimal": 1}, "skippable": {"clean_minimal": 1}}},
+      "source": "design decision (end-card kinds are chosen by code and stay consistent within a project); vertical product: Elsen et al. (2016) (an ad that directly shows what it promotes is evaluated positively); vertical game_app: platform practice (store key art with the platform row and a store button); goal conversion: Quesenberry and Coolsen (2014) (the closing act carries the brand and the call to action); goal awareness: Elsen et al. (2016), Teixeira et al. (2010) (large brand type); goal sharing: Tellis et al. (2019) (prominent branding reduces sharing); goal skippable: Teixeira et al. (2010) (short brand exposure); an offer in the facts needs a design that draws the offer component (design decision)",
+      "ref": "F3x design §14.2 (p5_render/endcard_style.choose_end_card: vertical and goal scores pick a project primary and a secondary; a brand-kit end_card.variant pins the primary; recorded in editing.end_card.style_choice, R8)"
+    },
+    "default_variant": {
+      "value": "reward_card",
+      "source": "design decision; F3x-4 PQ-10 (the end card continues from the closing reward frame with a large name, one value line, a large animated CTA and the platform)",
+      "ref": "F3x design §14.2 (resolution: style preset → goal/channel rules → brand kit end_card → render override)"
+    },
+    "limits": {
+      "value": {"sec_min": 0.8, "sec_max": 3.0, "tagline_max_chars": 48, "cta_max_chars": 24, "platforms_max": 4,
+                "platform_max_chars": 16, "min_scale": 0.6, "tagline_max_statements": 1},
+      "source": "design decision; brand exposure kept short: Teixeira et al. (2010); one value line on the end card (PQ-10): a tagline of more sentences shows its first one and the edit report records the cut (R8), because a two-sentence tagline read as two value statements",
+      "ref": "F3x design §14.5 (brand-kit validation; components shrink to at most min_scale when a region overflows)"
+    },
+    "components": {
+      "value": {
+        "order": ["media", "brand_mark", "product_name", "tagline", "offer", "cta", "platforms", "brand_line"],
+        "gap_share": 0.038,
+        "portrait_scale": 1.22,
+        "brand_mark": {"logo_width_share": 0.42, "logo_max_height_share": 0.2, "font": "Montserrat-Black.ttf",
+                       "size_share": 0.125, "max_line_chars": 14, "color": "#FFFFFF", "max_text_share": 0.095,
+                       "short_name_lines": 3,
+                       "shadow": {"alpha": 0.5, "offset_share": 0.04, "blur_share": 0.1}},
+        "product_name": {"font": "Montserrat-Black.ttf", "size_share": 0.07, "max_line_chars": 16, "color": "#FFFFFF",
+                         "shadow": {"alpha": 0.45, "offset_share": 0.04, "blur_share": 0.1}},
+        "tagline": {"font": "Montserrat-SemiBold.ttf", "size_share": 0.047, "max_line_chars": 28, "line_spacing": 1.18,
+                    "color": "#FFFFFF", "alpha": 0.94, "shadow": {"alpha": 0.45, "offset_share": 0.04, "blur_share": 0.12}},
+        "cta": {"font": "Montserrat-ExtraBold.ttf", "case": "upper", "size_share": 0.056, "pad_x_share": 0.95,
+                "pad_y_share": 0.5, "fill": "brand_primary", "text_color": "brand_on_primary", "chevron": true,
+                "shadow_alpha": 0.43, "outline_share": 0.08, "min_pad_x_share": 0.45},
+        "offer": {"font": "Montserrat-Bold.ttf", "size_share": 0.048, "min_text_share": 0.037, "pad_x_share": 0.7,
+                  "pad_y_share": 0.4,
+                  "gap_share": 0.45, "color": "#FFFFFF", "outline_share": 0.06, "fill": "#000000", "fill_alpha": 0.6},
+        "platforms": {"font": "Montserrat-Bold.ttf", "size_share": 0.033, "pad_x_share": 0.75, "pad_y_share": 0.38,
+                      "gap_share": 0.55, "color": "#FFFFFF", "alpha": 0.92, "outline_share": 0.075, "separator": null,
+                      "case": "upper", "fill": "brand_secondary", "fill_alpha": 0.55,
+                      "address_case": "as_written", "min_text_share": 0.037},
+        "brand_line": {"font": "Montserrat-SemiBold.ttf", "size_share": 0.03, "case": "upper", "tracking": 0.14,
+                       "color": "#FFFFFF", "alpha": 0.72},
+        "media": {"radius_share": 0.035, "border_share": 0.006, "border_color": "brand_primary", "shadow_alpha": 0.55}
+      },
+      "source": "platform practice (Google ABCDs: brand and a clear call to action as the visual anchor at the end; TikTok: CTA and brand logo ending; app end screens show the app name and an install action; on-screen text under about 40 px at 1080 w is hard to read on a phone); design decision (a web address keeps its own case, because an upper-cased domain read as a platform badge)",
+      "ref": "F3x design §14.3 (a CTA too wide first narrows its padding, then shrinks; a component is drawn only when switched on and its content exists; offer and address chips keep min_text_share and wrap instead of shrinking)"
+    },
+    "cta_styles": {
+      "value": {
+        "button": {"shape": "pill", "filled": true},
+        "outline": {"shape": "pill", "filled": false},
+        "square": {"shape": "rounded", "filled": true, "radius_share": 0.18},
+        "block": {"shape": "rounded", "filled": true, "radius_share": 0.06},
+        "wide": {"shape": "rounded", "filled": true, "radius_share": 0.1, "full_width": true},
+        "underline": {"shape": "underline", "filled": false, "pad_x_share": 0.0, "pad_y_share": 0.3, "bar_share": 0.08, "bar_gap_share": 0.24},
+        "thin": {"shape": "pill", "filled": false, "outline_share": 0.035, "pad_x_share": 1.1, "pad_y_share": 0.55}
+      },
+      "source": "design decision (each design has its own button style); lighter call to action for sharing and awareness goals: Teixeira et al. (2012)",
+      "ref": "F3x design §14.3 (the goal rules in style.json pick the CTA style and the brand kit may override it; block, wide, underline and thin)"
+    },
+    "layouts": {
+      "value": {
+        "hero_stack": {"label": "Product hero v2: the crisp closing frame as a large panel above, the copy in a band below", "portrait": {"groups": [{"region": [0.0, 0.52, 1.0, 1.0], "valign": "bottom", "align": "center", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}, "square": {"groups": [{"region": [0.0, 0.48, 1.0, 1.0], "valign": "bottom", "align": "center", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}, "landscape": {"groups": [{"region": [0.58, 0.0, 1.0, 1.0], "valign": "center", "align": "center", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}},
+        "offer_tiles": {"label": "Offer stack: name top left, the offers as large tiles, a full-width button at the bottom", "portrait": {"groups": [{"region": [0.0, 0.0, 1.0, 0.3], "valign": "top", "align": "left", "items": ["brand_mark", "tagline"]}, {"region": [0.0, 0.32, 1.0, 0.72], "valign": "center", "align": "center", "items": ["offer"]}, {"region": [0.0, 0.74, 1.0, 1.0], "valign": "bottom", "align": "center", "items": ["cta", "platforms"]}]}, "square": {"groups": [{"region": [0.0, 0.0, 1.0, 0.3], "valign": "top", "align": "left", "items": ["brand_mark", "tagline"]}, {"region": [0.0, 0.32, 1.0, 0.7], "valign": "center", "align": "center", "items": ["offer"]}, {"region": [0.0, 0.72, 1.0, 1.0], "valign": "bottom", "align": "center", "items": ["cta", "platforms"]}]}, "landscape": {"groups": [{"region": [0.0, 0.0, 0.46, 1.0], "valign": "center", "align": "left", "items": ["brand_mark", "tagline"]}, {"region": [0.52, 0.0, 1.0, 1.0], "valign": "center", "align": "center", "items": ["offer", "cta", "platforms"]}]}},
+        "bold_left": {"label": "Bold type: a small name, a large left-aligned tagline, the actions at the bottom", "portrait": {"groups": [{"region": [0.04, 0.02, 0.96, 0.2], "valign": "top", "align": "left", "items": ["brand_mark"]}, {"region": [0.04, 0.22, 0.96, 0.66], "valign": "center", "align": "left", "items": ["tagline"]}, {"region": [0.04, 0.68, 0.96, 1.0], "valign": "bottom", "align": "left", "items": ["offer", "cta", "platforms"]}]}, "square": {"groups": [{"region": [0.06, 0.02, 0.94, 0.18], "valign": "top", "align": "left", "items": ["brand_mark"]}, {"region": [0.06, 0.2, 0.94, 0.58], "valign": "center", "align": "left", "items": ["tagline"]}, {"region": [0.06, 0.6, 0.94, 1.0], "valign": "bottom", "align": "left", "items": ["offer", "cta", "platforms"]}]}, "landscape": {"groups": [{"region": [0.06, 0.02, 0.94, 0.16], "valign": "top", "align": "left", "items": ["brand_mark"]}, {"region": [0.06, 0.18, 0.94, 0.6], "valign": "center", "align": "left", "items": ["tagline"]}, {"region": [0.06, 0.64, 0.94, 1.0], "valign": "bottom", "align": "left", "items": ["offer", "cta", "platforms"]}]}},
+        "panel_bottom": {"label": "Split v2: the crisp frame above a hard diagonal, the copy left-aligned on the brand's dark panel; 16:9 a 60/40 split", "portrait": {"groups": [{"region": [0.02, 0.46, 0.98, 1.0], "valign": "bottom", "align": "left", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}, "square": {"groups": [{"region": [0.02, 0.42, 0.98, 1.0], "valign": "bottom", "align": "left", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}, "landscape": {"groups": [{"region": [0.6, 0.0, 1.0, 1.0], "valign": "center", "align": "left", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}},
+        "key_art": {"label": "Key art v2: the title at the top, the store row and a wide button at the bottom", "portrait": {"groups": [{"region": [0.0, 0.0, 1.0, 0.42], "valign": "top", "align": "center", "items": ["brand_mark", "tagline"]}, {"region": [0.0, 0.5, 1.0, 1.0], "valign": "bottom", "align": "center", "items": ["offer", "platforms", "cta"]}]}, "square": {"groups": [{"region": [0.0, 0.0, 1.0, 0.42], "valign": "top", "align": "center", "items": ["brand_mark", "tagline"]}, {"region": [0.0, 0.48, 1.0, 1.0], "valign": "bottom", "align": "center", "items": ["offer", "platforms", "cta"]}]}, "landscape": {"groups": [{"region": [0.1, 0.0, 0.9, 0.44], "valign": "top", "align": "center", "items": ["brand_mark", "tagline"]}, {"region": [0.1, 0.48, 0.9, 1.0], "valign": "bottom", "align": "center", "items": ["offer", "platforms", "cta"]}]}},
+        "minimal": {"label": "Minimal v2: wordmark, one line, the offers as one thin line, a thin button; lots of space", "portrait": {"groups": [{"region": [0.12, 0.2, 0.88, 0.8], "valign": "center", "align": "center", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}, "square": {"groups": [{"region": [0.15, 0.15, 0.85, 0.85], "valign": "center", "align": "center", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}, "landscape": {"groups": [{"region": [0.2, 0.1, 0.8, 0.9], "valign": "center", "align": "center", "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}},
+        "offer_stack": {"label": "Product, value line, offer chips, button, address", "portrait": {"groups": [{"region": [0.0, 0.0, 1.0, 1.0], "valign": "center", "align": "center", "y_bias": -0.04, "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}, "landscape": {"groups": [{"region": [0.15, 0.0, 0.85, 1.0], "valign": "center", "align": "center", "y_bias": -0.02, "items": ["brand_mark", "tagline", "offer", "cta", "platforms"]}]}},
+        "centered": {
+          "label": "Centered stack",
+          "portrait": {"groups": [{"region": [0.0, 0.0, 1.0, 1.0], "valign": "center", "align": "center", "y_bias": -0.04,
+                                   "items": ["brand_mark", "product_name", "tagline", "cta", "platforms", "brand_line"]}]},
+          "landscape": {"groups": [{"region": [0.15, 0.0, 0.85, 1.0], "valign": "center", "align": "center", "y_bias": -0.02,
+                                    "items": ["brand_mark", "product_name", "tagline", "cta", "platforms", "brand_line"]}]}
+        },
+        "logo_top_cta_bottom": {
+          "label": "Logo top, CTA bottom",
+          "portrait": {"groups": [{"region": [0.0, 0.02, 1.0, 0.5], "valign": "center", "align": "center",
+                                   "items": ["brand_mark", "product_name", "tagline"]},
+                                  {"region": [0.0, 0.56, 1.0, 1.0], "valign": "bottom", "align": "center",
+                                   "items": ["cta", "platforms", "brand_line"]}]},
+          "landscape": {"groups": [{"region": [0.1, 0.0, 0.9, 0.56], "valign": "center", "align": "center",
+                                    "items": ["brand_mark", "product_name", "tagline"]},
+                                   {"region": [0.1, 0.62, 0.9, 1.0], "valign": "bottom", "align": "center",
+                                    "items": ["cta", "platforms", "brand_line"]}]}
+        },
+        "lower_third": {
+          "label": "Lower third (left aligned over the frozen frame)",
+          "portrait": {"groups": [{"region": [0.0, 0.3, 1.0, 1.0], "valign": "bottom", "align": "left",
+                                   "items": ["brand_mark", "product_name", "tagline", "cta", "platforms"]}]},
+          "landscape": {"groups": [{"region": [0.0, 0.3, 0.62, 1.0], "valign": "bottom", "align": "left",
+                                    "items": ["brand_mark", "product_name", "tagline", "cta", "platforms"]}]}
+        },
+        "split": {
+          "label": "Split: product frame card + copy",
+          "portrait": {"media_box": [0.0, 0.0, 1.0, 0.46],
+                       "groups": [{"region": [0.0, 0.5, 1.0, 1.0], "valign": "center", "align": "center",
+                                   "items": ["brand_mark", "product_name", "tagline", "cta", "platforms", "brand_line"]}]},
+          "landscape": {"media_box": [0.0, 0.04, 0.56, 0.96],
+                        "groups": [{"region": [0.6, 0.0, 1.0, 1.0], "valign": "center", "align": "center",
+                                    "items": ["brand_mark", "product_name", "tagline", "cta", "platforms", "brand_line"]}]}
+        }
+      },
+      "source": "design decision; text and CTA kept inside the platform safe zone: platform practice (Meta Reels safe zones)",
+      "ref": "F3x design §14.4 (regions are shares [x0, y0, x1, y1] of the channel x format safe rectangle; portrait, landscape and an optional square layout; every layout keeps its copy inside the safe zone, EC-1)"
+    },
+    "backgrounds": {
+      "value": {
+        "hero_plate": {"label": "Product hero v2: dark band, the crisp closing frame as a large rounded panel with a brand edge", "mode": "keep", "layers": [{"type": "solid", "color": "brand_secondary", "alpha": 1.0}, {"type": "frame", "edge": {"portrait": "top", "square": "top", "landscape": "left"}, "pad_share": 0.045, "inset_share": 0.045, "radius_share": 0.045, "edge_line": {"color": "brand_primary", "share": 0.006}}]},
+        "light_plate": {"label": "Light: off-white with a faint brand tint", "mode": "keep", "layers": [{"type": "solid", "color": "#ECE8DE", "alpha": 1.0}, {"type": "radial", "color": "brand_primary", "alpha": 0.16, "center": [0.85, 0.1], "radius_share": 0.9}]},
+        "brand_fill": {"label": "Full-bleed brand colour", "mode": "keep", "layers": [{"type": "solid", "color": "brand_primary", "alpha": 1.0}, {"type": "radial", "color": "#FFFFFF", "alpha": 0.12, "center": [0.15, 0.12], "radius_share": 0.6}, {"type": "linear", "from": "#000000", "from_alpha": 0.0, "to": "#000000", "to_alpha": 0.2, "angle": 90, "start": 0.35}]},
+        "freeze_panel": {"label": "Split v2: the brand's dark panel, the crisp frame above a hard diagonal with a brand strip", "mode": "keep", "layers": [{"type": "solid", "color": "brand_secondary", "alpha": 1.0}, {"type": "frame", "edge": {"portrait": "top", "square": "top", "landscape": "left"}, "pad_share": 0.06, "diagonal_share": 0.08, "edge_line": {"color": "brand_primary", "share": 0.012}}]},
+        "key_art_plate": {"label": "Key art v2: the crisp gameplay frame (no blur), a heavy vignette, dark top and bottom", "mode": "reward", "darken": 0.62, "reward": {"zoom_in_sec": 0.25, "drift": 1.03, "blur_share": 0.0, "flash_sec": 0.12, "flash_peak": 0.35, "zoom_end": 1.06}, "layers": [{"type": "vignette", "color": "#000000", "alpha": 0.9, "inner": 0.2, "power": 1.3}, {"type": "linear", "from": "#000000", "from_alpha": 0.55, "to": "#000000", "to_alpha": 0.0, "angle": 90, "start": 0.0}, {"type": "linear", "from": "#000000", "from_alpha": 0.0, "to": "#000000", "to_alpha": 0.8, "angle": 90, "start": 0.5}]},
+        "clean_dark": {"label": "Plain near-black", "mode": "keep", "layers": [{"type": "solid", "color": "#0C0D0F", "alpha": 1.0}]},
+        "reward_freeze": {"label": "Frozen reward frame, zoomed in (F3x-4)", "mode": "reward", "darken": 0.55, "reward": {"zoom_in_sec": 0.25, "drift": 1.06, "blur_share": 0.006, "flash_sec": 0.15, "flash_peak": 0.6, "zoom_end": 1.4}, "layers": [{"type": "radial", "color": "brand_primary", "alpha": 0.3, "center": [0.5, 0.42], "radius_share": 0.7}, {"type": "linear", "from": "#000000", "from_alpha": 0.0, "to": "#000000", "to_alpha": 0.7, "angle": 270, "start": 0.2}]},
+        "reward_freeze_blur": {"label": "Frozen last frame, blurred, the card grows out of it", "mode": "reward", "darken": 0.55, "reward": {"zoom_in_sec": 0.25, "drift": 1.04, "blur_share": 0.015, "flash_sec": 0.0, "flash_peak": 0.0, "zoom_end": 1.2}, "layers": [{"type": "linear", "from": "#000000", "from_alpha": 0.0, "to": "#000000", "to_alpha": 0.7, "angle": 270, "start": 0.2}]},
+        "blur_glow": {"label": "Blurred last shot + brand glow", "mode": "blur", "darken": 0.72,
+                      "layers": [{"type": "linear", "from": "#000000", "from_alpha": 0.05, "to": "#000000", "to_alpha": 0.4, "angle": 90},
+                                 {"type": "radial", "color": "brand_primary", "alpha": 0.5, "center": [0.5, 0.36], "radius_share": 0.75}]},
+        "blur_dark": {"label": "Blurred, darkened last shot (F3x v1)", "mode": "blur", "darken": 0.42, "layers": []},
+        "freeze_scrim": {"label": "Frozen last frame + bottom scrim", "mode": "freeze", "darken": 1.0,
+                         "layers": [{"type": "group_scrim", "color": "#000000", "alpha": 0.82, "feather_share": 0.12}]},
+        "solid_glow": {"label": "Solid dark + brand glow", "mode": "keep",
+                       "layers": [{"type": "solid", "color": "#0F1115", "alpha": 1.0},
+                                  {"type": "radial", "color": "brand_primary", "alpha": 0.28, "center": [0.5, 0.4], "radius_share": 0.6}]},
+        "brand_gradient": {"label": "Brand gradient", "mode": "keep",
+                           "layers": [{"type": "solid", "color": "brand_primary", "alpha": 1.0},
+                                      {"type": "radial", "color": "#FFFFFF", "alpha": 0.35, "center": [0.5, 0.38], "radius_share": 0.7},
+                                      {"type": "linear", "from": "brand_secondary", "from_alpha": 0.0, "to": "brand_secondary",
+                                       "to_alpha": 0.7, "angle": 90, "start": 0.45}]},
+        "brand_image": {"label": "Brand image (photo from the project)", "mode": "keep",
+                        "layers": [{"type": "image", "blur_share": 0.01, "darken": 0.55},
+                                   {"type": "linear", "from": "#000000", "from_alpha": 0.0, "to": "#000000", "to_alpha": 0.6, "angle": 90}],
+                        "fallback": "blur_glow"}
+      },
+      "source": "design decision; colour and brightness as appeal features: Datta et al. (2006), Wu et al. (2023)",
+      "ref": "F3x design §14.4 (mode blur, freeze or keep is done by FFmpeg on the video; layers are drawn once by code into a still that fades in; layer types include frame, vignette and group_scrim)"
+    },
+    "cta_beat": {
+      "value": {"enabled": true, "max_delay_sec": 0.25, "max_card_share": 0.3},
+      "source": "design decision (the staggered entry of the card is delayed so the CTA lands on the next downbeat or accent, at most 0.25 s, half a beat at 120 BPM, and 30 % of the card, and only later, so the card start and the planned timings do not move; no point in range means no delay)",
+      "ref": "F3x design §25 (endcard.cta_on_beat; QA PQ-7 cta_on_accent)"
+    },
+    "animations": {
+      "value": {
+        "pop_loop": {"label": "Pop in, the CTA keeps breathing (F3x-4)", "type": "pop", "bg_sec": 0.2, "start": 0.12, "item_delay": 0.08, "item_sec": 0.28, "pop_from": 0.7, "overshoot": 1.7, "pulse": null, "loop": {"hz": 1.5, "scale": 1.07, "glow": {"alpha": [0.25, 0.75], "spread_share": 0.22, "blur_share": 0.03}}},
+        "pop_pulse": {"label": "Pop in one after another, the button pops and pulses once", "type": "pop", "bg_sec": 0.2, "start": 0.1, "item_delay": 0.1, "item_sec": 0.26, "pop_from": 0.7, "overshoot": 1.4, "pulse": {"at": 1.1, "sec": 0.45, "scale": 1.06}},
+        "rise_stagger": {"label": "Rise, one after another", "type": "rise", "bg_sec": 0.3, "start": 0.08, "item_delay": 0.09,
+                         "item_sec": 0.32, "rise_share": 0.035, "pulse": {"at": 0.85, "sec": 0.4, "scale": 1.06}},
+        "pop_stagger": {"label": "Pop, one after another", "type": "pop", "bg_sec": 0.25, "start": 0.05, "item_delay": 0.08,
+                        "item_sec": 0.3, "pop_from": 0.7, "overshoot": 1.7, "pulse": {"at": 0.9, "sec": 0.4, "scale": 1.06}},
+        "slide_in": {"label": "Slide in from the side", "type": "slide", "bg_sec": 0.3, "start": 0.08, "item_delay": 0.07,
+                     "item_sec": 0.34, "slide_share": 0.08, "pulse": null},
+        "fade": {"label": "Fade together", "type": "fade", "bg_sec": 0.3, "start": 0.15, "item_delay": 0.0, "item_sec": 0.3,
+                 "pulse": null}
+      },
+      "source": "design decision; motion restraint so the ending does not feel over-produced: §3.2 (P1)",
+      "ref": "F3x design §14 (pop_loop: after it lands the CTA keeps a 1.5 Hz scale breath with a soft glow; reward_freeze: a light gamma pop on the frozen closing frame, then a zoom until the picture fills the canvas; every component settles before 60 % of the card)"
+    },
+    "variants": {
+      "value": {
+        "product_hero": {"label": "Product hero: the crisp product frame is the card, brand and CTA in a band below", "layout": "hero_stack", "background": "hero_plate", "animation": "rise_stagger", "cta_style": "block", "item_scale": {"brand_mark": 0.8, "cta": 1.25}, "type": {"brand_mark": {"font": "Poppins-ExtraBold.ttf"}, "tagline": {"font": "Poppins-Bold.ttf"}, "cta": {"font": "Poppins-ExtraBold.ttf"}, "offer": {"mode": "inline", "fill_alpha": 0.0, "font": "Poppins-Bold.ttf", "color": "brand_primary", "alpha": 1.0}, "platforms": {"mode": "inline", "fill_alpha": 0.0, "font": "Poppins-Bold.ttf", "alpha": 0.85}}, "components": {"brand_mark": true, "product_name": false, "tagline": true, "offer": true, "cta": true, "platforms": true, "brand_line": false}, "colors": {}, "gap_share": 0.026},
+        "bold_type": {"label": "Typographic poster: a huge condensed line on the brand colour, an underlined CTA", "layout": "bold_left", "background": "brand_fill", "animation": "slide_in", "cta_style": "underline", "line_chars": {"tagline": 10}, "item_scale": {"brand_mark": 0.6, "tagline": 2.75, "cta": 1.1}, "type": {"brand_mark": {"font": "ArchivoBlack-Regular.ttf"}, "tagline": {"font": "BebasNeue-Regular.ttf", "case": "upper", "line_spacing": 0.9, "alpha": 1.0}, "cta": {"font": "ArchivoBlack-Regular.ttf"}}, "colors": {"text": "brand_on_primary", "cta_fill": "brand_on_primary", "cta_text": "brand_primary", "chip_text": "brand_on_primary", "chip_fill": "brand_on_primary", "chip_fill_alpha": 0.14, "shadow": false}, "components": {"brand_mark": true, "product_name": false, "tagline": true, "offer": true, "cta": true, "platforms": true, "brand_line": false}},
+        "split_panel": {"label": "Split: the crisp frame above a hard diagonal, copy on the brand's dark panel", "layout": "panel_bottom", "background": "freeze_panel", "animation": "rise_stagger", "cta_style": "square", "item_scale": {"brand_mark": 0.75, "cta": 1.15}, "type": {"brand_mark": {"font": "ArchivoBlack-Regular.ttf"}}, "components": {"brand_mark": true, "product_name": false, "tagline": true, "offer": true, "cta": true, "platforms": true, "brand_line": false}, "gap_share": 0.03},
+        "key_art": {"label": "Game store end card: crisp gameplay, vignette, a big stroked title, a store row and a wide glowing button", "layout": "key_art", "background": "key_art_plate", "animation": "pop_loop", "cta_style": "wide", "item_scale": {"brand_mark": 1.45, "platforms": 1.6, "cta": 1.15}, "type": {"brand_mark": {"font": "Anton-Regular.ttf", "case": "upper", "tracking": 0.06, "stroke_share": 0.045, "stroke_color": "brand_primary", "max_text_share": 0.17}, "platforms": {"mode": "row", "font": "BebasNeue-Regular.ttf", "case": "upper", "tracking": 0.12, "prefix": {"en": "Available on"}, "joiner": " · ", "fill_alpha": 0.0, "alpha": 1.0}, "cta": {"font": "ArchivoBlack-Regular.ttf"}}, "platform_row": {"store_from_cta": true}, "components": {"brand_mark": true, "product_name": false, "tagline": true, "offer": true, "cta": true, "platforms": true, "brand_line": false}},
+        "clean_minimal": {"label": "Minimal: near-black, a tracked wordmark, one line, the offers as one thin line, a thin button", "layout": "minimal", "background": "clean_dark", "animation": "fade", "cta_style": "thin", "item_scale": {"cta": 0.85, "tagline": 0.85}, "type": {"brand_mark": {"font": "Montserrat-SemiBold.ttf", "case": "upper", "tracking": 0.28, "max_text_share": 0.062}, "tagline": {"alpha": 0.8}, "offer": {"mode": "inline", "font": "Montserrat-SemiBold.ttf", "fill_alpha": 0.0, "alpha": 0.8}, "platforms": {"mode": "inline", "fill_alpha": 0.0, "font": "Montserrat-SemiBold.ttf", "alpha": 0.8}}, "colors": {"shadow": false}, "components": {"brand_mark": true, "product_name": false, "tagline": true, "offer": true, "cta": true, "platforms": true, "brand_line": false}},
+        "reward_card": {"label": "Reward frame, big name and breathing CTA (F3x-4)", "layout": "centered", "background": "reward_freeze", "animation": "pop_loop", "item_scale": {"brand_mark": 1.3, "cta": 1.2, "platforms": 1.5}, "components": {"brand_mark": true, "product_name": false, "tagline": true, "cta": true, "platforms": true, "brand_line": true}},
+        "offer_card": {"label": "Offer stack on light: the offers are the headline as large tiles, a full-width button", "layout": "offer_tiles", "background": "light_plate", "animation": "pop_pulse", "cta_style": "wide", "item_scale": {"brand_mark": 0.9, "offer": 1.35, "cta": 1.15}, "type": {"brand_mark": {"font": "Montserrat-Black.ttf"}, "tagline": {"font": "Poppins-Bold.ttf", "alpha": 1.0}, "offer": {"mode": "tiles", "font": "Poppins-Bold.ttf", "pad_x_share": 0.6, "pad_y_share": 0.62, "gap_share": 0.32, "mark_share": 1.15, "mark_color": "brand_primary", "mark_check": "brand_on_primary"}}, "colors": {"text": "#14171C", "chip_text": "#14171C", "chip_fill": "#FFFFFF", "chip_fill_alpha": 1.0, "shadow": false}, "components": {"brand_mark": true, "product_name": false, "tagline": true, "offer": true, "cta": true, "platforms": true, "brand_line": false}},
+        "centered_glow": {"label": "Centered, blurred shot with brand glow", "layout": "centered", "background": "blur_glow",
+                          "animation": "rise_stagger",
+                          "components": {"brand_mark": true, "product_name": false, "tagline": true, "cta": true,
+                                         "platforms": true, "brand_line": true}},
+        "minimal_gradient": {"label": "Minimal brand gradient", "layout": "centered", "background": "brand_gradient",
+                             "animation": "pop_stagger",
+                             "components": {"brand_mark": true, "product_name": false, "tagline": false, "cta": true,
+                                            "platforms": false, "brand_line": false},
+                             "colors": {"text": "brand_on_primary", "cta_fill": "brand_on_primary", "cta_text": "brand_primary",
+                                        "shadow": false}},
+        "logo_top_cta_bottom": {"label": "Logo top, CTA bottom on dark", "layout": "logo_top_cta_bottom",
+                                "background": "solid_glow", "animation": "rise_stagger",
+                                "components": {"brand_mark": true, "product_name": false, "tagline": true, "cta": true,
+                                               "platforms": true, "brand_line": true}},
+        "split_frame": {"label": "Split: product frame card + copy", "layout": "split", "background": "solid_glow",
+                        "animation": "slide_in",
+                        "components": {"media": true, "brand_mark": true, "product_name": false, "tagline": true,
+                                       "cta": true, "platforms": true, "brand_line": false}},
+        "freeze_lower_third": {"label": "Freeze frame, lower third", "layout": "lower_third", "background": "freeze_scrim",
+                               "animation": "slide_in",
+                               "components": {"brand_mark": true, "product_name": false, "tagline": true, "cta": true,
+                                              "platforms": false, "brand_line": false}},
+        "classic_dark": {"label": "Classic dark (F3x v1 look)", "layout": "centered", "background": "blur_dark",
+                         "animation": "fade",
+                         "components": {"brand_mark": true, "product_name": false, "tagline": false, "cta": true,
+                                        "platforms": false, "brand_line": true}}
+      },
+      "source": "platform practice (Google ABCDs: CTA as the visual anchor at the end, brand shown clearly; TikTok: CTA and brand logo ending); design decision (every design keeps the where-to-get line for products whose CTA names no store)",
+      "ref": "F3x design §14.2 (ready combinations of layout, background, animation and components; faces only from config/assets/fonts, checked for the letters of the brief language with a fallback face)"
+    },
+    "offer_chips": {
+      "value": {"max": 2, "rules": [
+        {"match": ["ücretsiz kargo", "kargo ücretsiz", "free shipping"],
+         "label": {"tr": "Ücretsiz kargo", "en": "Free shipping"}},
+        {"match": ["kapıda ödeme", "cash on delivery"],
+         "label": {"tr": "Kapıda ödeme", "en": "Cash on delivery"}}]},
+      "source": "design decision (the end card shows the offer facts when the project has them); platform practice (shipping and payment terms are strong purchase arguments in this market)",
+      "ref": "F3x design §14 (offer chips: only verified PROJECT.facts are matched and the chip never states more than the fact) (Ç-34)"
+    },
+    "copy": {
+      "value": {
+        "cta_suggestions": {
+          "install": ["Play free now", "Download now", "Install free", "Play now"],
+          "purchase": ["Shop now", "Get yours", "Buy now"],
+          "visit": ["Learn more", "See more", "Visit now"]
+        },
+        "platform_suggestions": ["App Store", "Google Play", "Steam", "PC", "Mac", "Nintendo Switch", "PlayStation", "Xbox"],
+        "platforms_from_cta": true,
+        "store_platforms": ["App Store", "Google Play", "Steam"],
+        "device_platforms": ["PC", "Mac", "Linux", "iOS", "Android", "Nintendo Switch", "PlayStation", "Xbox"],
+        "device_separator": " · "
+      },
+      "source": "platform practice (Google ABCDs: say \"download\" in app ads so the action is clear; TikTok: 80% of top intent campaigns use a call-to-action prompt)",
+      "ref": "F3x design §14.4 (without brand-kit platforms the card shows the platform names the CTA text names as plain text chips, no store badges; when the CTA names a store the chip shows the devices the brief names; the tagline is checked against selection.json claim_terms, R9)"
+    }
+  }
+}

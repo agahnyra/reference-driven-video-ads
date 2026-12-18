@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "id": "1860000000000000004",
+      "edit_history_tweet_ids": [
+        "1860000000000000004"
+      ],
+      "text": "Gif time",
+      "created_at": "2026-11-15T09:00:00.000Z",
+      "public_metrics": {
+        "retweet_count": 2,
+        "reply_count": 2,
+        "like_count": 15,
+        "quote_count": 1,
+        "bookmark_count": 1,
+        "impression_count": 1000
+      },
+      "attachments": {
+        "media_keys": [
+          "16_333"
+        ]
+      }
+    },
+    {
+      "id": "1860000000000000005",
+      "edit_history_tweet_ids": [
+        "1860000000000000005"
+      ],
+      "text": "Metrics not available",
+      "created_at": "2026-11-14T09:00:00.000Z",
+      "public_metrics": {
+        "retweet_count": 0,
+        "reply_count": 0,
+        "like_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 1,
+        "impression_count": 0
+      }
+    }
+  ],
+  "includes": {
+    "media": [
+      {
+        "media_key": "16_333",
+        "type": "animated_gif"
+      }
+    ]
+  },
+  "meta": {
+    "result_count": 2,
+    "newest_id": "1860000000000000004",
+    "oldest_id": "1860000000000000005"
+  }
+}

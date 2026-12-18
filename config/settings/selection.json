@@ -1,0 +1,1635 @@
+{
+  "version": "1.83",
+  "description": "Table 3.5 selection criteria, editing rules 1–6 and plan checks (DFD 4.0). Levels: error = returned to the model (max. 2 rounds) and blocks approval; warning = shown in the storyboard.",
+  "items": {
+    "candidates": {
+      "value": {
+        "min_role_score": 3.0,
+        "top_k": 5,
+        "require_included": true,
+        "extend_if_infeasible": true,
+        "legal_pairs": true
+      },
+      "source": "design decision",
+      "ref": "T3.5 Candidate clips per role (role score ≥ 3.0 and long enough for the slot; the five best are passed to the model; legal_pairs: the lists are made pairwise legal before the call, no offered pair breaks clip-twice, rule 3 same source shot or P5 a/c/d, at most the five best legal per slot, fewer when fewer are legal; thresholds unchanged, check_plan stays the final check; the storyboard alternatives (UC11) stay the unfiltered best; F3x-3 design §12)"
+    },
+    "brand_pins": {
+      "value": {
+        "intro": "candidate",
+        "outro": "candidate"
+      },
+      "source": "design decision",
+      "ref": "T3.5 (the hook and the closing are chosen like any slot: the code's top candidates by role score, the model picks one with a rationale); Ç-21 brand-kit pins: 'candidate' = the pinned clip is never forced, it is offered only if it is among the slot's candidates (role score >= candidates.min_role_score and within the top_k after the filters), otherwise it is dropped and the reason is logged in candidate_notes; the end card carries the brand close; 'fixed' = the pin is the slot's only candidate (the behaviour before v1.17, F3x design §9)"
+    },
+    "fact_check": {
+      "value": {
+        "correction": true,
+        "extra_support": ["brief.cta_text", "brand_kit.end_card.cta_text", "brand_kit.end_card.tagline"]
+      },
+      "source": "design decision",
+      "ref": "F1b §6 / R9 (fact_check rule v1: every number in on-screen text must appear in the brief or project text, the CTA, the end-card tagline or the product or brand name)"
+    },
+    "ui_panel_max": {
+      "value": {
+        "max_per_creative": 1,
+        "level": "advisory_retry"
+      },
+      "source": "design decision",
+      "ref": "T3.5 Plan checks, F3x-3 design §19: a plan places at most max_per_creative slots whose clip is a still UI or text panel (rules.is_ui_panel, as in ui_panel; brand-kit pins are exempt). check_plan reports more as an error (sent back to the model, blocks approval); with a cap of one, two panel slots are also an error-level pair rule (rules.pair_conflicts), so the pairwise-legal candidate lists (candidates.legal_pairs) never offer a second panel once one is kept"
+    },
+    "ui_panel": {
+      "value": {
+        "roles": [
+          "hook",
+          "establishing",
+          "feature",
+          "usage",
+          "climax",
+          "closing"
+        ],
+        "product_part_words": [
+          "menu",
+          "popup",
+          "summary",
+          "screen",
+          "banner",
+          "scoreboard",
+          "dialog",
+          "interface",
+          "tooltip"
+        ],
+        "description_words": [
+          "tooltip"
+        ],
+        "setting_words": [
+          "ui",
+          "interface",
+          "menu",
+          "overlay",
+          "screen",
+          "popup"
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Candidate clips per role, F3x-3 design §14: a still UI or text panel is not offered for these roles; a clip is a panel when its observed product_part contains one of product_part_words, or its observed setting contains one of setting_words and the measured slot window is static (P1 is_static with measure_labels static_max / static_share_min); brand-kit pins are exempt; a slot with no other candidate keeps the unfiltered list with a candidate note; storyboard alternatives (UC11) drop product_part panels (they are ranked without a measurer); v1.29: tooltip in product_part_words, and description_words: a candidate whose observed description names one of them (an overlay drawn over the gameplay) is a panel too (selection candidates and weak_window; the plan check on a placed slot reads tags only). A tooltip the model did not name (clip 217) is not seen: requested from analysis as an observed ui_overlay indicator with spans"
+    },
+    "ui_overlay": {
+      "value": {
+        "pad_sec": 0.5
+      },
+      "source": "design decision",
+      "ref": "T3.5 Editing rule 2 (in point), F3x-4 PQ-13 clean frame, Report §3.1.2 (the model observes, code decides); a window is moved off the padded spans (window_in, closing_in_point); a window that still meets a span, or a clip whose overlay covers most of it, counts as a UI panel (ui_panel); a clip without an overlay record is unknown and not affected"
+    },
+    "set_variety": {
+      "value": {
+        "min_overlap_sec": 0.5,
+        "max_shared_windows": 2,
+        "role_overlap_roles": [
+          "hook",
+          "climax",
+          "closing"
+        ],
+        "role_overlap_sec": 0.2,
+        "clip_share_max": 0.375,
+        "source_overlap_max": 0.25,
+        "hook_jaccard_max": 0.3,
+        "hook_no_shared_word": true,
+        "per_scene_max": 3,
+        "max_repeated_headlines": 1,
+        "max_ads_per_voice": 2,
+        "scene": {
+          "bridge_clips": 1,
+          "bridge_gap_sec": 20.0
+        },
+        "same_open_corr": 0.9,
+        "same_open_dhash": 12,
+        "alike_open_corr": 0.8,
+        "hook_stopwords": {
+          "tr": [
+            "ve",
+            "ile",
+            "bir",
+            "bu",
+            "şu",
+            "o",
+            "da",
+            "de",
+            "ki",
+            "mi",
+            "mı",
+            "mu",
+            "mü",
+            "için",
+            "gibi",
+            "çok",
+            "daha",
+            "en",
+            "her",
+            "hem",
+            "ya",
+            "veya",
+            "ama",
+            "ne",
+            "sen",
+            "ben",
+            "biz",
+            "sana",
+            "seni",
+            "senin"
+          ],
+          "en": [
+            "a",
+            "an",
+            "the",
+            "and",
+            "or",
+            "of",
+            "to",
+            "in",
+            "on",
+            "for",
+            "with",
+            "your",
+            "you",
+            "it",
+            "its",
+            "is",
+            "are",
+            "this",
+            "that",
+            "at",
+            "by",
+            "from",
+            "as",
+            "be"
+          ]
+        },
+        "script_density": {
+          "tr": {
+            "per_syllables": 78,
+            "max_sentence_stops": 5,
+            "max_commas": 4,
+            "min_allowed_stops": 4,
+            "min_allowed_commas": 3,
+            "enforce": "narration"
+          },
+          "en": {
+            "per_syllables": 80,
+            "max_sentence_stops": 3,
+            "max_commas": 2,
+            "min_allowed_stops": 3,
+            "min_allowed_commas": 2,
+            "max_questions": 1,
+            "questions_only_hook": true,
+            "max_colons": 0,
+            "enforce": "narration"
+          }
+        },
+        "audio_lists": "audio.json set_variety_audio",
+        "opening_scene_exception": {
+          "enabled": true,
+          "source": "design decision",
+          "rule": "two openings on one scene pass only when their windows do not overlap (min_overlap_sec) and every PQ-17 probe row of the two source windows is distinct at the same-scene threshold (corr < alike_open_corr and dHash > same_open_dhash); computed only for a shared scene (render set_qa.opening_of / opening_pair on source frames); PQ-17 still judges the renders"
+        },
+        "levels": {
+          "default": "advisory_retry",
+          "script_density": "warning",
+          "opening_scene_shared": "info"
+        }
+      },
+      "source": "design decision; thresholds agreed with render QA PQ-17 on its evidence table (same-clip openings measure corr 0.92-1.00 / dHash 3-19, different clips at most 0.86 / at least 21; clip share 0.375 = 3 of 8 slots, source overlap 0.25, role overlap 0.2 s, hook word Jaccard 0.30 against a current maximum of 0.18); grid correlation alone cannot group a scene, so the opening scene is a code-derived key; the Turkish voices clear N-2 on it only within the tempo-fit cap); 3 stops and 2 commas per 80 syllables lie between the two probe texts (design decision); enforce narration: a planning error in the narration checks (returned to the model, refused on a UC12 edit), before audio",
+      "ref": "F3x5 planning concepts §7h; p4_planning/set_variety.py (pure; render QA PQ-17 imports it and reads this block, qa.json holds only the measurement method). A set is the ready plans with one request label (PLAN request hook_set); request delivered_refs adds delivered plans that count for openings and copy only. Window: a slot's source interval (media s); shared at min_overlap_sec. Scene: a run of one media's clips in source order with one signature (CLIP.tags product_in_use and features_visible), continued across at most scene.bridge_clips clips within scene.bridge_gap_sec; near-duplicate groups join. Before the model (selection.set_filter): no opening on a sibling's opening scene or on footage a sibling shows, no slot on a sibling's opening footage, no hook/climax/closing window overlapping the same role's sibling window by more than role_overlap_sec, no window shared in the same role. On the model's answer and in recheck (set_variety.pair_issues, ad_issues): at most max_shared_windows shared windows per pair, clip_share_max, source_overlap_max, per_scene_max slots of one scene, a different concept (concept:hook_angle) and lead fact (request lead_fact, else the brief purpose), hook copy (slot-1 headline and the first narration sentence) with no shared content word (hook_stopwords per language; brand, product name and category terms exempt), at most max_repeated_headlines normalised headline repeats in the set. levels: error returns to the model and blocks approval; script_density (recheck, the N-2 syllable counter) warns; an entry with enforce narration is also a narration finding before audio (narration.validate via set_variety.density_errors: stops and commas scaled to the script's N-2 syllables, at most max_questions questions and only in the hook sentence when questions_only_hook, at most max_colons colons). Stored: plan_meta.set_ledger {set, concept, lead_fact, opening, windows, hook_headline, first_sentence, headlines, delivered_refs, siblings} (R8); audio set_voice adds music_lane, voice, sfx_profile and their _used fields (lists in audio_lists). same_open_corr / same_open_dhash / alike_open_corr are read by render QA PQ-17 on rendered frames."
+    },
+    "hook_variety": {
+      "value": {
+        "same_footage_overlap": true,
+        "variant_new_clip": true
+      },
+      "source": "design decision",
+      "ref": "Table 3.5 hook types (the hook is the stop-the-scroll moment), F3x-4 planning design §6.7. A set is the plans built together with one request label (PLAN request hook_set; a hook variant takes its parent's). The opening slot of a plan does not offer a clip that already opens a ready plan of its set, nor (same_footage_overlap) a clip of the same footage whose bounds overlap that plan's opening window; a brand-kit intro pin is exempt; a slot left without a candidate keeps its list with a note. payoff_first opens on its climax callback, so the filter applies to the climax pool of slot 1 and the callback follows. variant_new_clip: a hook variant offers first the parent's hook candidates that open neither like the parent nor like another plan of the set; payoff_first variants keep the callback clip. Every other gate (ui_panel, ui_overlay, dark_clip, weak_window, still_window, closing_action) applies unchanged. Plans are built one at a time (the worker queue), so the first plan of a set takes the best hook."
+    },
+    "hook_strength": {
+      "value": {
+        "head_sec": 0.5,
+        "weights": {"motion": 0.5, "contrast": 0.25, "saturation": 0.25},
+        "refs": {"motion": 5.0, "contrast": 0.2, "saturation": 0.5},
+        "variant_payoff_window": true
+      },
+      "source": "design decision",
+      "ref": "Table 3.5 hook types (the hook is the stop-the-scroll moment), render PQ-1 (motion in the first 0.5 s), F3x-4 planning design §6.8. A tie-breaker only: the T3.4 role scores are unchanged. The opening slot's candidates with the same role score (4 decimals) are ordered by hook strength = sum of weight x min(1, part / ref) over the mean raw WP-S motion of the samples in the first head_sec of the window, the in-point spatial contrast (contrast_head) and the window's median saturation (sat_med); equal strength falls back to clip id. The values and the tie order are stored with the slot's candidates (plan_meta.candidates, candidate notes; R8). variant_payoff_window: a payoff_first hook variant opens on a different window of the callback clip that overlaps neither the parent's opening nor its climax window and passes the opening gates (weak_window with crisp, still_window, ui_overlay, dark_clip); if there is none it keeps the parent's window, with a warning."
+    },
+    "weak_window": {
+      "value": {
+        "near_still_share_min": 0.6,
+        "near_still_exempt_roles": [],
+        "lead_move_min": 5.0,
+        "action_roles": ["closing", "climax"],
+        "crisp_open_roles": ["hook"],
+        "camera_only": ["zoom_in", "zoom_out"],
+        "action_indicator": "cue_performance",
+        "head_contrast_max": 0.125,
+        "head_contrast_ratio_max": 0.8
+      },
+      "source": "design decision. Thresholds from the 91 candidate windows of the four final-set configurations: other non-panel in-points have a contrast of 0.117 or more, or keep at least 0.86 of the contrast of the rest of their window (the one other hazy opening, clip 174 at 11.5 s, 0.111 and 0.67-0.73); near-still from 0.6 (a majority of still steps; below the measure_labels.static_share_min 0.75 of the static label): clip 184's code-cut windows are 0.6-0.9 still, 0.6 in the 1.4 s window of a short slot (3 of 5 steps after the move at the cut)",
+      "ref": "T3.5 Candidate clips per role, F3x-3 design §18: a candidate whose code-cut window (as_planned) is near-still or opens hazy (every role) (contrast_head < head_contrast_max and < head_contrast_ratio_max x contrast_rest; contrast = median std of the 9x16 luma map per sampled frame, measure.py luma_frames, head = measure_labels.head_sec) is moved below the other candidates and the reason logged in candidate_notes; UI or text panels (ui_panel, the slot's facts) and brand-kit pins keep their rank. when no candidate at all is legal the unfiltered best (steady first) are offered with the legal_lists note and the plan checks decide. Threshold from the 150 non-panel candidate and placed windows of the four final-set configurations: leading steps of camera moves 7.05 (184), 9.82 (292), 12.07 (173), 15.9 (174); leading steps of gameplay actions 2.32 (233), 2.9 (260), 3.71 (219), 1.17-1.68 (158, 162); excluding the first step whatever its size would also flag placed card-play windows 233 and 260; with 5.0 only windows of 184, 174 and 292 that start at the end of a move are added. Checked on the closing candidates of the final-set configurations: flags 174 (zoom_out), 177, 184 and 292 (zoom_in), all cue_performance no; the good closings 169 (tracking, no), 166, 187, 260 and 275 (static, yes) are not flagged. A frame-based check of the visible part (slot start to end-card start, 1.4 s for a 3.0 s closing with a 1.6 s end card) was measured and not used: at 4 fps the good closings 169, 187, 260 and 275 read 80-100% still (small character moves below static_max) while 174 opens on a 0.5 step and its contrast ratio is 0.82-0.84, so an 'opens still or hazy for X s' rule would flag the good closings and miss 174; dimness does not separate either (174 luma 0.23, the liked climax 228 0.12). The measured energy share of empty cells did not separate clip 184 (0.43) from good clips (0.41-0.77), so emptiness is not a criterion. a neutral dark box for tooltips): clip 222 (empty lower half) 0.27 against 0.26-0.39 for good windows (151, 260), the tooltip of clip 217 not found: emptiness and overlays are requested from analysis as observations. Measured hook windows: 174 at 13.4 0.106 and 177 at 3.9 0.123 (both open in fog) against 0.136-0.313 for the crisp hooks 258, 156, 184, 159, 151, 216 and 261"
+    },
+    "payoff_rank": {
+      "value": {
+        "roles": [
+          "climax"
+        ],
+        "indicators": [
+          "cue_performance",
+          "surprise"
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Candidate clips per role (role score first, unchanged): inside one role score, a clip of these roles ranks by the number of yes answers to the observed indicators (cue_performance: the product is shown working; surprise), then by its strongest local motion peak (WP-S motion_profile local, camera pan removed), then by clip id. Observation by the model, ranking by code (CLAUDE.md §3)"
+    },
+    "selection_priority": {
+      "value": [
+        "role_score",
+        "editing_rules",
+        "story_coherence",
+        "diversity"
+      ],
+      "source": "design decision",
+      "ref": "T3.5 Selection priority"
+    },
+    "story_coherence": {
+      "value": {
+        "min_share": 0.5,
+        "keys": [
+          "product_part",
+          "setting"
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Selection priority (at least half of a sequence shares a product part or setting)"
+    },
+    "diversity": {
+      "value": {
+        "one_clip_per_source_shot": true,
+        "differ_on": [
+          "scale",
+          "camera",
+          "product_part"
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Selection priority (one clip per source shot; consecutive clips differ in scale, camera movement or product part)"
+    },
+    "rule_1_valence": {
+      "value": {
+        "level": "warning",
+        "conflicting": [
+          [
+            "positive",
+            "negative"
+          ]
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Editing rule 1"
+    },
+    "rule_2_bounds": {
+      "value": {
+        "level": "error",
+        "epsilon_sec": 0.001
+      },
+      "source": "design decision",
+      "ref": "T3.5 Editing rule 2"
+    },
+    "rule_3_jump_cut": {
+      "value": {
+        "same_source_shot_level": "advisory_retry",
+        "same_scale_movement_part_level": "warning"
+      },
+      "source": "Smith (2012); Zhang et al. (2025)",
+      "ref": "T3.5 Editing rule 3"
+    },
+    "rule_4_scale": {
+      "value": {
+        "level": "warning",
+        "order": [
+          "wide",
+          "medium",
+          "close",
+          "detail"
+        ],
+        "max_steps_back": 1,
+        "climax_scales": [
+          "close",
+          "detail"
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Editing rule 4"
+    },
+    "rule_5_direction": {
+      "value": {
+        "level": "warning",
+        "opposite": [
+          [
+            "left",
+            "right"
+          ],
+          [
+            "up",
+            "down"
+          ],
+          [
+            "toward_camera",
+            "away_from_camera"
+          ]
+        ]
+      },
+      "source": "Smith (2012); Zhang et al. (2025)",
+      "ref": "T3.5 Editing rule 5"
+    },
+    "rule_6_short_slots": {
+      "value": {
+        "level": "warning",
+        "max_sec": 2.0,
+        "share_any_of": [
+          "product_part",
+          "setting",
+          "dominant_emotion"
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Editing rule 6"
+    },
+    "issue_levels": {
+      "value": {
+        "blocking": ["error"],
+        "retried": ["error", "advisory_retry"],
+        "advisory": ["advisory_retry", "warning"],
+        "labels": {"error": "hata", "advisory_retry": "öneri", "warning": "öneri", "info": "bilgi"}
+      },
+      "source": "design decision",
+      "ref": "v1.80: blocking levels stop approval (service.approve, audio plan_errors, the take gate); retried levels go back to the model in a build's correction rounds (selection.correction_message, at most llm.max_correction_rounds, T3.5) and filter candidate pairs (rules.pair_conflicts); advisory_retry is retried but never blocks and the panel shows it as a recommendation; warning is neither; advisory lists the levels the plan list counts as recommendations (the panel badge). Critical (error): validation, plan_checks range/total/role score, rule_2_bounds, excluded_spans (R9, KVKK), claim_check, render_mirror recording_artifact (PQ-18). advisory_retry: ui_panel_max, set_variety default, rule_3 same_source_shot, plan_checks clip_twice_level, hook_in_use, text_reading_time, text_on_word, say_show, text_breath, text_coverage, hook_angles, concept_beats, concept_rules, activity_stretch, long_footage near_dup, closing_action, voiceover_lines, still_window, headline_rules, headline_subject (no), story_continuity state/offer, rule_p5_same_screen. warning: n13_comprehension (no correction round: it forced the copy), render_mirror content_free and say_show (render N-13 moves to recommendation). rules.issue_levels / blocks / retried read this item; no level string is compared in code."
+    },
+    "plan_checks": {
+      "value": {
+        "level": "error",
+        "clip_twice_level": "advisory_retry",
+        "total_tolerance": 0.1,
+        "no_clip_twice": true,
+        "min_role_score": 3.0,
+        "slot_range": true
+      },
+      "source": "design decision",
+      "ref": "T3.5 Plan checks"
+    },
+    "hook_in_use": {
+      "value": {
+        "tags": [
+          "product_in_use",
+          "phone_mounted"
+        ],
+        "identifiable_tag": "product_identifiable",
+        "not_identifiable": [
+          "no"
+        ],
+        "head_sec": 2.0,
+        "min_sec": 1.0,
+        "level": "advisory_retry"
+      },
+      "source": "platform practice (Meta and TikTok creative guidance: show the product or brand in the opening seconds)",
+      "ref": "Selection offers slot 1 only such clips, ranked by hook role score (selection.hook_gate); check_role_score's floor applies after the gate: a gated opening under min_role_score is a warning, not an error. The report's scores are unchanged; this is a selection gate. When the footage has no such clip the check is a warning"
+    },
+    "sequence_scope": {
+      "value": "plan_sequence_row",
+      "source": "design decision (Ç-14: 'sequence' in Table 3.5 = ERD SEQUENCE, one role section)",
+      "ref": "T3.5 editing rules 1, 4 and story coherence"
+    },
+    "measure_labels": {
+      "value": {
+        "head_sec": 1.0,
+        "static_max": 0.45,
+        "fast_min": 2.0,
+        "dark_max": 0.2,
+        "bright_min": 0.45,
+        "fit_min": 0.75,
+        "static_share_min": 0.75,
+        "dark_share_max": 0.15
+      },
+      "source": "design decision; vertical fit = reframe.crop_min_retained in style.json",
+      "ref": "F3x design §9 (measured attributes shown to the model and used by the editor rules; code, not model answers); F3x-3: static_share_min = a window whose frame steps are mostly below static_max counts as static (menu with a short animation); dark_share_max = share of dark frames inside the window above which it holds an in-source screen transition"
+    },
+    "rule_h1_hook_motion": {
+      "value": {
+        "level": "warning",
+        "min_motion_head": 0.45,
+        "no_dark_lead": true
+      },
+      "source": "Teixeira et al. (2012); Elsen et al. (2016); §3.2 (P1–P3: hook in the first two or three seconds)",
+      "ref": "F3x design §2 (hook opens with motion and without a dark lead-in; Ç-22)"
+    },
+    "rule_p1_static": {
+      "value": {
+        "level": "warning",
+        "max_sec": 2.2
+      },
+      "source": "design decision (§3.2, P3: generic, mechanical content; static screens lose the viewer)",
+      "ref": "F3x design §2 (a static shot lasts at most max_sec and two static shots do not follow each other; the render adds a slow push-in; Ç-22)"
+    },
+    "rule_p2_repetition": {
+      "value": {
+        "level": "warning",
+        "keys": [
+          "product_part"
+        ]
+      },
+      "source": "design decision",
+      "ref": "F3x design §2 (the same product part is not shown in two non-consecutive slots; Ç-22)"
+    },
+    "in_point": {
+      "value": {
+        "mode": "evidence",
+        "lead_sec": 0.5,
+        "evidence_features": {
+          "hook": [
+            "attention",
+            "emotion"
+          ],
+          "establishing": [
+            "human_presence",
+            "product_clarity"
+          ],
+          "feature": [
+            "information_value",
+            "product_clarity"
+          ],
+          "usage": [
+            "human_presence",
+            "emotion",
+            "information_value"
+          ],
+          "climax": [
+            "emotion",
+            "attention"
+          ],
+          "closing": [
+            "product_clarity",
+            "brand_visibility"
+          ]
+        },
+        "pinned": "clip_start"
+      },
+      "source": "design decision",
+      "ref": "T3.5 Editing rule 2 (in/out stay inside the clip); R8 indicator rationale timestamps (at_sec): the window starts lead_sec before the observed moment of the role's first listed feature (T3.4 role features), clamped to the clip; clip_start when no timestamp exists or mode = clip_start; pinned: a brand-kit intro/outro slot (Ç-21) starts at its clip start, because the user chose the clip itself, \"evidence\" = same rule as other slots"
+    },
+    "claim_terms": {
+      "value": [
+        "clinically",
+        "clinical",
+        "proven",
+        "guaranteed",
+        "cure",
+        "cures",
+        "heals",
+        "doctor recommended",
+        "100%",
+        "number one",
+        "#1",
+        "best in the world",
+        "risk-free"
+      ],
+      "source": "design decision (§3.4, R9: no unverified claims such as clinical or health claims)",
+      "ref": "R9; on-screen text check (warning)"
+    },
+    "text_max_chars": {
+      "value": 24,
+      "source": "platform practice",
+      "ref": "on-screen text readable on a phone: the character cap of the prompt (text_limit); the length check itself is headline_rules (error) when that item is present, else this warning"
+    },
+    "text_reading_time": {
+      "value": {
+        "level": "advisory_retry",
+        "transitions": true
+      },
+      "source": "subtitle practice via text_styles.json reading_time (its numbers and sources; not repeated here); design decision",
+      "ref": "T3.5 Plan checks, F3x design §13.9, F3x-3 design §19: every on-screen text is shown at least its reading time max(text_styles reading_time.min_sec, characters / chars_per_sec). Shown time = the slot, up to the end card in the closing (render: min(end card sec, closing length - min_clip_sec)), plus the next slot when render may hold the headline into it (same sequence, no text of its own, not a UI panel when text_styles panel_clearance.no_hold_into_ui_panel). An error goes back to the model with the character limit that fits (correction round, the prompt is unchanged) and blocks approval; transitions and the picture area of the next slot are decided by render and not counted. v1.24 (F3x-4 PQ-3, PQ-5, planning design §4): the reading time counts only the fully opaque time, as render draws it with text_styles opaque_reading (render contract, WP-R): the entry animation before the text is fully shown (render textstyle.entry_sec of the slot's headline style and entry, else the creative's resolved text style) is subtracted, a hold into the next slot reaches reading time + entry, and the exit fade follows the window; transitions: a non-cut transition_out of the plan takes half its length (params.sec or the edit_tools.json default) from each side, as render trims the text window. The prompt gives every slot its character limit from the same numbers (the entry of a typical headline)"
+    },
+    "text_on_word": {
+      "value": {
+        "level": "advisory_retry"
+      },
+      "source": "design decision (the level)",
+      "ref": "capped min_headline_gap_sec (qa pq13_picture) before the following headline and at the end card) (render service.on_word_start, called as it is); the text_reading_time / text_breath / text_coverage checks then see those windows. A headline whose keyword comes too late even so stays on the cut out of sync with the voice: error, pick a headline word the sentence says early or reorder the sentence. Render also requires the same picture area for the carry; planning assumes it (one source framing per plan). Before the take, narration.validate estimates when the sentence starting on a headline slot says the keyword (syllables before the first word render would match, at a read_spread slower take; a voice-led cut moves to its sentence) and asks for the keyword early when the same room does not fit. The take's words are used only while they say the current narration word for word (service.take_words); after a narration edit the text falls back to the cut until audio rebuilds the take. Cutdowns do not use the parent's take (another timeline); on_word_start gets that same need, and the narration keyword estimate adds the entry and exit of the creative's text style"
+    },
+    "say_show": {
+      "value": {
+        "min_share": 0.7,
+        "clause_marks": [";", ":"],
+        "level": "advisory_retry",
+        "facts": [
+          {
+            "id": "rotate",
+            "fact_pattern": "360°|dönen taban",
+            "spoken": [
+              "(?<!\\w)360",
+              "(?<!\\w)tam tur",
+              "(?<!\\w)dön(er|en|dür|üyor)",
+              "açıya çevir"
+            ]
+          },
+          {
+            "id": "orientation",
+            "fact_pattern": "yatay|dikey",
+            "spoken": [
+              "(?<!\\w)yatay",
+              "(?<!\\w)dikey"
+            ]
+          },
+          {
+            "id": "grip",
+            "fact_pattern": "kavrama kol",
+            "spoken": [
+              "(?<!\\w)kollar",
+              "(?<!\\w)kavra"
+            ]
+          },
+          {
+            "id": "compact",
+            "fact_pattern": "kompakt|az yer",
+            "spoken": [
+              "(?<!\\w)kompakt",
+              "(?<!\\w)az yer"
+            ]
+          },
+          {
+            "id": "install",
+            "fact_pattern": "yapışkan|paneline kurulur",
+            "spoken": [
+              "(?<!\\w)bant",
+              "(?<!\\w)band",
+              "(?<!\\w)yapış",
+              "(?<!\\w)kurma",
+              "(?<!\\w)kurul",
+              "(?<!\\w)bastır"
+            ]
+          },
+          {
+            "id": "park_number",
+            "fact_pattern": "park numara",
+            "spoken": [
+              "(?<!\\w)park",
+              "(?<!\\w)numara"
+            ]
+          },
+          {
+            "id": "eye_level",
+            "fact_pattern": "göz hiza",
+            "spoken": [
+              "(?<!\\w)göz hiza",
+              "(?<!\\w)navigasyon"
+            ]
+          }
+        ]
+      },
+      "source": "spoken patterns: design decision (Turkish stems of the PROJECT.facts wording); the facts a clip shows: analysis clip_state features_visible (observation, not a score)",
+      "ref": "a sentence that matches one of its spoken patterns names that fact; its spoken time (before a take: the group starts on its anchor slot's cut, slot 1 after the lead-in, sentences follow at the rate with pause_sec) must lie at least min_share over slots whose clip lists the fact in CLIP.tags features_visible (the end card shows none; a clip without the key is unobserved and does not count). Offers (kargo, kapıda ödeme, paket) are not entries: the end card and chips show them. Level error: back to the model (at most 2 rounds, T3.5) and to an editor's script edit (UC12). The rows are stored in plan_meta.voiceover.say_show (sentence, id, fact, keyword, spoken, shown_sec, share, showing_slots, unobserved_slots, pass) for render's QA mirror; a row measures from the first to the last clause that names the fact (the whole sentence when none does alone), so an offer or call-to-action clause the end card shows does not dilute the fact; render's QA mirror applies the same split on the take's word times (qa 1.24)"
+    },
+    "text_breath": {
+      "value": {
+        "min_gap_sec": 0.5,
+        "cut_counts": true,
+        "level": "advisory_retry"
+      },
+      "source": "design decision",
+      "ref": "F3x-4 planning design §4: the text windows as render draws them (slot, less half of a non-cut transition on each side, the end card in the closing, a hold into the next text-less slot of the same sequence) must leave at least min_gap_sec without a headline between two headlines; the end card's own call to action is not a headline. In practice two neighbouring slots do not both carry text; the pause still applies within one shot"
+    },
+    "text_coverage": {
+      "value": {
+        "max_share": 0.9,
+        "max_untexted_sec": 2.5,
+        "level": "advisory_retry"
+      },
+      "source": "design decision (F3x-4 PQ-13: the picture carries the ad; text on at most about two thirds of the video before the end card)",
+      "ref": "F3x-4 planning design §4: sum of the text windows (text_breath) / (video length − end card)"
+    },
+    "n13_comprehension": {
+      "value": {
+        "level": "warning",
+        "label": "recommendation"
+      },
+      "source": "only critical rules block. Earlier: design decision; independent creative review rules 2 and 6 as render QA applies them",
+      "ref": "v1.79: level warning, label recommendation: it never blocks approval and never drives a model correction round (the build loop and selection.correction_message act on errors only); the goal lives in plan_selection.md 3.11 and audio_plan_voiceover.md 3.5 (within the first 3-5 s a cold viewer understands what the product is and whose it is, through picture, voice or headline, in natural wording). rules.comprehension_issues, service.comprehension_of: render QA N-13 category_by and brand_by at draft time from one source, no copy of the values: qa.json naturalness.n13 category_by_sec, brand_by_sec, prefix_letters, name_tail_words; the category noun is qa.category_noun (PROJECT.brand_kit.category_noun, else the last name_tail_words of BRIEF.product_name), the brand BRIEF.brand_name, both matched by qa._says. A headline naming the category starts by category_by_sec; the brand is in a headline or spoken (its first word) by brand_by_sec. Times: the take's words when current (render's on-word headline start), else the stored narration estimated by narration.spoken_spans and word_sec; without a script only headlines count. A cut-down's own build check skips it (the parent's voice is on another timeline); recheck applies it to the cut-down as its own creative."
+    },
+    "claim_terms_language": {
+      "value": {
+        "tr": {
+          "match": "prefix",
+          "terms": [
+            "en iyi",
+            "dünyanın en",
+            "bir numara",
+            "1 numara",
+            "en çok satan",
+            "kanıtlanmış",
+            "kanıtlı",
+            "garanti",
+            "ücretsiz",
+            "bedava",
+            "klinik",
+            "tedavi",
+            "iyileştirir",
+            "doktor öner",
+            "doktorlar öner",
+            "%100",
+            "yüzde yüz",
+            "risksiz",
+            "sıfır risk"
+          ]
+        }
+      },
+      "source": "design decision (§3.4, R9: no unverified claims; the Turkish counterparts of claim_terms plus price claims (ücretsiz, bedava) for Turkish briefs, Ç-35; 'prefix' because Turkish suffixes attach to the term: garantili, en iyisi, bir numaralı)",
+      "ref": "R9; on-screen text check of the brief language (warning); the English list stays claim_terms (checked for every brief, unchanged)"
+    },
+    "rule_text_language": {
+      "value": {
+        "level": "warning",
+        "min_margin": 1,
+        "cues": {
+          "en": {
+            "chars": "",
+            "stopwords": [
+              "the",
+              "a",
+              "an",
+              "and",
+              "of",
+              "to",
+              "your",
+              "you",
+              "with",
+              "for",
+              "in",
+              "on",
+              "is",
+              "are",
+              "it",
+              "its",
+              "every",
+              "before",
+              "after",
+              "at",
+              "by",
+              "from",
+              "this",
+              "that",
+              "our",
+              "all",
+              "into",
+              "up",
+              "out",
+              "be",
+              "can",
+              "will",
+              "what",
+              "how"
+            ]
+          },
+          "tr": {
+            "chars": "çğıöşüÇĞİÖŞÜ",
+            "stopwords": [
+              "ve",
+              "bir",
+              "bu",
+              "şu",
+              "ile",
+              "için",
+              "da",
+              "de",
+              "en",
+              "çok",
+              "her",
+              "ne",
+              "mi",
+              "mı",
+              "gibi",
+              "daha",
+              "sen",
+              "senin",
+              "seni",
+              "sana",
+              "ki",
+              "ya",
+              "ama",
+              "kadar",
+              "önce",
+              "sonra",
+              "şimdi",
+              "hemen",
+              "yeni",
+              "tüm",
+              "hiç",
+              "artık"
+            ]
+          }
+        }
+      },
+      "source": "design decision (Ç-35: a cheap deterministic cue check, no model: function-word hits plus the language's own letters; a text counts as the other language only when its score leads by min_margin, so short or name-only lines are not flagged)",
+      "ref": "BRIEF.language (F1b design §8, Ç-35): on-screen text in the brief language (warning only; product and brand names are removed first)"
+    },
+    "text_match": {
+      "value": {
+        "method": "token_jaccard",
+        "min": 0.5,
+        "stopwords": [
+          "a",
+          "an",
+          "the",
+          "of",
+          "and",
+          "with",
+          "in",
+          "on",
+          "to",
+          "for",
+          "at",
+          "by"
+        ],
+        "add_category_terms": true
+      },
+      "source": "design decision (product part and setting are free-text tags, §3.3.1)",
+      "ref": "T3.5 story coherence, editing rules 3 and 6: two free-text tags count as the same when their word sets overlap at least this much; the category's term-mapping words (e.g. 'gameplay') are ignored too"
+    },
+    "concept": {
+      "value": {
+        "product_parts_shown": 8,
+        "message_max_words": 12,
+        "profiles_not_offered": [
+          "classic"
+        ]
+      },
+      "source": "design decision (one message per video: platform practice, Meta/TikTok creative guidance)",
+      "ref": "F3x-3 design §3.1 (concept stage: options shown to the model and the length of the single message); §4.3 (classic is the F3x-2 before/after look that ignores edit decisions, so neither the model nor plan creation offers it)"
+    },
+    "hook_angles": {
+      "value": {
+        "angles": {
+          "challenge": {
+            "label": "a dare or challenge to the viewer",
+            "hint": "a question to the viewer or a dare (can you…, try…, beat…)",
+            "any": ["\\?\\s*$", "^\\s*(can you|could you|think you can|try|beat|survive|outsmart|dare|bet you|how far|how long)\\b", "(misin|mısın|musun|müsün)\\??\\s*$", "^\\s*(dene|bakalım)\\b"]
+          },
+          "curiosity": {
+            "label": "a curiosity gap the video answers",
+            "hint": "a question or an unfinished thought the video answers (how…?, what happens next?)",
+            "any": ["\\?\\s*$", "(\\.\\.\\.|…)\\s*$", "^\\s*(how|what|why|wait|watch|guess)\\b", "^\\s*(nasıl|neden|bekle|izle)\\b"]
+          },
+          "problem": {
+            "label": "the problem the user faces",
+            "hint": "the obstacle as the viewer feels it, or a question about it (stuck…, no way out…, blocked…?)",
+            "any": ["\\?\\s*$", "\\b(stuck|blocked|trapped|cut off|dead end|no way|running out|out of|can't|cannot|lost)\\b", "(kapalı|sıkış|tıkan|yol yok|çıkış yok|kaldın)"]
+          },
+          "list": {
+            "label": "a numbered list of what the viewer gets",
+            "hint": "says how many things are coming and names the product (<product> in 3 reasons, 3 <product> tricks)",
+            "any": ["\\b([2-5]|two|three|four|five|iki|üç|dört|beş)\\b"]
+          },
+          "pov": {
+            "label": "a first-person POV line",
+            "hint": "starts with 'POV:' and puts the viewer in the user's place",
+            "any": ["^\\s*pov\\s*:"]
+          },
+          "quote": {
+            "label": "the speaker's own words as a quote",
+            "hint": "a short line in quotation marks, condensed from what the speaker says (\"…\")",
+            "any": ["^\\s*[\"“”„'‘«]", "[\"“”'’»]\\s*$"]
+          },
+          "transformation": {
+            "label": "a before and after the video shows",
+            "hint": "the change as a from-to line or a question (from … to …, before / after, watch it change)",
+            "any": ["\\bfrom\\b.+\\bto\\b", "\\b(before|after|turns? into|turned into|transform(s|ed)?|watch (it|this|the \\w+) change)\\b", "(önce|sonra|dönüş|değiş)", "\\?\\s*$"]
+          },
+          "howto": {
+            "label": "how to do it, in steps",
+            "hint": "what the viewer will be able to do (how to …, here's how, <product> in 3 steps)",
+            "any": ["^\\s*(how to|here'?s how)\\b", "\\b([2-5]|two|three|four|five)\\s+(steps?|moves?|ways?|seconds?)\\b", "(nasıl yapılır|nasıl takılır|nasıl kurulur|adımda|adım|saniyede)", "^\\s*nasıl\\b"]
+          },
+          "versus": {
+            "label": "two of the product's own options side by side",
+            "hint": "the choice as a question (A or B?, which one …?, A vs B)",
+            "any": ["\\b(vs\\.?|versus)\\b", "\\bor\\b.+\\?\\s*$", "^\\s*which\\b", "\\b(hangisi|yoksa)\\b", "\\b(mi|mı|mu|mü)\\b.+\\b(mi|mı|mu|mü)\\?\\s*$"]
+          },
+          "reveal": {
+            "label": "a tease of what is about to appear",
+            "hint": "a hint without naming it (here it comes…, finally…, guess what…)",
+            "any": ["^\\s*(wait for it|look what|here it comes|finally|guess what|you'?ll never guess)\\b", "(\\.\\.\\.|…)\\s*$", "^\\s*(bekle|bak|sonunda|işte)\\b", "\\b(kutu\\w*|ne çıktı|ne çıkacak)\\b", "\\b(unbox\\w*|what'?s inside)\\b"]
+          }
+        },
+        "definition": ["^[^,?!]{1,40},\\s+(a|an|the|bir)\\s", "\\b(is|are)\\s+(a|an|the)\\s", "^\\s*(meet|introducing)\\b", "\\bbir\\s+\\S+(\\s+\\S+)?\\s+oyunu(dur)?\\b"],
+        "level": "advisory_retry"
+      },
+      "source": "Table 3.5 hook types; Elsen et al. (2016); platform practice (Meta Reels and TikTok creative guidance: open on a question, a dare, a problem, a list or a POV, never on a product definition); design decision",
+      "ref": "platform practice for the forms, patterns: design decision. F3x-4 PQ-2, planning design §3: the hook slot's headline is required in a concept plan, must match at least one pattern of the chosen angle (case-insensitive) and no definition pattern; the model declares the angle in the concept stage (G), code checks the form (Ö); 'wait for it', 'look what's coming' were prompts and '3 things', 'three ways', '3 steps to' bare counts without a fact keyword); <product> stands for the brief's product name; the patterns are unchanged (a count or a 'wait' with a fact keyword passes N-13); tests/test_render_mirror.py checks every hint."
+    },
+    "concept_beats": {
+      "value": {
+        "numbered_prefix": "^\\s*#?{n}(?:[.,):/-]|\\s)",
+        "numbered_words": {"1": ["one", "first", "bir", "birinci"], "2": ["two", "second", "iki", "ikinci"], "3": ["three", "third", "üç", "üçüncü"]},
+        "numbered_level": "advisory_retry",
+        "beat_text_level": "warning",
+        "step_breath_exempt": true,
+        "callback_window_level": "advisory_retry",
+        "callback_exempt": ["check_clip_twice", "editor_same_screen_again", "editor_same_place", "editor_repetition"],
+        "pair_exempt": ["editor_same_place", "editor_same_screen_again", "check_near_duplicate"]
+      },
+      "source": "Quesenberry and Coolsen (2014) (each act visible); design decision (F3x-4 PQ-4: the beats are seen in order; three_reasons counts 1, 2, 3; payoff_first repeats the reward on purpose)",
+      "ref": "F3x-4 planning design §3: a numbered sequence (templates.json concepts numbered) needs a headline that starts with its number; every other beat sequence after the hook should carry one headline (warning: a one-slot sequence next to another headline may stay empty for text_breath); the callback slot of payoff_first repeats the hook's clip, so the listed repetition rules do not apply to that one pair (an explicit, recorded exception); step_breath_exempt: a numbered step slot may stay without its headline when both neighbouring slots carry one and it is shorter than two text_breath gaps plus the shortest reading time (text_styles reading_time.min_sec), so no headline fits there; callback_window: a callback of templates only_when_short shows another window of its source slot's clip (no overlap) or is an error; pair_exempt: templates.json before_after.pairs requires the before and after slots to show the same place from the same footage, which editor_same_place, editor_same_screen_again and check_near_duplicate reject; these three do not apply between the two slots of that pair only (rules.concept_pair: the first before-role and first after-role slot, the pair concept_issues compares), as with callback_exempt; still_window and every other rule stay"
+    },
+    "concept_rules": {
+      "value": {
+        "pair_level": "advisory_retry",
+        "steps_level": "advisory_retry",
+        "options_level": "advisory_retry",
+        "role_level": "advisory_retry",
+        "text_roles_level": "warning",
+        "role_filter_note": true,
+          "before_after_same_setting": true
+      },
+      "source": "design decision; R9 and Report §3.4 (comparison: only the product's own options)",
+      "ref": "Hook-angle patterns for Turkish physical-product hooks (nasıl takılır, saniyede, mı/mi/mu/mü … ?, yoksa, kutudan ne çıktı): design decision. F3x-5 planning design §5 (templates.json 2.3 concepts pairs, role_filters, text_roles): concept_pair: before_after's after clip comes from the same footage (media) as its before clip and starts at least min_gap_sec later; concept_steps: the step clips of one footage keep its time order (a later step never starts before an earlier one); concept_options: the two option clips show different product parts (lower case, spaces collapsed); concept_role: a slot's clip meets its role filter (observed hook types, speech; the measured still share is a candidate filter only); level error: returned to the model (<= 2 rounds, T3.5) and shown on an editor's swap (UC11). concept_text_roles (warning): a concept with text_roles carries headlines only there; beat sequences outside text_roles need no headline. role_filter_note: the candidate notes name the clips a role filter removed (R8)."
+    },
+    "activity_stretch": {
+      "value": {
+        "min_clips": 8,
+        "min_density": 0.7,
+        "max_media_share": 0.85,
+        "max_slots": 2,
+        "spread_sec": 30,
+        "level": "advisory_retry",
+        "stopwords": ["a", "an", "and", "at", "for", "in", "into", "of", "on", "the", "to", "with", "none", "its",
+                      "part", "side", "front", "back", "top", "left", "right"]
+      },
+      "source": "design decision",
+      "ref": "Code finds such a stretch from the observed product part (tags.product_part): lower-case words, a plural s dropped, stopwords left out; in one media's included clips in time order, a word carried by at least min_clips clips that fill at least min_density of the range from its first to its last carrier, and by at most max_media_share of the media's clips (above that the word is the product itself, seen throughout), marks an activity stretch (<media_id>:<word>; members: the carriers). Each slot's candidate list keeps at most max_slots members of one stretch, each at least spread_sec from the other (time spread); a plan with more than max_slots slots from one stretch is an error (check_activity_stretch; correction round, Table 3.5)."
+    },
+    "excluded_spans": {
+      "value": {
+        "level": "error"
+      },
+      "source": "design decision",
+      "ref": "[{start, end, reason, source}], media seconds) are never shown, even if a clip of that span reaches the library: a clip whose range overlaps a span is not a candidate (all its windows are dropped, not only the overlapping part), and a planned slot whose in/out overlaps a span is an error (check_excluded_span: back to the model, refused on an editor swap, UC11). A media without the list excludes nothing."
+    },
+    "long_footage": {
+      "value": {
+        "source_unit": "window",
+        "near_dup_level": "advisory_retry",
+        "speech_cut_level": "warning",
+        "speech_cut_tolerance_sec": 0.15
+      },
+      "source": "design decision (F3x-5 WP-C2, analysis WP-L contract 2026-12-10)",
+      "ref": "'shot' keeps the whole shot as one source. Clips without a source_window keep their shot. near_dup_level: two slots of one plan whose clips analysis grouped as near duplicates (analysis_meta.near_dup, perceptual hash, L6) show the same picture twice: one clip per group in a candidate list, and an error back to the model (T3.5, at most two rounds) if a plan holds two. speech_cut: a slot that plays the speaker's own sound (templates.json concepts source_audio_roles, testimonial) opens at a sentence start and, where the clip allows, ends between sentences (analysis_meta.speech.sentences, L5; analysis already moved clip edges to pauses or marked cut_mid_sentence); a slot that still starts or ends more than speech_cut_tolerance_sec (about one syllable) inside a sentence is a warning, since render fades the slot sound but the viewer hears a cut word."
+    },
+    "closing_action": {
+      "value": {
+        "peak_before_end_sec": 1.0,
+        "still_tail_max_sec": 0.3,
+        "edge_guard_sec": 0.1,
+        "peak_share": 0.8,
+        "cut_guard_sec": 0.2,
+        "min_peak_motion": 1.0,
+        "crisp_sat_min": 0.23,
+        "level": "advisory_retry"
+      },
+      "source": "Report §3.3.3 (closing role: the product in play just before the call to action); design decision",
+      "ref": "F3x-4 planning design §6: in the visible part of the closing (before the end card) the strongest motion step (measure.py frame differences at the measure fps over the whole clip) lies at most peak_before_end_sec before its end and the still steps at its end (below measure_labels.static_max) last at most still_tail_max_sec. Code moves the closing's in point inside the clip to the nearest window that meets both; a candidate with no such window is moved below the others (weak_window) and is a warning if chosen (level warning: a library without a closing clip that has such a window must still be plannable; the render QA (WP-Q) checks PQ-8 on the result). Until analysis gives action_peak_sec per clip (WP-S) the motion profile is measured here; crisp_sat_min: the frames before the end card must be as crisp as the hook: a candidate whose visible part has a median saturation (measure.py sat_med) below this reads as fogged and is moved below the others (weak_window note). luma contrast did not separate it (0.141 against 0.135-0.165 for crisp closings). measure.py frame samples (t0 = 0) unchanged. Values unchanged. Code still moves the in point first; a closing with no passing window is returned to the model (max. 2 rounds) and blocks approval, so a library without such a closing clip is still plannable but not approvable until the editor picks another candidate or in point."
+    },
+    "voiceover_lines": {
+      "value": {
+        "hook_angle": {
+          "challenge": ["^\\s*(can you|could you|think you can|try|beat|survive|outsmart|dare|bet you|how far|how long)\\b", "\\byou\\b[^.!?]*\\?\\s*$", "(misin|mısın|musun|müsün)\\??\\s*$", "^\\s*(dene|bakalım)\\b"],
+          "curiosity": ["\\b(how|what|why|where|who)\\b[^.!?]*\\?", "^\\s*(wait|watch|guess|ever)\\b", "(\\.\\.\\.|…)\\s*$", "\\b(nasıl|neden|niye|niçin|nereye|nerede|ne|hangi|kaç|kim)\\b[^.!?]*\\?", "\\b(mi|mı|mu|mü)(sin|sın|sun|sün|siniz|sınız|sunuz|sünüz|ydi|ydı|ydu|ydü)?\\s*\\?\\s*$", "^\\s*(bekle|izle)\\b"],
+          "problem": ["\\b(stuck|blocked|trapped|cut off|dead end|no way|running out|out of|can't|cannot|lost)\\b", "(kapalı|sıkış|tüken|yol yok|çıkış yok|kaldın)"],
+          "list": ["\\b([2-5]|two|three|four|five|iki|üç|dört|beş)\\b"],
+          "pov": ["\\b(i|i'm|i've|my|me|mine)\\b", "\\b(ben|benim)\\b", "(ıyorum|iyorum|uyorum|üyorum)\\b"],
+          "quote": [],
+          "transformation": ["\\bfrom\\b.+\\bto\\b", "\\b(before|after|turns? into|change[sd]?)\\b", "(önce|sonra|değiş)"],
+          "howto": ["\\b(how to|here'?s how|steps?|first|seconds?)\\b", "(nasıl|adım|saniye)"],
+          "versus": ["\\b(or|which|versus|vs)\\b[^.!?]*\\?", "\\b(hangisi|yoksa)\\b", "\\b(mi|mı|mu|mü)\\b.+\\b(mi|mı|mu|mü)\\b"],
+          "reveal": ["^\\s*(wait|look|here it comes|finally|guess)\\b", "(\\.\\.\\.|…)\\s*$", "^\\s*(bekle|bak|sonunda|işte)\\b", "\\b(kutu\\w*|ne çıktı|inside|unbox\\w*)\\b"]
+        },
+        "text_echo": {
+          "max_word_share": 0.6,
+          "min_word_chars": 3,
+          "phrase_min_words": 2,
+          "ignore_words": ["the", "and", "you", "your", "for", "with", "this", "that", "bir", "ve", "ile", "bu", "senin"]
+        },
+        "edit_words": [
+        "\\bzoom(s|ed|ing)?\\b",
+        "\\bclose[- ]?ups?\\b",
+        "\\bcamera\\b",
+        "\\bcut(s|ting)? (to|back|away|in)\\b",
+        "\\bpan(s|ned|ning)? (in|out|over|across|to|around)\\b",
+        "\\brewind(s|ing)?\\b",
+        "\\breplay(s|ed|ing)?\\b",
+        "\\bslow[- ]?mo(tion)?\\b",
+        "\\bfast[- ]forward\\b",
+        "\\b(yakınlaş|uzaklaş|kamera|geri sar|ağır çekim)"
+      ],
+      "level": "advisory_retry"
+      },
+      "source": "Table 3.5 hook types (spoken form of hook_angles: a dare speaks to the viewer, a curiosity gap asks how / what / why, a problem names the obstacle, a list counts, a POV speaks in the first person); design decision; the hook headline 'Rakamlar ne için?' passed the on-screen rule while its spoken line failed",
+      "ref": "F3x-4 planning design §4.1. Voiceover on only (audio script.py write_script; with the voiceover off nothing is checked, RQ2): hook_angle: the line of the hook slot matches one pattern of the plan's hook angle (plan_meta.concept.hook_angle; stricter than hook_angles.any: a bare question mark is not a dare). text_echo: a voiced line over on-screen text must not repeat it: the share of the text's words (min_word_chars letters or more, not in ignore_words) found in the line stays below max_word_share and the whole text (phrase_min_words words or more) is not inside the line; the brief's call to action is left out on both sides (spoken_cta: the closing line says it out loud even when the closing text is the CTA). Level error: returned to the model in the script's correction rounds (llm.json max_correction_rounds, T3.5: at most 2); what is left after them stays in the script's remaining_errors. User script edits (UC12) are not checked."
+    },
+    "still_window": {
+      "value": {
+        "max_still_sec": 0.7,
+        "level": "advisory_retry"
+      },
+      "source": "same limit as qa.json pq7_rhythm.max_still_sec (F3x-4 PQ-7 no_still; platform practice: change the image every 2–3 s, no dead frames); design decision",
+      "ref": "F3x-4 planning design §6.1: the longest run of still samples (WP-S motion_profile raw < measure_labels.static_max) in a slot's visible window (the last closing slot up to its end card) is at most max_still_sec. Code first moves the slot's in point inside the clip to the nearest window that meets it (the closing: together with closing_action); a candidate with no such window is moved below the others (weak_window); a chosen one is returned to the model (level error, max. 2 rounds). Brand-kit pins are exempt; clips without a stored motion profile are not judged"
+    },
+    "closing_cta": {
+      "value": {
+        "enabled": true,
+        "round_up_to": "cut_grid"
+      },
+      "source": "design decision",
+      "ref": "F3x-4 planning design §6.2, PQ-11: with the voiceover on (the brief has voiceover settings), the last closing slot of a goal template is at least words / words_per_second_max + lead_in_sec + tail_sec long (BRIEF.cta_text words; audio.json voiceover words_per_second_max for the brief language, lead_in_sec, tail_sec), so the call to action is spoken as one phrase in the slot that must say it. The extra length is taken from the slots before it (nearest first, each down to its min_sec); the slot's min_sec becomes that length, so the cut grid snap (templates.json beat_grid) moves its cut to a beat that leaves at least that much (rounded up to the grid). The voiceover off: no change (RQ2 freeze)"
+    },
+    "dark_clip": {
+      "value": {
+        "not_offered": true,
+        "level": "warning"
+      },
+      "source": "design decision",
+      "ref": "F3x-4 planning design §4: a window whose median luma is below measure_labels.dark_max (the 'dark' label) is not offered as a candidate (a slot with only dark candidates keeps them, and so does every slot when without them no plan with distinct clips exists, with a note) and is a warning in the plan checks (the gate is the candidate filter: a dark window reaches a plan only when the library leaves no other way or the editor swaps it in; render QA checks PQ-13 on the result); brand-kit pins are exempt"
+    },
+    "headline_rules": {
+      "value": {
+        "max_words": 4,
+        "max_chars": 24,
+        "level": "advisory_retry",
+        "number_chip": true,
+        "one_style": true,
+        "ordinal_prefix": "^\\s*#?(?:\\d+|birinci|ikinci|üçüncü|dördüncü|beşinci|bir|iki|üç|dört|beş|first|second|third|fourth|fifth|one|two|three|four|five)\\s*[:.)/\\-]",
+        "counter": "(?<!\\w)(\\d+|iki|üç|dört|beş|two|three|four|five)\\s+(?:adım\\w*|şey\\w*|neden\\w*|sebep\\w*|özellik\\w*|yol\\w*|steps?|things?|reasons?|ways?)\\b",
+        "number_words": {
+          "2": [
+            "iki",
+            "two"
+          ],
+          "3": [
+            "üç",
+            "three"
+          ],
+          "4": [
+            "dört",
+            "four"
+          ],
+          "5": [
+            "beş",
+            "five"
+          ]
+        }
+      },
+      "source": "design decision",
+      "ref": "0 when the concept has none). number_chip: a numbered sequence needs a headline but not its number in the text; render shows the number as a chip (render contract, plan_meta.template.slots[i].number). Level error: returned to the model (at most 2 rounds, T3.5) and blocks approval. The counted number and the step numbers up to it are not unsupported numbers in the fact check (copycheck). one_style: every headline of the ad uses one text style.; render measured 24 characters on 2 lines at the full production_pop size (90 px, 1080x1920, side safe 0.06), widest 864/952 px, nothing shrinks; the reading time grows with the length (15 cps)"
+    },
+    "long_shot_change": {
+      "value": {
+        "max_plain_shot_sec": 2.5,
+        "tools": [
+          "punch_in",
+          "callout",
+          "impact",
+          "freeze",
+          "speed",
+          "slow_mo"
+        ],
+        "text_counts": true,
+        "exempt_roles": [
+          "closing"
+        ],
+        "exempt_source_audio": true,
+        "level": "warning"
+      },
+      "source": "design decision",
+      "ref": "v1.44, rules.long_shot_issues: a slot longer than max_plain_shot_sec needs an inner change: one of the slot treatments in tools, or on-screen text when text_counts; the closing (the end card is the change) and a slot that plays its own speech (source audio) are exempt. Warning: shown in the storyboard; render's profile recipe may add an accent (the production profile adds headline pops and punch-ins)."
+    },
+    "claim_check": {
+      "value": {
+        "enabled": true,
+        "route_task": "clip_analysis",
+        "options": [
+          "yes",
+          "no",
+          "unclear"
+        ],
+        "levels": {
+          "model": {
+            "yes": "error",
+            "unclear": "warning"
+          },
+          "editor": {
+            "yes": "warning",
+            "unclear": "warning"
+          },
+          "brand_kit": {
+            "yes": "error",
+            "unclear": "warning"
+          }
+        },
+        "end_card": {
+          "author": "brand_kit",
+          "fields": [
+            "tagline",
+            "offers",
+            "cta"
+          ],
+          "only_from": {
+            "cta": "brand_kit"
+          },
+          "repeats": 5,
+          "min_answer_votes": 3,
+          "context_keys": ["language", "product_name", "brand_name", "project_description", "project_facts"],
+          "cache_dir": "claim_check/end_card"
+        }
+      },
+      "source": "design decision; report §3.1.2 and §3.3.1 (the model observes with fixed answers, code decides), T3.5 (at most two corrections); route_task: the clip-analysis provider chain observes, llm.json gets no new task while the RQ1 configuration is frozen (report §3.7; the headline_subject precedent); levels: the model's copy blocks, the editor's copy (UC12) warns",
+      "ref": "v1.63, p4_planning/claim_check.py with config/instructions/plan_claim_check.md: every voiceover sentence and on-screen headline is asked once (cached by kind and text): does it state a property, ability, result or comparison of the product that the verified information (brief context block with PROJECT.facts, offers, call to action) does not state? yes / no / unclear + the quoted span (validated: copied from the line) + a reason; errors back at most twice. Levels by author: model yes -> error (the narration's correction rounds and the selection rounds get the observed reason; a model narration that keeps one raises NarrationUnusable), model unclear -> warning; editor yes / unclear -> warning. Stored: plan_meta.voiceover.claim_check {author, lines, findings, failed} and plan_meta.claim_check.headlines {slot_id: {text, answer, span, reason, author, model_version, instruction, rules}}; recheck turns stored headline answers whose text is still on the slot into claim_check issues. A failed observation gates nothing and is recorded in failed; a test run asks only an injected provider. v1.67 end_card: render calls claim_check.end_card_record(db, brief, copy) with the end-card copy it draws ({tagline, offers}; fields lists what is checked: the CTA comes from the brief, platform addresses and the name make no claim; v1.68: only_from asks the CTA only when the copy's cta_source is brand_kit (end_card.cta_text, a human's copy, not the brief's verified CTA)), checked against the facts with no offer allowed in advance (the offer chips are abbreviations of facts); author brand_kit: yes -> error, unclear -> warning. Stored by render in edit_report.editing.end_card.claim_check {author, lines, findings, failed}; render QA re-derives the levels with claim_check.end_card_check(record, copy) {issues, unobserved} (a drawn text with no stored answer is unobserved). v1.70: end_card_record observes the copy `repeats` times (majority()); a line takes the answer given by at least `min_answer_votes` calls, else the last option (unclear: warning) with the counts as the reason; fewer answers than min_answer_votes leave the line unobserved (render QA missing). The question uses the brief_context items in `context_keys` (no purpose, audience or avoid list of one brief) and the verdict is stored at storage `cache_dir`/<sha of project, verified text, offers, CTA, lines, instruction, options, route_task, llm.json version, repeats, min votes>.json and read by every later render (record.vote: {repeats, calls_ok, min_answer_votes, key, cached}; each line keeps votes and repeats)."
+    },
+    "headline_subject": {
+      "value": {
+        "enabled": true,
+        "route_task": "clip_analysis",
+        "options": [
+          "yes",
+          "no",
+          "unclear"
+        ],
+        "exempt_roles": ["closing"], "frames": 3,
+        "frame_width": 512,
+        "time_tolerance_sec": 0.2,
+        "levels": {
+          "no": "advisory_retry",
+          "unclear": "warning"
+        }
+      },
+      "source": "design decision; route_task: the clip-analysis provider chain and pinned model observe the same footage, llm.json gets no new task while the RQ1 configuration is frozen (report §3.7; the clip_state.json precedent)",
+      "ref": "v1.47, p4_planning/headline_subject.py: for each slot whose on-screen text has a keyword (exempt_roles: the closing text is the call to action, not a subject) (the headline without its counter, ordinal prefix and numbers), `frames` stills spread inside the slot's window (in_point..out_point, media seconds, `frame_width` px) go to the model with config/instructions/plan_headline_subject.md; the answer is validated (every slot once, an option, at_sec inside the window ± time_tolerance_sec, a reason; errors back at most twice). no → an issue of levels.no (error: sent back to the selection rounds with the model's reason), unclear → levels.unclear. Answers are cached per (clip, window, keyword) inside one build, and stored in plan_meta.headline_subject {slot_id: {keyword, answer, at_sec (media s), reason, model_version, instruction}} (R8). A failed observation adds no issue (nothing is gated on a missing answer)."
+    },
+    "story_continuity": {
+      "value": {
+        "state": {
+          "concepts": [
+            "demo_howto"
+          ],
+          "exempt_roles": [
+            "hook"
+          ],
+          "level": "advisory_retry",
+          "screen_stage": "in_use",
+          "screen_in_use": ["navigation_map", "other_app_ui", "video_or_photo_feed"],
+          "from_tags": [{"tag": "phone_mounted", "value": "yes", "stage": "in_use"}, {"tag": "product_in_use", "value": "yes", "stage": "in_use"}, {"tag": "holder_attached", "value": "yes", "stage": "installed", "level": "warning"}, {"tag": "tape_on", "value": "no", "stage": "prepared"}, {"tag": "tape_on", "value": "yes", "stage": "in_box"}],
+          "stages": [
+            {
+              "name": "in_box",
+              "patterns": [
+                "\\b(box|boxes|unbox\\w*|packag\\w*|lid)\\b"
+              ]
+            },
+            {
+              "name": "prepared",
+              "patterns": [
+                "\\b(peel\\w*|protective film|stickers?|tiles?|adhesive pad|assembl\\w*)\\b"
+              ]
+            },
+            {
+              "name": "installed",
+              "patterns": [
+                "\\b(dashboard|windshield|air vent|mounted|installed|attached)\\b"
+              ]
+            },
+            {
+              "name": "in_use",
+              "patterns": [
+                "\\b(smart)?phone (is |sits |stays )?(mounted|in the holder|on the (\\w+ )?holder)\\b",
+                "\\bmounted (smart)?phone\\b"
+              ]
+            }
+          ]
+        },
+        "hook_payoff": {
+          "level": "warning"
+        },
+        "offer": {
+          "spoken": "once",
+          "level": "advisory_retry"
+        }
+      },
+      "source": "design decision",
+      "ref": "a device screen showing content, analysis screen_content screen_shows in screen_in_use, counts as screen_stage; off_or_blank and no_screen_visible do not) never falls below a state an earlier slot showed (the hook and callbacks exempt: a cold open may show the result first; a clip with no stage is skipped); plan_meta.story_state {slot_id: stage} is the render contract for QA N-10. holder attached: installed, only a warning when it goes back, analysis: a holder resting on the dashboard reads yes before it is attached; tape peeled: prepared; tape still on: in_box, the earliest stage, not yet prepared); a clip whose tags give no stage falls back to the description stages. plan_meta.story_state {slot_id: stage or null} and story_state_source {slot_id: {source tags | regex, rule}}; planning's order check reads the same stages."
+    },
+    "narration": {
+      "value": {
+        "syllables_per_second_default": 6.0,
+        "estimate_rate": {
+          "en": 5.1
+        },
+        "syllables": {
+          "tr": {
+            "method": "vowels",
+            "vowels": "aeıioöuüâîû"
+          },
+          "default": {
+            "method": "vowel_groups",
+            "vowels": "aeiouy"
+          }
+        },
+        "speech_coverage_min": 0.8,
+        "pause_sec": 0.25,
+        "slack_sec": 0.6,
+        "read_spread": 0.04,
+        "symbols_pattern": "[°%#@&/+=<>€$₺*|~^]",
+        "ownership_patterns": {
+          "tr": [
+            "\\b(aldım|aldık|kullanıyorum|kullandım|memnunum|memnun kaldım|bayıldım|tavsiye ederim|benimki)\\b"
+          ],
+          "en": [
+            "\\bI (bought|use|used|love|own|recommend)\\b",
+            "\\bmy (favorite|favourite|own)\\b"
+          ],
+          "any": []
+        },
+        "keyword": {
+          "min_chars": 3,
+          "suffix_slack": 2,
+          "ignore_words": [
+            "ve",
+            "ile",
+            "bir",
+            "için",
+            "çok",
+            "daha",
+            "the",
+            "and",
+            "for",
+            "with",
+            "your",
+            "you"
+          ]
+        },
+        "delivery": {
+          "catalogue": "audio.voiceover_delivery",
+          "tags_per_sentence": 1,
+          "role_stage": {
+            "hook": "hook",
+            "climax": "payoff",
+            "closing": "cta"
+          },
+          "default_stage": "feature",
+          "last_stage": "cta"
+        },
+        "rhythm": {
+          "min_questions": 1,
+          "same_length_words": 1,
+          "max_same_length_run": 2,
+          "question_angles": [
+            "curiosity",
+            "challenge",
+            "versus"
+          ]
+        },
+        "flow": {
+          "enabled": true,
+          "max_unlinked": 2,
+          "join_words": {
+            "tr": ["ve", "çünkü", "böylece"],
+            "en": ["and", "so", "because"]
+          },
+          "offer_near_cta": {
+            "max_from_end": 1
+          },
+          "colon_labels": false,
+          "label_words": 4,
+          "clitic": {
+            "tr": {
+              "words": [
+                "da",
+                "de",
+                "ta",
+                "te"
+              ],
+              "max_per_pair": 1,
+              "stem_letters": 4,
+              "clause_suffixes": [
+                "(ınca|ince|unca|ünce)$",
+                "ken$",
+                "(ması|mesi)$",
+                "(dıktan|dikten|duktan|dükten|tıktan|tikten|tuktan|tükten)$",
+                "(arak|erek)$"
+              ]
+            }
+          },
+          "links": {
+            "tr": [
+              "da",
+              "de",
+              "ta",
+              "te",
+              "ve",
+              "yani",
+              "üstelik",
+              "böylece",
+              "bir de",
+              "ayrıca",
+              "sonra",
+              "çünkü",
+              "ama",
+              "fakat",
+              "hem",
+              "artık",
+              "işte",
+              "bu sayede",
+              "bu yüzden",
+              "o zaman",
+              "hatta",
+              "ki",
+              "sonuçta",
+              "kısacası",
+              "bu",
+              "bunu",
+              "buna",
+              "bunun",
+              "bunlar",
+              "o",
+              "onu",
+              "ona",
+              "onun",
+              "şu",
+              "şunu",
+              "böyle",
+              "aynı"
+            ],
+            "en": [
+              "and",
+              "so",
+              "also",
+              "too",
+              "then",
+              "because",
+              "but",
+              "plus",
+              "now",
+              "this",
+              "that",
+              "it",
+              "they",
+              "these",
+              "which"
+            ]
+          }
+        }
+      },
+      "source": "design decision; syllables_per_second_default 6.0 agreed with audio until audio measures the native voice (audio.json voiceover_language.syllables_per_second wins when set); Turkish syllable = vowel (Turkish phonology); slack_sec 0.6 = audio's anchor window (voiceover.take: up to 0.3 s before and 0.6 s after the cut); delivery tags: ElevenLabs v3 audio tags (platform practice); spoken rhythm: questions, short and long sentences mixed, no list cadence); design decision (the limits); estimate_rate.en 5.1: design decision, a calibration kept outside the evaluation set (report §3.3.5 / §3.7, Ç-128): the English read estimate before a take (as-read 5.0 x tempo_fit max_ratio 1.08 = 5.4 syllables/s) ran short of real takes; on 7 English takes of one voice that are not evaluation data, as-read / est_sec (final=True) has a median of 1.054, so 5.4 / 1.054 = 5.12, rounded to 5.1; 7 takes is a small sample; Turkish is not calibrated",
+      "ref": "syllable budget = from speech_coverage_min x (video - end card) x rate to (video - lead_in - tail) x rate; each group of sentences (one anchored sentence and those that flow on) is estimated at syllables / rate + pause_sec per sentence and must fit the template ranges (min_sec, max_sec) of the slots it covers, +- slack_sec; anchors required on slot 1, every slot with on-screen text and the last slot; a headline keyword (keyword.min_chars letters or more, not ignore_words, matched by its stem = the word less suffix_slack letters) is spoken in its slot's group (G6); symbols_pattern, brackets and tags outside the list are errors; ownership_patterns: no first-person ownership or use (no invented testimonial). Level error: returned to the model (at most 2 rounds, T3.5) and to an editor's script edit (UC12). audio's emphasis limits per sentence (at most max_caps_words capitalised words of caps_min_len letters or more, the product and brand names aside; at most max_ellipses ellipses). rhythm: at least min_questions question in the script, and no more than max_same_length_run sentences in a row whose word counts lie within same_length_words of each other (list cadence). Audio adds the lead tag; no pause tags (audio: [short pause] opened gaps over 0.6 s).; 145's 112 syllables in 10 sentences were 20.4 s against 19.7 s and the read ran 20.56 s); a sentence anchored on a cut that does not move with the voice (a voice-led draft's bar cuts, every cut otherwise, as audio places the take) must start, estimated as lead-in plus the read before it, inside audio's window [cut - voiceover.take.max_lead_sec, cut + anchor_late_sec] (144: the read reached the climax sentence 2.3 s before its bar cut and the take fell into 6 items); read_spread 0.04: eleven-v4 takes of one script vary about +-4% in speed (audio measured 5.86-6.16 syllables/s on 144), so the script must fit and must not land late at a 4% slower take (audio cannot shorten a pause; an early landing is absorbed by voiceover.take.breath); syllables inside the last sentence do not count (they add as much read after its cut as allowance; audio's derivation). Earliest cut as audio's beats.cuts_to_voice moves cuts: a fixed cut, the last slot and the slot before a fixed cut stay (audio keeps that stretch when the voice wants more), any other voice-led cut stays inside its stretch with every slot in its template range; the read from it to the end counts when slower than the floor (floor x est_sec (from it) - its syllables, when positive; the landing's tempo fit is not relied on); a read between the floor and audio.json voiceover_delivery.tempo_fit.target_syllables_per_sec warns for margin (plan_meta.voiceover.pace_check; 145 landed at exactly 5.50); lead_in from voiceover.lead_in_sec, the early window from voiceover.take.max_lead_sec; hook_angles hints); a problem or differentiator hook states its line; the call to action aside) holding none of links[lang] (connectors and back-references, whole words; links: design decision, Turkish discourse connectives, the clitic da/de and demonstrative pronouns; audio's listener notes: ve, üstelik, hem, çünkü, böylece); colon_labels false: no '<brand or product>...' label line (lead-in of at most label_words words naming the brand or product); design decision (Turkish additive clitic: 'X da' = 'X too'); they name the sentences to change and offer flow.join_words[lang] as connectors (design decision: plain Turkish and English coordinators and causal connectives); flow.offer_near_cta: a verified offer is said in one of the last max_from_end + 1 sentences, next to the call to action (audio's listener diagnosis: the offer between the shake test and navigation broke the thread; design decision); a read short of a fixed cut or of the N-2 floor is filled with connectors joining the sentences before it, never a new claim; script_density.tr is enforced at narration too narration.estimate_rate[lang] is the control voice's estimate rate after the tempo fit. narration.context scales the size-check rate by estimate_rate / (control as-read rate x tempo_fit max_ratio) after the voice pace, the rate probe and the tempo fit (narration.calibrated_rate). The budget, the group and sentence estimates, the density cost and the early-landing reach read the scaled rate; est_read_rate keeps the as-read rate."
+    },
+    "edit_coverage": {
+      "value": {
+        "min_share": 0.6,
+        "level": "warning",
+        "not_counted": ["framing", "ken_burns"]
+      },
+      "source": "design decision",
+      "ref": "v1.41: the share of slots whose stored decisions hold a treatment (not framing or ken_burns, which are layout and the static default), whose on-screen text shows a headline, or whose transition_out is not a plain cut; a slot without decisions (the profile recipe) counts as bare. Checked only when the plan has edit decisions (F3x-3 catalog). Warning in the storyboard; render QA holds the N-8 gate."
+    },
+    "rule_edit_rationale_stale": {
+      "value": {
+        "level": "warning"
+      },
+      "source": "design decision",
+      "ref": "F3x-3 design §11 (a model-written SLOT.edit rationale whose for_clip, or for older plans the change-log clip before replacement, differs from the slot's clip; cleared when the editor rewrites the edit, which stamps the current clip)"
+    },
+    "rule_accent_purpose": {
+      "value": {
+        "level": "warning"
+      },
+      "source": "design decision (follows the render's story-beat accent rules, edit_tools.json 1.6 accents: Xue et al. (2026); Smith (2012); platform practice); warning only because the render keeps or drops accents deterministically and reports why (R8)",
+      "ref": "F3x-3 design §13 (a model accent, i.e. a slot tool of accents.slot_tools or a transition other than cut, whose purpose is missing at a middle position, unknown, does not fit the code-computed position or does not list the tool as a device → warning; more than accents.max accents → warning; user edits are counted but not judged, R6)"
+    },
+    "rule_p4_dark_frames": {
+      "value": {
+        "level": "warning"
+      },
+      "source": "design decision (§3.2, P3: a black flash mid-video reads as a broken edit; live creative 49 at 6.0 s)",
+      "ref": "F3x-3 design §6 (a slot window whose dark frames, beyond a dark lead-in, exceed measure_labels.dark_share_max holds an in-source screen transition; Ç-22 editor warnings)"
+    },
+    "rule_p5_same_screen": {
+      "value": {
+        "adjacent_level": "advisory_retry",
+        "repeat_level": "advisory_retry",
+        "hold_level": "warning",
+        "grid": 8,
+        "hold_dist": 3.0,
+        "same_screen_max_dist": 10.0,
+        "same_screen_repeat_dist": 7.0,
+        "same_place_level": "advisory_retry",
+        "same_place_max_df": 0.1,
+        "same_place_visual_dist": 20.0,
+        "max_hold_sec": 2.0,
+        "hold_exempt_roles": [
+          "closing"
+        ]
+      },
+      "source": "Table 3.5 editing rule 3 (no jump cut: the same image on both sides of a cut) extended from the source shot to the measured image; §3.2 P3 and platform practice (a pattern interrupt every 2–3 s); design decision for the distances",
+      "ref": "F3x-3 design §6"
+    },
+    "rule_p3_pattern_interrupt": {
+      "value": {
+        "level": "warning",
+        "max_sec": 3.0,
+        "exempt_roles": [
+          "closing"
+        ],
+        "interrupt_tools": [
+          "punch_in",
+          "impact",
+          "freeze",
+          "slow_mo",
+          "callout",
+          "speed"
+        ]
+      },
+      "source": "platform practice (short-form ad guidance: change the image or add a visual beat every 2–3 s); design decision",
+      "ref": "F3x-3 design §6 (a non-closing slot longer than max_sec with model or user edit decisions but no interrupting treatment → warning; Ç-22 scope: warnings only); v1.13: the message asks to cut shorter first, an accent only at a story beat (edit_tools.json 1.6 clean by default)"
+    },
+    "script_copy": {
+      "value": {
+        "level": "warning",
+        "key_letters": 4,
+        "min_letters": 4,
+        "stopwords": {
+          "en": [
+            "this",
+            "that",
+            "with",
+            "your",
+            "yours",
+            "from",
+            "they",
+            "them",
+            "their",
+            "what",
+            "when",
+            "where",
+            "which",
+            "while",
+            "here",
+            "there",
+            "into",
+            "just",
+            "then",
+            "than",
+            "have",
+            "has",
+            "had",
+            "every",
+            "each",
+            "more",
+            "most",
+            "will",
+            "would",
+            "could",
+            "should",
+            "make",
+            "made",
+            "also",
+            "only",
+            "over",
+            "under",
+            "after",
+            "before",
+            "about",
+            "around",
+            "across",
+            "through",
+            "until",
+            "upon",
+            "onto",
+            "very",
+            "much",
+            "many",
+            "some",
+            "such",
+            "other",
+            "another",
+            "these",
+            "those",
+            "being",
+            "been",
+            "were",
+            "does",
+            "doing",
+            "done",
+            "like",
+            "even",
+            "ever",
+            "still",
+            "back",
+            "down",
+            "well",
+            "first",
+            "next",
+            "last",
+            "both",
+            "either",
+            "neither",
+            "whole",
+            "right",
+            "left"
+          ],
+          "tr": [
+            "bir",
+            "için",
+            "gibi",
+            "daha",
+            "çok",
+            "kadar",
+            "sonra",
+            "şimdi",
+            "bunu",
+            "şunu",
+            "olan",
+            "olarak",
+            "ama",
+            "fakat",
+            "ile",
+            "hem",
+            "her",
+            "hiç",
+            "artık"
+          ]
+        },
+        "pronouns": {
+          "en": [
+            "it",
+            "they",
+            "them",
+            "this",
+            "that",
+            "these",
+            "those",
+            "he",
+            "she"
+          ],
+          "tr": [
+            "bu",
+            "o",
+            "onu",
+            "bunu",
+            "bunlar",
+            "onlar"
+          ]
+        },
+        "reason": {
+          "en": [
+            "\\bbecause\\b",
+            "\\bsince\\b",
+            "\\bthanks to\\b"
+          ],
+          "tr": [
+            "\\bçünkü\\b",
+            "\\bzira\\b",
+            "\\bsayesinde\\b"
+          ]
+        },
+        "result": {
+          "en": [
+            "[,;]\\s*so\\b",
+            "^\\s*so\\b",
+            "\\bthat's why\\b",
+            "\\bwhich is why\\b"
+          ],
+          "tr": [
+            "\\bbu yüzden\\b",
+            "\\bo yüzden\\b",
+            "\\bbu nedenle\\b",
+            "\\bo halde\\b"
+          ]
+        },
+        "filler": {
+          "en": [
+            "go ahead and",
+            "along the way",
+            "at the end of the day",
+            "when it comes to",
+            "all you have to do is",
+            "believe it or not",
+            "let's be honest",
+            "you know what"
+          ],
+          "tr": [
+            "aslında",
+            "bir bakıma",
+            "şöyle ki",
+            "işte böyle",
+            "ne dersin"
+          ]
+        },
+        "unseen_max_share": 0.15,
+        "unseen_min_letters": 4,
+        "unseen_min_count": 2,
+        "set_lead_min_words": 3,
+        "set_lead_min_share": 0.6
+      },
+      "source": "design decision",
+      "ref": "08 P4; p4_planning/script_check.py (pure) called by service.script_copy_issues in recheck. level: every row is a warning (the model never scores, CLAUDE.md §3). Words are matched on their first key_letters letters (min_letters or longer, not stopwords), as QA N-13 keys fact words. false_link: a reason pattern whose two sides share no key and whose second side does not open on one of pronouns (a sentence opening on it gives the reason for the sentence before), or a result pattern whose rest, filler removed, opens on the first two content words of the brief's call to action. filler: whole-phrase matches. unseen: a word (unseen_min_letters or longer) whose key appears in at least unseen_min_count and at most unseen_max_share of the project's included clip descriptions (the visual vocabulary, English) and in none of the descriptions and on-screen text of the slots its sentence can be heard over (its group's anchor slot to the slot before the next anchor) nor the facts, product, brand, call to action or lead fact. set_lead: in the first half of the sentences (instruction 3.3 puts the lead fact there), at least set_lead_min_words keys of a set sibling's lead fact (set_variety siblings, same hook_set) that this ad's lead fact does not hold, and at least set_lead_min_share of them. Turkish scripts get no unseen rows while clip descriptions are English."
+    },
+    "post_take_fit": {
+      "value": {
+        "rounds": 4,
+        "fill_min_words": 2,
+        "fill_max_words": 3,
+        "fill_limit": 8,
+        "join_words": {
+          "en": [
+            "and",
+            "or",
+            "but",
+            "then",
+            "so",
+            "while"
+          ],
+          "tr": [
+            "ve",
+            "veya",
+            "ama",
+            "sonra",
+            "hem",
+            "de",
+            "da",
+            "ile"
+          ]
+        }
+      },
+      "source": "design decision",
+      "ref": "08 P7; p4_planning/post_take.py post_take_fit (audio calls it after a non-rejected take, before the plan is ready; plan_meta.audio.post_take_fit). Headlines only: never the script, a cut, a slot length, a clip or an in-point. Fixable rules: text_on_word, text_reading_time, text_coverage, text_breath, headline_length; any other error leaves the plan as it is (residual). Greedy over rules.check_plan with the take's words: each of at most rounds rounds applies the one edit that removes the most errors (ties: the most kept text). Candidates on an error slot or its neighbours: runs of the headline's own words (its closing ? or ! dropped first; a run starts and ends on a content word; one word alone only the head word: Turkish the last, otherwise the first), no headline, and on a slot where a sentence starts fill_min_words to fill_max_words of its sentence group's words in spoken order (at most fill_limit; inside one clause, none of join_words). A headline sits only where a sentence starts, says a word its group speaks (narration.keyword_spoken) and is never a bare count (qa.n13_content_free). Applied only when recheck and the take's say_show then have no error; each edit through update_slot (reason names the take), the narration fingerprint refreshed with the script unchanged (narration_fingerprint_refreshed)."
+    },
+    "render_mirror": {
+      "value": {
+        "content_free": {
+          "level": "warning"
+        },
+        "closeup_room": {
+          "level": "warning"
+        },
+        "say_show": {
+          "level": "warning"
+        },
+        "recording_artifact": {
+          "level": "error",
+          "unchecked_level": "warning"
+        },
+        "headline_unseen": {
+          "level": "warning",
+          "min_letters": 4,
+          "stem_slack": 2,
+          "skip_questions": true,
+          "skip_langs": [
+            "tr"
+          ]
+        }
+      },
+      "source": "design decision: render's QA checks mirrored in planning's recheck by calling render's own functions (qa n13_content_free, n13_say_show, pq18_clips) and rules (edit_tools closeup and emphasis, qa pq15_colour), so a plan fails before a render (S7 'Bridges' on a clip with no bridge, S12 close-up room, S13 recording artifact, S15 say_show measured differently); a warning, not an error: 24 rows on older approved plans' model-written headlines (1-133) and the model gets no feedback on recheck rows, so an error would block approval of most model-built plans; the level is reviewed after the next set",
+      "ref": "p4_planning/render_mirror.py mirror_issues (recheck). content_free: qa.n13_content_free at qa naturalness.n13 (P13, qa 1.33 count idioms); closeup_room: render service closeup_skip less retiming and motion share (edit_tools closeup.roles, min_slot_sec, skip_text_slots; emphasis.roles first slot; rules.is_panel_slot); P12b luma jump not mirrored (render measures PQ-15 on its graded output; source-window luma flagged 8 cuts on set-2 plans that passed); say_show: qa.n13_say_show on the take words (take_words) at level; before a take narration.validate's own say_show rows judge the estimate (rebase and post_take judge the take's say_show themselves); recording_artifact: qa.pq18_clips on CLIP.analysis_meta.screen_content (artifact or failed check at level, partly unchecked at unchecked_level); headline_unseen: a content word (min_letters+, not a script_copy stopword) of the headline matches, by stem (stem_slack), a word of its own slot's clip observations (description, tags, rationales, clip_state), else the row; fact, product, brand and CTA words exempt; headlines ending in '?' (skip_questions) and skip_langs (English observations) not judged. Rule conflict found by the mirror: hook_angles curiosity hint no longer suggests 'wait for it…' (render N-13 prompt_pattern 'wait' without a fact keyword is content-free)."
+    },
+    "concept_feasibility": {
+      "value": {
+        "repair_rounds": 6,
+        "skip_rule_prefixes": [
+          "text_",
+          "headline",
+          "hook_angle",
+          "hook_definition",
+          "concept_numbered",
+          "concept_steps",
+          "concept_text_roles",
+          "concept_beat_text",
+          "r9_claim",
+          "n13_",
+          "edit_coverage",
+          "edit_rationale",
+          "editor_accent"
+        ]
+      },
+      "source": "design decision: every concept of the goal tried before a set starts with code's own picks from the lists build_plan offers the model, judged by check_plan, so a rule conflict is seen before a plan is built",
+      "ref": "p4_planning/feasibility.py scan (GET /briefs/{id}/concept-feasibility): build_template per concept, candidate_lists (pairwise legal, every filter, no pins or set siblings), picks = index 0 of every list then repair_rounds passes keeping the first trial that lowers the error count (a slot an error names swapped for another candidate, or every other combination of a pair rule's two slots); check_plan errors whose rule starts with skip_rule_prefixes left out (rules on the model's headlines and edit treatments: none exist before the model; probe on brief 14 gave hook_angle and concept_numbered on every concept); feasible = no error left; read-only, no model call"
+    },
+    "set_preplan": {
+      "value": {
+        "opening_options": 8,
+        "group_top": 5
+      },
+      "source": "design decision",
+      "ref": "p4_planning/set_preplan.py preplan (POST /projects/{id}/set-preplan): openings: per ad the first opening_options of slot 1 (hook_in_use gate list, else ranked_for) of its brief's template, one scene (set_variety scene key) per ad, fewest options first -> reserved_openings per ad; voices: audio set_voice.pick_voice in ad order with voice_hint at set_variety.max_ads_per_voice; lead facts: verified word for word, none twice; near_dup_groups: groups with a member in the first group_top of a role's ranked_for; read-only"
+    }
+  }
+}

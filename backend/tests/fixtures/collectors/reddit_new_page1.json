@@ -1,0 +1,152 @@
+{
+  "kind": "Listing",
+  "data": {
+    "after": "t3_p5",
+    "dist": 5,
+    "modhash": "",
+    "geo_filter": "",
+    "before": null,
+    "children": [
+      {
+        "kind": "t3",
+        "data": {
+          "approved_at_utc": null,
+          "subreddit": "SkincareAddiction",
+          "selftext": "",
+          "author_fullname": "t2_alice_92x",
+          "title": "Loving my GlowCo serum so far",
+          "subreddit_name_prefixed": "r/SkincareAddiction",
+          "name": "t3_p1",
+          "upvote_ratio": 0.96,
+          "ups": 120,
+          "score": 120,
+          "link_flair_text": "Review",
+          "post_hint": "hosted:video",
+          "is_video": true,
+          "created": 1795169700.0,
+          "created_utc": 1795169700.0,
+          "id": "p1",
+          "author": "alice_92",
+          "num_comments": 34,
+          "permalink": "/r/SkincareAddiction/comments/p1/loving_my_glowco_serum_so_far/",
+          "url": "https://www.reddit.com/r/SkincareAddiction/comments/p1/",
+          "media": {
+            "reddit_video": {
+              "fallback_url": "https://v.redd.it/abc/DASH_720.mp4",
+              "duration": 21
+            }
+          },
+          "over_18": false
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "approved_at_utc": null,
+          "subreddit": "SkincareAddiction",
+          "selftext": "",
+          "author_fullname": "t2_bob_kx",
+          "title": "Routine check please",
+          "subreddit_name_prefixed": "r/SkincareAddiction",
+          "name": "t3_p2",
+          "upvote_ratio": 0.9,
+          "ups": 40,
+          "score": 40,
+          "link_flair_text": null,
+          "post_hint": null,
+          "is_video": false,
+          "created": 1795082700.0,
+          "created_utc": 1795082700.0,
+          "id": "p2",
+          "author": "bob_k",
+          "num_comments": 5,
+          "permalink": "/r/SkincareAddiction/comments/p2/routine_check_please/",
+          "url": "https://www.reddit.com/r/SkincareAddiction/comments/p2/",
+          "media": null,
+          "over_18": false
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "approved_at_utc": null,
+          "subreddit": "SkincareAddiction",
+          "selftext": "",
+          "author_fullname": "t2_carolx",
+          "title": "Best sunscreen for oily skin?",
+          "subreddit_name_prefixed": "r/SkincareAddiction",
+          "name": "t3_p3",
+          "upvote_ratio": 0.9,
+          "ups": 60,
+          "score": 60,
+          "link_flair_text": null,
+          "post_hint": null,
+          "is_video": false,
+          "created": 1794998400.0,
+          "created_utc": 1794998400.0,
+          "id": "p3",
+          "author": "carol",
+          "num_comments": 12,
+          "permalink": "/r/SkincareAddiction/comments/p3/best_sunscreen_for_oily_skin?/",
+          "url": "https://www.reddit.com/r/SkincareAddiction/comments/p3/",
+          "media": null,
+          "over_18": false
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "approved_at_utc": null,
+          "subreddit": "SkincareAddiction",
+          "selftext": "",
+          "author_fullname": "t2_dave77x",
+          "title": "My holy grail list",
+          "subreddit_name_prefixed": "r/SkincareAddiction",
+          "name": "t3_p4",
+          "upvote_ratio": 0.9,
+          "ups": 80,
+          "score": 80,
+          "link_flair_text": null,
+          "post_hint": null,
+          "is_video": false,
+          "created": 1794910800.0,
+          "created_utc": 1794910800.0,
+          "id": "p4",
+          "author": "dave77",
+          "num_comments": 20,
+          "permalink": "/r/SkincareAddiction/comments/p4/my_holy_grail_list/",
+          "url": "https://www.reddit.com/r/SkincareAddiction/comments/p4/",
+          "media": null,
+          "over_18": false
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "approved_at_utc": null,
+          "subreddit": "SkincareAddiction",
+          "selftext": "Has anyone tried glowco? Thoughts?",
+          "author_fullname": "t2_erin_sx",
+          "title": "Moisturiser question",
+          "subreddit_name_prefixed": "r/SkincareAddiction",
+          "name": "t3_p5",
+          "upvote_ratio": 0.9,
+          "ups": 10,
+          "score": 10,
+          "link_flair_text": null,
+          "post_hint": "image",
+          "is_video": false,
+          "created": 1795143600.0,
+          "created_utc": 1795143600.0,
+          "id": "p5",
+          "author": "erin_s",
+          "num_comments": 2,
+          "permalink": "/r/SkincareAddiction/comments/p5/moisturiser_question/",
+          "url": "https://i.redd.it/xyz.jpg",
+          "media": null,
+          "over_18": false
+        }
+      }
+    ]
+  }
+}

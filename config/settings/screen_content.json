@@ -1,0 +1,56 @@
+{
+  "version": "1.3",
+  "description": "Third-party content gate (KVKK 6698): a separate observation-only pass (screen_content.md) asks the model three fixed questions about each clip. Does a screen or printed surface show third-party content or readable personal data; what does the main device screen show and in which orientation; is the picture a recording artefact such as a screen-in-screen, an editor or debug window, a torn frame or an interface shown twice. A screen recording is itself the main screen for screen_shows, since the planning gate G7 reads that value. Code excludes clips with third-party content or a recording artefact and records the span on the media (MEDIA.exclusions), next to the spans a user sets. clip_analysis.md and llm.json stay unchanged (RQ1 lock).",
+  "items": {
+    "route_task": {
+      "value": "clip_analysis",
+      "source": "design decision (the same provider chain and pinned model as the clip analysis observe the same footage; llm.json gets no new task while the RQ1 configuration is frozen, report §3.7; the clip_overlay.json precedent)",
+      "ref": "§3.7, DFD 3.0, UC04"
+    },
+    "options": {
+      "value": ["yes", "no"],
+      "source": "design decision (yes/no fixed answer, report §3.3.1)",
+      "ref": "§3.3.1"
+    },
+    "screen_shows_options": {
+      "value": ["navigation_map", "other_app_ui", "video_or_photo_feed", "off_or_blank", "no_screen_visible"],
+      "source": "design decision (fixed answer for what the main device screen in the clip shows, report §3.3.1). For a phone accessory the use moment, such as a navigation map on a mounted phone, is what planning looks for, and the clip-analysis description need not mention it. Observation only: code excludes nothing on it. The last option means no screen is visible.",
+      "ref": "§3.3.1, §3.1.2, UC04"
+    },
+    "orientation_options": {
+      "value": ["portrait", "landscape", "both", "n/a"],
+      "source": "design decision (orientation of that screen). both means it turns between portrait and landscape inside the clip, as when a mounted phone is rotated; n/a only when no screen is visible.",
+      "ref": "§3.3.1"
+    },
+    "max_moments": {
+      "value": 3,
+      "source": "design decision (one to three checkable time stamps, as the rationale at_sec of report §3.1.2)",
+      "ref": "§3.1.2"
+    },
+    "time_tolerance_sec": {
+      "value": 0.25,
+      "source": "design decision (a moment may lie this far outside the clip; it is then clamped to the clip, so frame-rounding by the model is not an error)",
+      "ref": "T3.5"
+    },
+    "exclusion_reasons": {
+      "value": ["third_party_content", "personal_data", "recording_artifact", "other"],
+      "source": "design decision (report §3.4, CLAUDE.md §6: competitor or third-party media and personal data never reach an output; KVKK 6698). recording_artifact marks footage damaged by how it was recorded, set by the check or by a user.",
+      "ref": "R9, §3.4"
+    },
+    "fail_closed": {
+      "value": true,
+      "source": "design decision (report §3.4, CLAUDE.md §6: a clip of footage processed with this check whose answer is missing or invalid after the correction rounds is excluded until the check succeeds (resume runs it again); a missed check must not let personal data through)",
+      "ref": "R9, §3.4, T3.5"
+    },
+    "recording_artifact": {
+      "value": {"exclude_on": "yes"},
+      "source": "design decision (report §3.1.2: frame integrity). A screen recording can capture itself or an editor window, and such a clip can pass every whole-ad QA check, so a clip with a visible recording artefact must never reach the library. The model observes yes/no with moments and a reason (screen_content.md); code excludes on yes and records the clip's span (model_span). An older answer without the artefact question keeps the clip's status and is marked unchecked until the check runs again; fail_closed still applies to a missing answer. Checked before release on a self-capturing screen recording, where every clip came out as expected once the instruction asked to judge every frame on its own; a scan of other game footage found one real debug panel.)",
+      "ref": "R9, §3.1.2, §3.3.1"
+    },
+    "model_span": {
+      "value": "clip",
+      "source": "design decision (report §3.4, CLAUDE.md §6). A yes answer, third-party content or a recording artefact, excludes the whole clip it was given for, not only the moments named, since a screen can be visible before and after them. The span is recorded on the media so a plan with another window over the same footage is refused too.",
+      "ref": "R9, §3.4"
+    }
+  }
+}

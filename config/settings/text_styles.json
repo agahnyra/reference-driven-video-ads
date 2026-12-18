@@ -1,0 +1,259 @@
+{
+  "version": "1.14",
+  "description": "On-screen text styles (font, case, background, emphasis and animation) that code draws for video headlines and visual headlines; the model only writes the text (DFD 5.0, DFD 8.0).",
+  "items": {
+    "default_text_style": {
+      "value": "clean_box",
+      "source": "design decision",
+      "ref": "F3x design §13.2 (resolution: style preset → goal/channel/content rules → brand kit text_style → render override)"
+    },
+    "placement": {
+      "value": {
+        "hook_on_first_frame": true,
+        "band_gap_share": 0.025,
+        "fallback_font": "Montserrat-ExtraBold.ttf",
+        "min_size_share": {"9:16": 0.058, "4:5": 0.058, "16:9": 0.062, "1:1": 0.06},
+        "max_lines": 3,
+        "min_font_px": 12,
+        "shrink_step": 0.94
+      },
+      "source": "platform practice (TikTok: introduce the proposition in the first 3 seconds; Meta Reels: simple, bold text inside the safe margins); design decision (a headline never drops below 0.058 of the short side, the smallest size the style catalogue was designed at; landscape a little higher and square in between, because they show smaller in a portrait feed; one size per style across a video)",
+      "ref": "F3x design §7, §13.3, §13.7 (the hook text is readable on frame 0, so an entry animation is skipped on the first layer unless it reveals word by word; a font without a glyph of the text falls back to fallback_font; a headline keeps its style size: a line too wide is re-wrapped into up to max_lines lines first, the size drops only when no wrap fits and never below min_size_share of the short side (or the style's own size if smaller); a headline taller than the free strip above a foreground moves the picture down where the framing allows, else it sits over the picture with its over-footage background; min_font_px only for a single word wider than the box at the floor, reported)"
+    },
+    "over_picture_scrim": {
+      "value": {
+        "enabled": true,
+        "backgrounds": ["none"],
+        "color": "#000000",
+        "alpha": 0.7,
+        "max_alpha": 0.85,
+        "min_contrast": 4.5,
+        "lead_share": 0.5,
+        "below_share": 0.25,
+        "feather_share": 0.9
+      },
+      "source": "design decision (with one fixed picture area the headline sits on the top of the picture over the game HUD, so a soft dark top scrim separates them); WCAG 2.1 SC 1.4.3 (contrast minimum 4.5:1 for text); design decision (alpha 0.7, raised per layer to the lowest opacity that keeps min_contrast over pure white footage, capped by max_alpha)",
+      "ref": "F3x design §13.8 (applies to a headline over the picture whose style has no plate of its own, background in `backgrounds`; full canvas width; starts at the picture's top edge when that edge is above the block, never above the bottom of the top progress bar; static, fades with the text's opacity; the edit report records text_layer.scrim with top/hold/until px, alpha and contrast_met_on_white)"
+    },
+    "reading_time": {
+      "value": {
+        "enabled": true,
+        "chars_per_sec": 15,
+        "min_sec": 0.834,
+        "min_gain_sec": 0.1
+      },
+      "source": "subtitle practice (BBC Subtitle Guidelines: about 15 characters per second for a general audience; Netflix Timed Text Style Guide: minimum event duration 5/6 s; Szarkowska et al. 2021: adults up to 20 characters per second); design decision (15 characters per second, the slower end, because a headline is display type read while the footage moves)",
+      "ref": "F3x design §13.9 (a headline shown shorter than max(min_sec, characters / chars_per_sec) continues into the next slot when that slot is in the same sequence, has no text of its own (no CTA-only layer) and the same picture area; the hold ends at the reading time, at that slot's end or at the end card, whichever comes first, and never crosses a sequence boundary; a gain under min_gain_sec is not applied; the edit report records text_layer.hold (needed_sec, slot_sec, held, until, into_slot, still_short_sec or why) and the held slot's text_held_from_slot, the storyboard deviation, R8)"
+    },
+    "panel_clearance": {
+      "value": {
+        "enabled": true,
+        "no_hold_into_ui_panel": true,
+        "luma_min": 0.6,
+        "median_ratio": 2.0,
+        "row_share_min": 0.5,
+        "rim_share": 0.03
+      },
+      "source": "design decision (a held headline never runs onto a UI or text panel; panels are found by the selection.json ui_panel words planning uses, because a static-share test misses a modal dialog; the headline keeps one luma-grid row plus rim_share clear of the bright face of the panel, since a darker dialog rim is not part of that face)",
+      "ref": "F3x design §13.10 (a headline never holds into a slot whose clip is a UI or text panel, rules.is_ui_panel with selection.json ui_panel and measure_labels; the hold record says why; in its own slot a headline whose box comes closer to the panel's located face than the clearance is an edit-report warning, text_layer.panel, R8)"
+    },
+    "languages": {
+      "value": {
+        "supported": ["en", "tr"],
+        "default": "en",
+        "upper_map": {"tr": {"i": "İ"}},
+        "lower_map": {"tr": {"I": "ı", "İ": "i"}},
+        "alphabet": {"tr": "çğıöşüÇĞİÖŞÜ"}, "protected_names": {"case_rule": "en", "sources": ["brief.product_name", "brief.brand_name", "project.name"]},
+        "stopwords": {
+          "tr": ["ve", "ile", "bir", "bu", "şu", "o", "da", "de", "ki", "mi", "için", "gibi", "kadar", "daha",
+                 "çok", "en", "her", "hem", "ama", "ya", "veya", "sen", "senin", "seni", "sana", "biz", "bizim",
+                 "onu", "onlar", "şimdi", "hemen", "artık", "sadece", "bile", "olarak", "olan", "gel",
+                 "hadi", "sonra", "önce", "üzerinde", "içinde", "tüm", "bütün"]
+        }
+      },
+      "source": "Unicode SpecialCasing.txt (language-sensitive mappings for tr/az: i → İ, I → ı, İ → i); design decision (supported brief languages en and tr; Turkish function words are never the emphasised key word; product and brand names keep their own casing and a suffix after an apostrophe follows the language; a style whose font lacks a letter of the brief alphabet draws every headline of the video in placement.fallback_font, so no word mixes fonts)",
+      "ref": "F3x design §13.6 (on-screen text casing follows BRIEF.language: upper/lower map before str.upper/str.lower; emphasis skips the language's stopwords as well; a language outside `supported` uses `default`)"
+    },
+    "emphasis_rule": {
+      "value": {
+        "markup": "*",
+        "prefer_product_name": true,
+        "min_len": 4,
+        "stopwords": ["the", "and", "your", "you", "with", "for", "from", "this", "that", "into", "onto", "over", "now", "just", "every", "all", "our", "are", "can", "will", "get", "have", "more", "than", "then", "them", "they", "what", "when", "where", "which", "while", "who", "why", "how", "its", "it's", "one", "out", "via", "per", "each"]
+      },
+      "source": "design decision; platform practice (TikTok creative best practices: short overlays that state one clear benefit)",
+      "ref": "F3x design §13.3 (one key word per headline: a word the user marks with *asterisks* in the storyboard, else the product name, else the longest content word; code decides, never the model)"
+    },
+    "pacing": {
+      "value": {
+        "word_sec_min": 0.1,
+        "word_sec_max": 0.2,
+        "reveal_max_share": 0.45,
+        "highlight_share": 0.85,
+        "word_fade_frames": 3,
+        "out_max_share": 0.25,
+        "in_max_share": 0.34
+      },
+      "source": "platform practice (TikTok Creative Center: 5–10 words per second is the sweet spot for on-screen text, i.e. 0.1–0.2 s per word)",
+      "ref": "F3x design §13.4 (a word-by-word reveal ends within reveal_max_share of the layer so the full line is readable for the rest of the slot)"
+    },
+    "style_defaults": {
+      "value": {
+        "label": "",
+        "font": "Montserrat-ExtraBold.ttf",
+        "case": "none",
+        "size_share": 0.072,
+        "line_spacing": 1.12,
+        "tracking": 0.0,
+        "max_line_chars": 22,
+        "color": "#FFFFFF",
+        "stroke_share": 0.0,
+        "stroke_color": "#000000",
+        "shadow": {"alpha": 0.55, "offset_share": 0.05, "blur_share": 0.12},
+        "background": {"type": "none", "when": "always", "color": "#000000", "alpha": 0.62, "radius_share": 0.32,
+                       "pad_x_share": 0.42, "pad_y_share": 0.3, "text_color": null, "shadow_alpha": 0.0},
+        "emphasis": {"mode": "color", "color": "brand_primary", "text_color": "brand_on_primary"},
+        "rotate_deg": 0.0,
+        "animation": {"in": "slide_up", "in_sec": 0.25, "out": "fade", "out_sec": 0.15, "slide_share": 0.018,
+                      "pop_from": 0.62, "overshoot": 1.7, "slam_from": 1.6, "slam_first_from": 1.12,
+                      "word_sec": 0.14, "chars_per_sec": 30,
+                      "highlight": "brand_primary", "highlight_text": "brand_on_primary",
+                      "first_settle_from": 1.06, "first_settle_sec": 0.35, "word_pop_from": 0.55,
+                      "word_pop_overshoot": 2.0}
+      },
+      "source": "design decision (the first headline settles from 1.06x to its size over 0.35 s, fully opaque from frame 0, so the hook stays readable; word_pop grows each new word from 0.55x with an overshoot of 2.0 over its word time, keeping the readable start)",
+      "ref": "F3x design §23.1 (textstyle.timeline settle and word_pop; every style is these defaults deep-merged with its own entry; sizes are shares of the short canvas side)"
+    },
+    "styles": {
+      "value": {
+        "production_pop": {
+          "label": "Production pop — one bold sans, pops in with a small overshoot, one key word in brand colour",
+          "size_share": 0.084,
+          "max_line_chars": 18,
+          "background": {"type": "box", "when": "over_footage"},
+          "emphasis": {"mode": "color", "color": "brand_primary", "text_color": "brand_on_primary", "max_words": 1},
+          "animation": {"in": "pop", "in_sec": 0.15, "pop_from": 0.8, "overshoot": 1.2, "out": "fade", "out_sec": 0.1}
+        },
+        "clean_box": {
+          "label": "Clean box — bold sans in a dark rounded box over footage",
+          "size_share": 0.084,
+          "background": {"type": "box", "when": "over_footage"}
+        },
+        "bold_outline": {
+          "label": "Bold outline — condensed caps with a thick outline, pops in",
+          "font": "Anton-Regular.ttf", "case": "upper", "size_share": 0.084, "line_spacing": 1.04, "max_line_chars": 18,
+          "stroke_share": 0.08, "shadow": {"alpha": 0.4, "offset_share": 0.04, "blur_share": 0.08},
+          "animation": {"in": "pop"}
+        },
+        "white_pills": {
+          "label": "White pills — native story caption, one pill per line, key word in brand colour",
+          "font": "Poppins-ExtraBold.ttf", "size_share": 0.062, "line_spacing": 1.22, "shadow": null,
+          "background": {"type": "line_pills", "color": "#FFFFFF", "alpha": 1.0, "radius_share": 0.3, "pad_x_share": 0.4,
+                         "pad_y_share": 0.26, "text_color": "#141414", "shadow_alpha": 0.35},
+          "emphasis": {"mode": "box"}
+        },
+        "brand_tape": {
+          "label": "Brand tape — caps on brand-colour tape strips, wipes in",
+          "font": "ArchivoBlack-Regular.ttf", "case": "upper", "size_share": 0.058, "line_spacing": 1.28,
+          "max_line_chars": 20, "shadow": null, "rotate_deg": -2.0,
+          "background": {"type": "tape", "color": "brand_primary", "alpha": 1.0, "radius_share": 0.06, "pad_x_share": 0.32,
+                         "pad_y_share": 0.16, "text_color": "brand_on_primary", "shadow_alpha": 0.4},
+          "emphasis": {"mode": "none"},
+          "animation": {"in": "wipe", "in_sec": 0.3}
+        },
+        "kinetic_words": {
+          "label": "Kinetic words — tall caps revealed word by word",
+          "font": "BebasNeue-Regular.ttf", "case": "upper", "size_share": 0.104, "line_spacing": 0.98, "tracking": 0.02,
+          "max_line_chars": 16, "shadow": {"alpha": 0.6, "offset_share": 0.04, "blur_share": 0.1},
+          "animation": {"in": "word_pop"}
+        },
+        "karaoke_highlight": {
+          "label": "Karaoke highlight — outlined text, a brand box moves word to word",
+          "font": "Montserrat-Black.ttf", "size_share": 0.064, "stroke_share": 0.07, "stroke_color": "#111111",
+          "shadow": {"alpha": 0.35, "offset_share": 0.04, "blur_share": 0.08},
+          "emphasis": {"mode": "box"},
+          "animation": {"in": "word_highlight", "in_sec": 0.18}
+        },
+        "typewriter": {
+          "label": "Typewriter — text types itself into a dark box",
+          "font": "Poppins-Bold.ttf", "size_share": 0.058, "line_spacing": 1.18, "max_line_chars": 24, "shadow": null,
+          "background": {"type": "box", "when": "always", "alpha": 0.72, "radius_share": 0.22},
+          "animation": {"in": "typewriter"}
+        },
+        "cinematic_band": {
+          "label": "Cinematic band — widely tracked caps on a soft dark band, slow fade",
+          "font": "BebasNeue-Regular.ttf", "case": "upper", "size_share": 0.084, "tracking": 0.08, "line_spacing": 1.02,
+          "max_line_chars": 20, "shadow": null,
+          "background": {"type": "band", "alpha": 0.62},
+          "animation": {"in": "fade", "in_sec": 0.45, "out_sec": 0.3}
+        },
+        "comic_burst": {
+          "label": "Comic burst — comic caps, heavy outline and hard shadow, tilted pop",
+          "font": "Bangers-Regular.ttf", "case": "upper", "size_share": 0.09, "tracking": 0.03, "line_spacing": 1.02,
+          "max_line_chars": 18, "stroke_share": 0.09, "stroke_color": "#141414",
+          "shadow": {"alpha": 0.85, "offset_share": 0.09, "blur_share": 0.0}, "rotate_deg": -3.0,
+          "animation": {"in": "pop", "overshoot": 2.2}
+        },
+        "marker_note": {
+          "label": "Marker note — hand-written marker, tilted, key word in brand colour",
+          "font": "PermanentMarker-Regular.ttf", "size_share": 0.07, "line_spacing": 1.1, "max_line_chars": 20,
+          "shadow": {"alpha": 0.65, "offset_share": 0.04, "blur_share": 0.1}, "rotate_deg": -4.0,
+          "animation": {"in": "pop", "pop_from": 0.75}
+        }
+      },
+      "source": "platform practice (Meta Reels ads guidance: bite-size, bold text inside the safe zone; TikTok creative best practices: native-looking captions, text paced at 5–10 words/s; Google ABCDs of effective video ads: emphasise the brand and one message); fonts: config/assets/fonts (SIL OFL 1.1 / Apache 2.0)",
+      "ref": "F3x design §13.1 (survey of short-form ad text treatments into these styles; backgrounds, emphasis and animations; clean_box is drawn at 0.084 of the short side so its headlines meet the 90 px minimum)"
+    },
+    "opaque_reading": {
+      "value": {
+        "enabled": true,
+        "tail_blockers": [
+          "own_text",
+          "ui_panel",
+          "end_card",
+          "video_end"
+        ],
+        "min_window_sec": 0.4
+      },
+      "source": "design decision (PQ-3: a headline is fully opaque for its whole reading time and the exit fade is not counted; the fade runs into the next slot only when that slot has no text of its own, is no UI panel and the end card does not start; min_window_sec 0.4: a shorter text window is drawn without text, and planning mirrors it)",
+      "ref": "F3x design §13.11 (textstyle.timeline tail_frames, readable_span; edit report text_layer.opaque {from, to, sec, needed_sec, met, fade_out_sec, fade_why})"
+    },
+    "number_chip": {
+      "value": {"font": "Montserrat-ExtraBold.ttf", "fill": "brand_primary", "text_color": "brand_on_primary",
+                "size_of_font": 1.15, "gap_of_font": 0.3, "text_share": 0.62, "max_chars": 2,
+                "shadow": {"alpha": 0.45, "offset_share": 0.05, "blur_share": 0.12}},
+      "source": "design decision (a number from the plan is shown as a chip next to the headline; chip size and gap relative to the headline font)",
+      "ref": "F3x design §13 (plan_meta.text_chips {slot_id: number} from planning)"
+    },
+    "voice_captions": {
+      "value": {
+        "enabled": true,
+        "font": "Montserrat-Black.ttf",
+        "ass_font": "Montserrat Black",
+        "case": "none",
+        "font_size_share": 0.075,
+        "min_font_share": 0.066,
+        "outline_share": 0.09,
+        "shadow_share": 0.04,
+        "shadow_alpha": 0.6,
+        "line_spacing": 1.0,
+        "anchor_share": 0.68,
+        "max_chars_per_line": 16,
+        "max_lines": 2,
+        "max_phrase_sec": 2.2,
+        "min_phrase_sec": 0.4,
+        "min_words_per_line": 2,
+        "karaoke": true,
+        "pop_in_ms": 80,
+        "colors": {
+          "text": "#FFFFFF",
+          "highlight": "brand_primary",
+          "outline": "#101010",
+          "shadow": "#000000"
+        }
+      },
+      "source": "design decision (small voiceover captions were unreadable on a phone; sizes, phrase limits and the anchor); platform practice (top short-form ads: large bold captions in short phrases, the spoken word highlighted, inside the safe zone; §3.2 most people watch on mute)",
+      "ref": "F3x design §18.17 (p5_render.captions: phrases of the voiceover words with their TTS timings (plan_meta.audio.subtitles.words, C1) cut by the audio cue builder with these limits, so audio.json subtitles_burn still decides where no caption appears (headline windows, end card); one ASS event per spoken word with that word in the highlight colour; the block is centred at anchor_share of the text zone (under the bar and the game HUD, above the bottom cover); font_size_share is the em size, shrunk to fit the line width but not below min_font_share; ASS times are rounded inward so no caption reaches the end card; recorded in audio.mix.captions.look; audio.json subtitles keeps the SRT sidecar and the fallback for cues without word timings)"
+    }
+  }
+}

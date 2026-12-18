@@ -1,0 +1,6 @@
+{
+  "access_token": "FAKE-REDDIT-TOKEN",
+  "token_type": "bearer",
+  "expires_in": 86400,
+  "scope": "*"
+}

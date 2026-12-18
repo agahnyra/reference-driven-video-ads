@@ -1,0 +1,790 @@
+{
+  "version": "2.11",
+  "description": "AI model per task: mode (single chain or ensemble), allowed providers and models, defaults. User overrides are a D8 runtime layer (storage/settings/model_selection.json); the model id actually used is recorded on every record (report §3.7, R8).",
+  "items": {
+    "clip_analysis": {
+      "value": {
+        "label": "Clip analysis (indicator answers, UC04)",
+        "kind": "llm",
+        "needs": [
+          "image"
+        ],
+        "ensemble_capable": true,
+        "mode": "single",
+        "chain": [
+          "gemini",
+          "glm",
+          "anthropic"
+        ],
+        "ensemble": {
+          "members": [
+            "gemini",
+            "glm"
+          ],
+          "tiebreak": "anthropic"
+        },
+        "providers": {
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "video",
+            "max_tokens": 16000,
+            "thinking_level": "low",
+            "video_max_mb": 20
+          },
+          "glm": {
+            "model": "glm-4.5v",
+            "input_mode": "video",
+            "video_max_mb": 20,
+            "max_tokens": 16000,
+            "temperature": 0.1,
+            "thinking": true
+          },
+          "anthropic": {
+            "model": "claude-opus-5-5",
+            "input_mode": "keyframes",
+            "max_tokens": 16000,
+            "effort": "medium"
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "§3.3.1, DFD 3.0, UC04"
+    },
+    "reference_analysis": {
+      "value": {
+        "label": "Reference ad analysis (DFD 7.0)",
+        "kind": "llm",
+        "needs": [
+          "image"
+        ],
+        "ensemble_capable": true,
+        "mode": "single",
+        "chain": [
+          "glm",
+          "gemini",
+          "anthropic"
+        ],
+        "ensemble": {
+          "members": [
+            "glm",
+            "gemini"
+          ],
+          "tiebreak": "anthropic"
+        },
+        "providers": {
+          "glm": {
+            "model": "glm-4.5v",
+            "input_mode": "video",
+            "video_max_mb": 20,
+            "max_tokens": 8000,
+            "temperature": 0.1,
+            "thinking": true
+          },
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "video",
+            "max_tokens": 8000,
+            "thinking_level": "low",
+            "video_max_mb": 20
+          },
+          "anthropic": {
+            "model": "claude-opus-5-5",
+            "input_mode": "keyframes",
+            "max_tokens": 8000,
+            "effort": "medium"
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "DFD 7.0"
+    },
+    "plan_selection": {
+      "value": {
+        "label": "Plan clip selection and rationale (T3.5)",
+        "kind": "llm",
+        "needs": [
+          "text"
+        ],
+        "mode": "single",
+        "chain": [
+          "anthropic",
+          "gemini",
+          "glm"
+        ],
+        "providers": {
+          "anthropic": {
+            "model": "claude-opus-5-5",
+            "input_mode": "text",
+            "max_tokens": 16000,
+            "effort": "medium"
+          },
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "text",
+            "max_tokens": 16000,
+            "thinking_level": "medium"
+          },
+          "glm": {
+            "model": "glm-4.5v",
+            "input_mode": "text",
+            "max_tokens": 16000,
+            "temperature": 0.1,
+            "thinking": true
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "DFD 4.0, T3.5"
+    },
+    "audio_plan": {
+      "value": {
+        "label": "Voiceover script and music query (UC09, UC12)",
+        "kind": "llm",
+        "needs": [
+          "text"
+        ],
+        "mode": "single",
+        "chain": [
+          "anthropic",
+          "gemini",
+          "glm"
+        ],
+        "providers": {
+          "anthropic": {
+            "model": "claude-opus-5-5",
+            "input_mode": "text",
+            "max_tokens": 8000,
+            "effort": "medium"
+          },
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "text",
+            "max_tokens": 8000,
+            "thinking_level": "medium"
+          },
+          "glm": {
+            "model": "glm-4.5v",
+            "input_mode": "text",
+            "max_tokens": 8000,
+            "temperature": 0.2,
+            "thinking": true
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "DFD 4.0 (AI Model → 4.0: scripts and music query), UC09, UC12"
+    },
+    "visual_frames": {
+      "value": {
+        "label": "Visual creative frames, headline and CTA (UC14)",
+        "kind": "llm",
+        "needs": [
+          "image"
+        ],
+        "mode": "single",
+        "chain": [
+          "anthropic",
+          "gemini",
+          "glm"
+        ],
+        "providers": {
+          "anthropic": {
+            "model": "claude-opus-5-5",
+            "input_mode": "keyframes",
+            "max_tokens": 8000,
+            "effort": "medium"
+          },
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "keyframes",
+            "max_tokens": 8000,
+            "thinking_level": "low"
+          },
+          "glm": {
+            "model": "glm-4.5v",
+            "input_mode": "keyframes",
+            "max_tokens": 8000,
+            "temperature": 0.1,
+            "thinking": true
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "DFD 8.0 (AI Model -> 8.0: frame indicators, headline and CTA), UC14"
+    },
+    "final_video_review": {
+      "value": {
+        "label": "Final video review (fixed-choice answers on the rendered ad, UC13)",
+        "kind": "llm",
+        "needs": [
+          "image"
+        ],
+        "ensemble_capable": true,
+        "mode": "single",
+        "chain": [
+          "gemini",
+          "glm",
+          "anthropic"
+        ],
+        "ensemble": {
+          "members": [
+            "gemini",
+            "glm"
+          ],
+          "tiebreak": "anthropic"
+        },
+        "providers": {
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "video",
+            "max_tokens": 16000,
+            "thinking_level": "low",
+            "video_max_mb": 20
+          },
+          "glm": {
+            "model": "glm-4.5v",
+            "input_mode": "video",
+            "video_max_mb": 20,
+            "max_tokens": 16000,
+            "temperature": 0.1,
+            "thinking": true
+          },
+          "anthropic": {
+            "model": "claude-opus-5-5",
+            "input_mode": "keyframes",
+            "max_tokens": 16000,
+            "effort": "medium"
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "UC13, DFD 5.0 output, R8"
+    },
+    "narration_review": {
+      "value": {
+        "label": "Listening observation of the final mix (N-11: fixed-choice answers on the narration, music and effects; no score)",
+        "kind": "llm",
+        "needs": [
+          "video",
+          "audio"
+        ],
+        "ensemble_capable": false,
+        "mode": "single",
+        "chain": [
+          "gemini"
+        ],
+        "providers": {
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "video_with_audio",
+            "max_tokens": 6000,
+            "thinking_level": "high"
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "instruction narration_review.md, questions and code verdict in narration_review.json; report §3.7 (pinned model id)"
+    },
+    "music_prompt": {
+      "value": {
+        "label": "Music generation prompt (wave 2 audio)",
+        "kind": "llm",
+        "needs": [
+          "text"
+        ],
+        "mode": "single",
+        "chain": [
+          "anthropic",
+          "gemini",
+          "glm"
+        ],
+        "providers": {
+          "anthropic": {
+            "model": "claude-opus-5-5",
+            "input_mode": "text",
+            "max_tokens": 4000,
+            "effort": "medium"
+          },
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "text",
+            "max_tokens": 4000,
+            "thinking_level": "medium"
+          },
+          "glm": {
+            "model": "glm-4.5v",
+            "input_mode": "text",
+            "max_tokens": 4000,
+            "temperature": 0.2,
+            "thinking": true
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "DFD 4.0, UC09"
+    },
+    "music_analysis": {
+      "value": {
+        "label": "Music listening (fixed-choice observations for cuts)",
+        "kind": "llm",
+        "needs": [
+          "image"
+        ],
+        "mode": "ensemble",
+        "chain": [
+          "gemini",
+          "glm"
+        ],
+        "providers": {
+          "gemini": {
+            "model": "gemini-4-hydrogen",
+            "input_mode": "audio",
+            "max_tokens": 4000,
+            "thinking_level": "low"
+          },
+          "glm": {
+            "model": "glm-4.5v",
+            "input_mode": "image",
+            "max_tokens": 4000,
+            "temperature": 0.1,
+            "thinking": true
+          }
+        },
+        "ensemble_capable": true,
+        "ensemble": {
+          "members": [
+            "gemini",
+            "glm"
+          ]
+        }
+      },
+      "source": "design decision",
+      "ref": "DFD 4.0, UC09"
+    },
+    "music_generation": {
+      "value": {
+        "label": "AI music generation (Fal.AI)",
+        "kind": "music",
+        "needs": [
+          "text"
+        ],
+        "mode": "single",
+        "chain": [
+          "fal"
+        ],
+        "providers": {
+          "fal": {
+            "model": "fal-ai/elevenlabs/music"
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "UC09, DFD 4.0"
+    },
+    "tts": {
+      "value": {
+        "label": "Voiceover text-to-speech (Fal.AI)",
+        "kind": "tts",
+        "needs": [
+          "text"
+        ],
+        "mode": "single",
+        "chain": [
+          "fal"
+        ],
+        "providers": {
+          "fal": {
+            "model": "elevenlabs/tts/eleven-v4"
+          }
+        }
+      },
+      "source": "design decision",
+      "ref": "UC12, DFD 4.0; on Yunus it moved pitch more (whole-read spread 4.5-5.3 against 3.2-4.1 semitones, sentence range 9.4-11.4 against 6.1-9.5), read the audio tags without pauses or saying them, takes a seed and costs 0.08 USD per 1000 characters"
+    },
+    "max_correction_rounds": {
+      "value": 2,
+      "source": "design decision",
+      "ref": "T3.5 (errors are returned to the model for correction at most twice)"
+    },
+    "ensemble_rule": {
+      "value": {
+        "rule": "unanimous_else_majority_else_conservative",
+        "majority_min_voters": 3,
+        "min_members": 2,
+        "conservative_default": "last_option",
+        "tiebreak_on": "any_disagreement"
+      },
+      "source": "design decision (the model observes, code decides; a disagreement never raises a score; agreement is reported per question, cf. Gilardi et al. (2023))",
+      "ref": "§3.3.1, T3.3, R8"
+    },
+    "models": {
+      "value": {
+        "gemini": {
+          "gemini-4-hydrogen": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image",
+              "video",
+              "audio"
+            ],
+            "label": "Gemini 4 Hydrogen (recommended)",
+            "usd_per_mtok": {
+              "input": 1.5,
+              "output": 7.5
+            }
+          },
+          "gemini-4-carbon": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image",
+              "video",
+              "audio"
+            ],
+            "label": "Gemini 4 Carbon (strongest)",
+            "usd_per_mtok": {
+              "input": 4.0,
+              "output": 20.0
+            }
+          },
+          "gemini-4-neon": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image",
+              "video",
+              "audio"
+            ],
+            "label": "Gemini 4 Neon",
+            "usd_per_mtok": {
+              "input": 3.0,
+              "output": 15.0
+            }
+          },
+          "gemini-3.8-flash": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image",
+              "video",
+              "audio"
+            ],
+            "label": "Gemini 3.8 Flash",
+            "usd_per_mtok": {
+              "input": 0.75,
+              "output": 3.75
+            }
+          },
+          "gemini-3.5-flash-lite": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image",
+              "video",
+              "audio"
+            ],
+            "label": "Gemini 3.5 Flash-Lite (cheapest)",
+            "usd_per_mtok": {
+              "input": 0.3,
+              "output": 2.5
+            }
+          }
+        },
+        "glm": {
+          "glm-4.5v": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image",
+              "video"
+            ],
+            "label": "GLM-4.5V",
+            "usd_per_mtok": {
+              "input": 0.6,
+              "output": 1.8
+            }
+          }
+        },
+        "anthropic": {
+          "claude-opus-5-5": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image"
+            ],
+            "label": "Claude Opus 5.5",
+            "usd_per_mtok": {
+              "input": 4.0,
+              "output": 20.0
+            }
+          },
+          "claude-sonnet-5-5": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image"
+            ],
+            "label": "Claude Sonnet 5.5",
+            "usd_per_mtok": {
+              "input": 2.0,
+              "output": 10.0
+            }
+          },
+          "claude-haiku-5-5": {
+            "kind": "llm",
+            "inputs": [
+              "text",
+              "image"
+            ],
+            "label": "Claude Haiku 5.5",
+            "usd_per_mtok": {
+              "input": 0.1,
+              "output": 0.5
+            }
+          }
+        },
+        "fal": {
+          "fal-ai/elevenlabs/music": {
+            "kind": "music",
+            "inputs": [
+              "text"
+            ],
+            "label": "ElevenLabs Music (default)",
+            "price": {
+              "usd": 0.6,
+              "unit": "minute"
+            }
+          },
+          "cassetteai/music-generator": {
+            "kind": "music",
+            "inputs": [
+              "text"
+            ],
+            "label": "CassetteAI music",
+            "price": {
+              "usd": 0.02,
+              "unit": "minute"
+            }
+          },
+          "fal-ai/stable-audio-25/text-to-audio": {
+            "kind": "music",
+            "inputs": [
+              "text"
+            ],
+            "label": "Stable Audio 2.5",
+            "price": {
+              "usd": 0.2,
+              "unit": "request"
+            }
+          },
+          "elevenlabs/music/v2.5": {
+            "kind": "music",
+            "inputs": [
+              "text"
+            ],
+            "label": "ElevenLabs Music v2.5",
+            "price": {
+              "usd": 0.6,
+              "unit": "minute"
+            }
+          },
+          "fal-ai/elevenlabs/tts/multilingual-v2": {
+            "kind": "tts",
+            "inputs": [
+              "text"
+            ],
+            "label": "ElevenLabs Multilingual v2 (TR)",
+            "price": {
+              "usd": 0.1,
+              "unit": "1k_chars"
+            }
+          },
+          "elevenlabs/tts/eleven-v4": {
+            "kind": "tts",
+            "inputs": [
+              "text"
+            ],
+            "label": "ElevenLabs v4 (TR)",
+            "price": {
+              "usd": 0.08,
+              "unit": "1k_chars"
+            }
+          },
+          "fal-ai/minimax/speech-2.8-hd": {
+            "kind": "tts",
+            "inputs": [
+              "text"
+            ],
+            "label": "MiniMax Speech 2.8 HD (TR)",
+            "price": {
+              "usd": 0.1,
+              "unit": "1k_chars"
+            }
+          },
+          "fal-ai/lyria2": {
+            "kind": "music",
+            "inputs": [
+              "text"
+            ],
+            "label": "Google Lyria 2 (fixed 30 s)",
+            "price": {
+              "usd": 0.1,
+              "unit": "request"
+            }
+          },
+          "fal-ai/elevenlabs/tts/eleven-v3": {
+            "kind": "tts",
+            "inputs": [
+              "text"
+            ],
+            "label": "ElevenLabs v3 (TR, timestamps)",
+            "price": {
+              "usd": 0.1,
+              "unit": "1k_chars"
+            }
+          },
+          "elevenlabs/tts/eleven-v4-turbo": {
+            "kind": "tts",
+            "inputs": [
+              "text"
+            ],
+            "label": "ElevenLabs v4 Turbo (TR, cheaper, fast)",
+            "price": {
+              "usd": 0.04,
+              "unit": "1k_chars"
+            }
+          },
+          "fal-ai/minimax/speech-02-hd": {
+            "kind": "tts",
+            "inputs": [
+              "text"
+            ],
+            "label": "MiniMax Speech-02 HD (TR, no timestamps)",
+            "price": {
+              "usd": 0.1,
+              "unit": "1k_chars"
+            }
+          }
+        }
+      },
+      "source": "platform practice; fal pricing API $0.04/1k chars; ElevenLabs docs: 90+ languages incl.",
+      "ref": "§3.5 (provider-independent adapter), §3.7 (model id fixed and recorded)"
+    },
+    "providers": {
+      "value": {
+        "glm": {
+          "key_env": "GLM_API_KEY",
+          "endpoint": "https://api.z.ai/api/paas/v4/chat/completions",
+          "timeout_sec": 600,
+          "max_retries": 2,
+          "retry_backoff_sec": 3
+        },
+        "anthropic": {
+          "key_env": "ANTHROPIC_API_KEY"
+        },
+        "gemini": {
+          "key_env": "GEMINI_API_KEY",
+          "inline_max_mb": 20,
+          "timeout_sec": 600,
+          "max_retries": 3,
+          "store": false,
+          "retry_backoff_sec": 5
+        },
+        "fal": {
+          "key_env": "FAL_KEY"
+        }
+      },
+      "source": "platform practice (Gemini: inline requests under 20 MB, larger media through the File API; store=false keeps requests out of provider-side logs, KVKK); design decision (timeouts, retries); Gemini 503 'high demand' seen twice in 10 min on 2026-12-03, so three retries with 5/10/20 s backoff before the router skips to the next provider (design decision)",
+      "ref": "§3.5, §3.4 (KVKK), CLAUDE.md §6"
+    },
+    "health": {
+      "value": {
+        "cache_sec": 300,
+        "timeout_sec": 10
+      },
+      "source": "design decision",
+      "ref": "R8 (operability), wave 2 provider health endpoint"
+    },
+    "routing": {
+      "value": {
+        "cooldown_min_retry_after_sec": 60,
+        "cooldown_max_sec": 3600
+      },
+      "source": "design decision (live finding 2026-12-03: a Gemini free-tier daily quota answers 429 with retryDelay ~18 h; the provider is skipped for the rest of the hour instead of being retried on every segment; the worker process forgets it on restart)",
+      "ref": "R8 (attempts recorded as cooling_down), wave 2 routing"
+    },
+    "cost_estimate": {
+      "value": {
+        "chars_per_token": 4,
+        "default_media_sec": 60,
+        "providers": {
+          "gemini": {
+            "video_tokens_per_sec": 65,
+            "audio_tokens_per_sec": 32,
+            "image_tokens": 1100,
+            "output_tokens_base": 1530,
+            "output_tokens_per_video_sec": 136
+          },
+          "glm": {
+            "video_tokens_per_sec": 560,
+            "audio_tokens_per_sec": 0,
+            "image_tokens": 1600,
+            "output_tokens_base": 2210,
+            "output_tokens_per_video_sec": 125
+          },
+          "anthropic": {
+            "video_tokens_per_sec": 0,
+            "audio_tokens_per_sec": 0,
+            "image_tokens": 310,
+            "output_tokens_base": 2020,
+            "output_tokens_per_video_sec": 50
+          },
+          "default": {
+            "video_tokens_per_sec": 560,
+            "audio_tokens_per_sec": 32,
+            "image_tokens": 1600,
+            "output_tokens_base": 4000,
+            "output_tokens_per_video_sec": 136
+          }
+        },
+        "output_scale_by_task": {
+          "clip_overlay": 0.35,
+          "screen_content": 0.2,
+          "narration_review": 0.75
+        },
+        "context_chars": 1500,
+        "typical_request_sec": 17.4,
+        "sent_fraction": 0.85,
+        "media_passes": [
+          {
+            "task": "clip_analysis",
+            "instruction": "clip_analysis"
+          },
+          {
+            "task": "clip_overlay",
+            "instruction": "clip_overlay"
+          },
+          {
+            "task": "screen_content",
+            "instruction": "screen_content"
+          }
+        ]
+      },
+      "source": "glm-4.5v n=113: input 2959 + 558/s, output 2207 + 124.8/s; claude-opus-5-5 keyframes n=13: output 2018 + 49.3/s. audio_tokens_per_sec 32 (Gemini API docs, audio understanding); image_tokens: anthropic (w x h)/750 for 640x360 keyframes (Anthropic vision docs), gemini and glm upper-side design assumption; chars_per_token 4 platform practice; the default row (unknown provider) takes the largest value of each column; context_chars 1500 = design assumption for the per-segment context text (product, shot list, transcript) in the pre-run media estimate; per-call rates re-checked there (stage A $0.904 measured vs $0.93 from the rates, overlay $0.319 vs $0.33); media_passes lists the one-request-per-segment passes (a pass is counted once its instruction file exists); output_scale_by_task screen_content 0.35 is a design assumption (fixed-choice answers like the overlay pass) until its first run is measured; thinking per call = 0.198 x the stage-A rate, $0.0133 per call; 1.0 measured 0.110), replacing the 0.35 design assumption; the sound track is counted at audio_tokens_per_sec on top of the video rate",
+      "ref": "F3x-5 WP-M, W2 §9; used only for the pre-call check of the cost cap, never for scores"
+    },
+    "media_cost_cap": {
+      "value": {
+        "usd_per_source_minute": 0.4,
+        "min_usd": 0.25,
+        "max_usd": 4.0,
+        "ledger": "redis",
+        "ledger_ttl_sec": 604800,
+        "unpriced": "skip"
+      },
+      "source": "design decision from the measured per-minute cost: single mode stage A + overlay on gemini-4-hydrogen ≈ $0.12 per source minute in 60-s segments, ensemble (gemini + glm stage B + claude-opus-5-5 tiebreak on every segment) ≈ $0.30; 0.40/min leaves room for correction rounds (T3.5, at most 2). max_usd keeps one 8-10 min media under the F3x-5 wave budget; ledger TTL 7 days so a resumed job keeps counting",
+      "ref": "F3x-5 WP-M / WP-L4, R8 (spend recorded per call)"
+    }
+  }
+}

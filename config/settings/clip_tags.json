@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "description": "§3.3.1 tags and T3.5 hook types. Tags are not feature scores; they drive the editing rules (T3.5) and the scale-fit term (§3.3.3).",
+  "items": {
+    "scale": {
+      "value": ["wide", "medium", "close", "detail"],
+      "source": "design decision",
+      "ref": "§3.3.1 shot scale; T3.5 editing rule 4 (wide to close; climax close or detail)"
+    },
+    "camera": {
+      "value": ["static", "pan", "tilt", "zoom_in", "zoom_out", "tracking", "handheld"],
+      "source": "design decision",
+      "ref": "§3.3.1 camera movement; T3.5 editing rule 3"
+    },
+    "direction": {
+      "value": ["none", "left", "right", "up", "down", "toward_camera", "away_from_camera"],
+      "source": "Smith (2012)",
+      "ref": "§3.3.1 direction; T3.5 editing rule 5 (no opposite directions in succession)"
+    },
+    "product_position": {
+      "value": ["none", "center", "left", "right", "top", "bottom", "full_frame"],
+      "source": "design decision",
+      "ref": "§3.3.1 product position"
+    },
+    "free_text_tags": {
+      "value": ["product_part", "setting"],
+      "source": "design decision",
+      "ref": "§3.3.1 product part and setting (short noun phrases, category terms from the brief)"
+    },
+    "hook_types": {
+      "value": ["surprise", "face_or_reaction", "product_first", "sudden_motion", "curiosity_gap", "challenge", "near_miss", "humor"],
+      "source": "Teixeira et al. (2012); Xue et al. (2026); Elsen et al. (2016); last five: design decision",
+      "ref": "T3.5 Hook types (yes or no in the first 3 s)"
+    },
+    "hook_window_sec": {
+      "value": 3.0,
+      "source": "design decision",
+      "ref": "T3.5 Hook types (first 3 s)"
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "version": "1.0",
+  "description": "Table 3.3: indicators answered by the model (fixed answers) and the code rules that turn them into eight feature scores (1-5). 'indicators' is the answer catalogue sent to the model as a JSON schema; each feature item maps answers to values and holds its rule constants.",
+  "items": {
+    "indicators": {
+      "value": {
+        "blur": {"feature": "technical_quality", "options": ["none", "slight", "clear"]},
+        "shake": {"feature": "technical_quality", "options": ["none", "slight", "clear"]},
+        "noise": {"feature": "technical_quality", "options": ["none", "slight", "clear"]},
+        "flicker": {"feature": "technical_quality", "options": ["none", "slight", "clear"]},
+        "exposure": {"feature": "technical_quality", "options": ["none", "small_area", "main_subject"]},
+        "composition": {"feature": "aesthetics", "options": ["yes", "no"]},
+        "order": {"feature": "aesthetics", "options": ["yes", "no"]},
+        "separation": {"feature": "aesthetics", "options": ["yes", "no"]},
+        "lighting": {"feature": "aesthetics", "options": ["yes", "no"]},
+        "color": {"feature": "aesthetics", "options": ["yes", "no"]},
+        "product_visible": {"feature": "product_clarity", "options": ["yes", "no"]},
+        "product_time_share": {"feature": "product_clarity", "options": ["80_plus", "40_to_80", "under_40"]},
+        "product_frame_share": {"feature": "product_clarity", "options": ["30_plus", "10_to_30", "under_10"]},
+        "product_recognizable": {"feature": "product_clarity", "options": ["fully", "partly", "no"]},
+        "product_in_first_frame": {"feature": "product_clarity", "options": ["yes", "no"]},
+        "product_in_focus": {"feature": "product_clarity", "options": ["yes", "no"]},
+        "brand_present": {"feature": "brand_visibility", "options": ["yes", "no"]},
+        "brand_size": {"feature": "brand_visibility", "options": ["10_plus", "3_to_10", "under_3"]},
+        "brand_time_share": {"feature": "brand_visibility", "options": ["60_plus", "20_to_60", "under_20"]},
+        "brand_legibility": {"feature": "brand_visibility", "options": ["clear", "partial", "not_legible"]},
+        "movement": {"feature": "attention", "options": ["yes", "no"]},
+        "sudden_start": {"feature": "attention", "options": ["yes", "no"]},
+        "surprise": {"feature": "attention", "options": ["yes", "no"]},
+        "face_visible": {"feature": "attention, human_presence", "options": ["yes", "no"]},
+        "clutter": {"feature": "attention", "options": ["yes", "no"]},
+        "valence": {"feature": "emotion", "options": ["positive", "neutral", "negative"]},
+        "dominant_emotion": {"feature": "emotion", "options": ["amusement_joy", "excitement", "inspiration", "warmth", "awe", "surprise", "neutral_or_negative"]},
+        "fast_movement": {"feature": "emotion", "options": ["yes", "no"]},
+        "high_saturation": {"feature": "emotion", "options": ["yes", "no"]},
+        "clear_facial_expression": {"feature": "emotion, human_presence", "options": ["yes", "no"]},
+        "human_present": {"feature": "human_presence", "options": ["yes", "no"]},
+        "interacts_with_product": {"feature": "human_presence", "options": ["yes", "no"]},
+        "cue_performance": {"feature": "information_value", "options": ["yes", "no"]},
+        "cue_components": {"feature": "information_value", "options": ["yes", "no"]},
+        "cue_quality": {"feature": "information_value", "options": ["yes", "no"]},
+        "cue_form_packaging": {"feature": "information_value", "options": ["yes", "no"]},
+        "cue_safety": {"feature": "information_value", "options": ["yes", "no"]},
+        "cue_new_idea": {"feature": "information_value", "options": ["yes", "no"]},
+        "cue_taste_nutrition": {"feature": "information_value", "options": ["yes", "no"]},
+        "function_understandable": {"feature": "information_value", "options": ["yes", "no"]}
+      },
+      "source": "Wu et al. (2023); Datta et al. (2006); Elsen et al. (2016); Teixeira et al. (2010); Teixeira et al. (2012); Russell (1980); Tellis et al. (2019); Resnik and Stern (1977); Xue et al. (2026); answer wording and shared face/expression questions: design decision",
+      "ref": "T3.3, §3.3.1"
+    },
+    "technical_quality": {
+      "value": {
+        "inputs": {
+          "blur": {"none": 0, "slight": 1, "clear": 2},
+          "shake": {"none": 0, "slight": 1, "clear": 2},
+          "noise": {"none": 0, "slight": 1, "clear": 2},
+          "flicker": {"none": 0, "slight": 1, "clear": 2},
+          "exposure": {"none": 0, "small_area": 1, "main_subject": 2}
+        },
+        "base": 5,
+        "min": 1,
+        "cap": 2,
+        "cap_if": {"blur": "clear", "shake": "clear", "exposure": "main_subject"}
+      },
+      "source": "Wu et al. (2023)",
+      "ref": "T3.3 Technical quality: score = 5 - sum, minimum 1; at most 2 if blur or shake is clear or exposure affects the main subject"
+    },
+    "quality_gate": {
+      "value": {"feature": "technical_quality", "exclude_at_or_below": 2},
+      "source": "Wu et al. (2023)",
+      "ref": "§3.3.2, T3.3 (score <= 2 -> clip excluded and reported with the reason)"
+    },
+    "aesthetics": {
+      "value": {
+        "inputs": {
+          "composition": {"yes": 1, "no": 0},
+          "order": {"yes": 1, "no": 0},
+          "separation": {"yes": 1, "no": 0},
+          "lighting": {"yes": 1, "no": 0},
+          "color": {"yes": 1, "no": 0}
+        },
+        "min": 1
+      },
+      "source": "Wu et al. (2023); Datta et al. (2006)",
+      "ref": "T3.3 Aesthetics: score = number of yes answers, minimum 1"
+    },
+    "product_clarity": {
+      "value": {
+        "gate": {"indicator": "product_visible", "absent": "no"},
+        "inputs": {
+          "product_time_share": {"80_plus": 2, "40_to_80": 1, "under_40": 0},
+          "product_frame_share": {"30_plus": 2, "10_to_30": 1, "under_10": 0},
+          "product_recognizable": {"fully": 2, "partly": 1, "no": 0},
+          "product_in_first_frame": {"yes": 1, "no": 0},
+          "product_in_focus": {"yes": 1, "no": 0}
+        },
+        "base": 1,
+        "divisor": 2
+      },
+      "source": "Elsen et al. (2016), adapted; focus: Datta et al. (2006)",
+      "ref": "T3.3 Product clarity: if not visible all values 0; score = 1 + floor(sum / 2)"
+    },
+    "brand_visibility": {
+      "value": {
+        "gate": {"indicator": "brand_present", "absent": "no"},
+        "absent_score": 1,
+        "inputs": {
+          "brand_size": {"10_plus": 2, "3_to_10": 1, "under_3": 0},
+          "brand_time_share": {"60_plus": 2, "20_to_60": 1, "under_20": 0},
+          "brand_legibility": {"clear": 2, "partial": 1, "not_legible": 0}
+        },
+        "base": 2,
+        "divisor": 2,
+        "cap_if_zero": {"indicator": "brand_legibility", "cap": 3}
+      },
+      "source": "Teixeira et al. (2010) for presence and duration; size and legibility: design decision",
+      "ref": "T3.3 Brand visibility: absent -> 1; present: 2 + floor((size + duration + legibility) / 2); at most 3 if legibility is 0"
+    },
+    "attention": {
+      "value": {
+        "inputs": {
+          "movement": {"yes": 1, "no": 0},
+          "sudden_start": {"yes": 1, "no": 0},
+          "surprise": {"yes": 1, "no": 0},
+          "face_visible": {"yes": 1, "no": 0},
+          "clutter": {"yes": -1, "no": 0}
+        },
+        "base": 1,
+        "min": 1,
+        "max": 5
+      },
+      "source": "Teixeira et al. (2012); face and clutter: Xue et al. (2026), adapted; movement and approach: design decision",
+      "ref": "T3.3 Attention: score = 1 + positive answers - clutter, limited to 1-5"
+    },
+    "emotion": {
+      "value": {
+        "valence": {"indicator": "valence", "values": {"positive": 1, "neutral": 0, "negative": 0}, "negative_cap": 2},
+        "dominant": {"indicator": "dominant_emotion", "values": {"amusement_joy": 1, "excitement": 1, "inspiration": 1, "warmth": 1, "awe": 1, "surprise": 1, "neutral_or_negative": 0}},
+        "arousal": {"indicators": ["fast_movement", "high_saturation", "clear_facial_expression"], "max": 2, "requires_valence": "positive"},
+        "base": 1
+      },
+      "source": "Russell (1980); Tellis et al. (2019); Teixeira et al. (2012); saturation and arousal cap: Xue et al. (2026), adapted; awe: design decision",
+      "ref": "T3.3 Emotion: 1 + valence + dominant emotion + min(2, arousal cues); arousal only if valence positive; negative valence -> at most 2"
+    },
+    "human_presence": {
+      "value": {
+        "gate": {"indicator": "human_present", "absent": "no"},
+        "absent_score": 1,
+        "inputs": {
+          "face_visible": {"yes": 1, "no": 0},
+          "interacts_with_product": {"yes": 1, "no": 0},
+          "clear_facial_expression": {"yes": 1, "no": 0}
+        },
+        "base": 2,
+        "max": 5
+      },
+      "source": "Tellis et al. (2019); Teixeira et al. (2012); Xue et al. (2026)",
+      "ref": "T3.3 Human presence: absent -> 1; present: 2 + sum, maximum 5"
+    },
+    "information_value": {
+      "value": {
+        "cues": ["cue_performance", "cue_components", "cue_quality", "cue_form_packaging", "cue_safety", "cue_new_idea", "cue_taste_nutrition"],
+        "cues_max": 3,
+        "function": "function_understandable",
+        "base": 1
+      },
+      "source": "Resnik and Stern (1977); function: design decision",
+      "ref": "T3.3 Information value: score = 1 + min(3, cues) + function"
+    }
+  }
+}

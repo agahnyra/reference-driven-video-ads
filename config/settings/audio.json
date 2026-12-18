@@ -1,0 +1,1926 @@
+{
+  "version": "1.98",
+  "description": "F5 audio plan: voiceover script and TTS, licensed music/SFX search, subtitles, beat alignment and mixing (UC07–UC09, UC12, DFD 4.0 audio flows, D9, C1, R9).",
+  "items": {
+    "voiceover_delivery": {
+      "value": {
+        "enabled": true,
+        "tags_supported": {
+          "elevenlabs/tts/eleven-v4": true,
+          "elevenlabs/tts/eleven-v4-turbo": true,
+          "fal-ai/elevenlabs/tts/eleven-v3": false
+        },
+        "arc": {
+          "hook": "a question or a tease that opens the ad",
+          "feature": "what the product does, shown and said plainly",
+          "payoff": "the result or the reveal, the high point",
+          "cta": "the offer and the call to act"
+        },
+        "tags": {
+          "curious": {
+            "langs": [
+              "tr",
+              "en"
+            ],
+            "stages": [
+              "hook"
+            ],
+            "use": "a question that draws the viewer in"
+          },
+          "playful": {
+            "langs": [
+              "tr",
+              "en"
+            ],
+            "stages": [
+              "hook",
+              "feature"
+            ],
+            "use": "a light tease"
+          },
+          "surprised": {
+            "langs": [
+              "tr",
+              "en"
+            ],
+            "stages": [
+              "hook",
+              "payoff"
+            ],
+            "use": "a small wow"
+          },
+          "confident": {
+            "langs": [
+              "tr",
+              "en"
+            ],
+            "stages": [
+              "feature",
+              "cta"
+            ],
+            "use": "a clear claim or step"
+          },
+          "thoughtful": {
+            "langs": [
+              "tr",
+              "en"
+            ],
+            "stages": [
+              "feature"
+            ],
+            "use": "a considered choice"
+          },
+          "happy": {
+            "langs": [
+              "tr",
+              "en"
+            ],
+            "stages": [
+              "feature",
+              "payoff"
+            ],
+            "use": "a pleased, bright line"
+          },
+          "excited": {
+            "langs": [
+              "tr",
+              "en"
+            ],
+            "stages": [
+              "payoff",
+              "cta"
+            ],
+            "use": "the high point"
+          },
+          "warm": {
+            "langs": [
+              "tr",
+              "en"
+            ],
+            "stages": [
+              "payoff",
+              "cta"
+            ],
+            "use": "a friendly close"
+          }
+        },
+        "max_tags_per_sentence": 1,
+        "lead_tags": {
+          "tr": [
+            "energetic, fast-paced"
+          ],
+          "en": [
+            "energetic, fast-paced"
+          ]
+        },
+        "emphasis": {
+          "max_caps_words": 1,
+          "caps_min_len": 3,
+          "max_ellipses": 1
+        },
+        "best_of": {
+          "takes": 3,
+          "seeds": [
+            11,
+            22,
+            33
+          ],
+          "max_usd_per_creative": 0.1
+        },
+        "rate_probe": {
+          "enabled": true,
+          "max_mismatch": 0.03,
+          "log_file": "review/calibration/rate_probe_log.jsonl",
+          "source": "design decision (a script sized at the planning estimate can read several percent fast or slow for one voice; one seed measures it before the paid best-of takes)"
+        },
+        "post_take_fit": {
+          "enabled": true,
+          "source": "design decision (headlines that no longer match the spoken words after a take are repaired in code before approval, not by hand)"
+        },
+        "pick": {
+          "max_cer": 0.03,
+          "weights": {
+            "f0_std_st": 1.0,
+            "sentence_pitch_range_st": 0.5,
+            "between_pitch_std_st": 1.0,
+            "between_energy_std_db": 0.25,
+            "cer": -1.0
+          },
+          "refs": {
+            "f0_std_st": 4.4,
+            "sentence_pitch_range_st": 9.0,
+            "between_pitch_std_st": 2.5,
+            "between_energy_std_db": 1.0,
+            "cer": 0.01
+          }
+        },
+        "tempo_fit": {
+          "enabled": true,
+          "models": [
+            "elevenlabs/tts/eleven-v4"
+          ],
+          "below_syllables_per_sec": 5.5,
+          "target_syllables_per_sec": 5.6,
+          "max_ratio": 1.05,
+          "by_lang": {
+            "en": {
+              "below_syllables_per_sec": 4.95,
+              "target_syllables_per_sec": 5.05,
+              "max_ratio": 1.08,
+              "max_total_ratio": 1.1,
+              "source": "design decision (a 1.08 speed-up was heard natural in every N-11 listener call on calibration reads; nothing above 1.10 was tried)"
+            }
+          },
+          "slow_fit": {
+            "enabled": false,
+            "min_ratio": 0.95,
+            "source": "design decision (mirrors the up-fit; an option, off by default)"
+          }
+        },
+        "listener": {
+          "enabled": true,
+          "max_calls": 3,
+          "final": true,
+          "error_retries": 1,
+          "flow_rewrite": {
+            "enabled": true,
+            "source": "design decision (a model script can pass the text checks and still be heard as separate fragments in every take; one rewrite with the listener finding and one more take per audio job)"
+          }
+        }
+      },
+      "source": "design decision; platform practice (ElevenLabs v3/v4 prompting guide: audio tags, punctuation)",
+      "ref": "UC09, UC12, N-2, N-5, N-11 (naturalness standard). tags: a closed tag catalogue per language and model; the narration model picks at most max_tags_per_sentence tag per sentence along the arc (hook curious or playful, feature confident or bright, payoff delighted, CTA warm or energetic) and code keeps only catalogue tags; lead_tags open the read. emphasis: per sentence at most max_caps_words capitalised keyword of at least caps_min_len letters and max_ellipses ellipsis; the words of BRIEF.product_name and BRIEF.brand_name keep their capitals and do not count. best_of: takes seeded takes within max_usd_per_creative. pick: a take passes with a Whisper character error at most max_cer, a rate in the N-2 window after the tempo fit and every gating N-5 floor cleared as read; the weighted sum of its measures over pick.refs ranks the passing takes, the character error weighing against. listener: the takes in rank order are tempo-fitted and heard by the N-11 listener under the narration_review.json gate, the first that passes is used, at most max_calls takes heard; a call that errors is tried error_retries more times before it counts as not observed; final: the read as placed on the timeline is heard again and a fail rejects the voiceover. tempo_fit: a take under below_syllables_per_sec is sped toward target_syllables_per_sec by at most max_ratio (rubberband, formants kept; the model has no speed input), per language in by_lang, the tempo fit times the landing stretch at most max_total_ratio; a take that needs more to reach the N-2 floor or to fit the video is rejected (N-2) and the script is shortened. slow_fit: when enabled, a take that reads faster than the planning estimate and lands short of its fixed cuts may be slowed toward the estimate, at most to min_ratio, before the sentence-end pauses grow. rate_probe: before best-of the first seed alone is read and its as-read rate is compared with the expected rate (set_ledger est_read_rate times the voice pace); off by more than max_mismatch stops the build so the script is resized; a passing probe is the first best-of seed at no extra cost; not judged without est_read_rate or seeds, when every seed is cached, or with a logged plan_meta.audio.rate_probe_override {reason, by} (R8); each judged probe appends one line to log_file and a change_log row. post_take_fit: after a generated, not rejected take the audio job calls p4_planning post_take_fit (headlines only) before approval and keeps its result in plan_meta.audio.post_take_fit; a residual never fails a good take. flow_rewrite: when N-11 rejects the voiceover on narration_flow, the job asks once for a model rewrite with the listener finding (narration.rewrite_for_listener) and builds once more, logged in change_log narration_flow_rewrite and plan_meta.audio.flow_rewrite; an editor script (source user) is never rewritten. Off: nothing changes (RQ2)"
+    },
+    "tactile_sound": {
+      "value": {
+        "enabled": true,
+        "under_voice_db": -19.0,
+        "event_kinds": [
+          "press",
+          "tap",
+          "peel",
+          "unbox"
+        ],
+        "description_words": {
+          "peel": [
+            "peel",
+            "peels",
+            "peeled",
+            "peeling",
+            "soyul",
+            "soyuyor",
+            "soyar"
+          ],
+          "press": [
+            "press",
+            "presses",
+            "pressed",
+            "pressing",
+            "bastır",
+            "basıl",
+            "basıyor"
+          ],
+          "click": [
+            "click",
+            "clicks",
+            "clicked",
+            "snap",
+            "snaps",
+            "snapped",
+            "tıkla",
+            "klik",
+            "oturuyor"
+          ],
+          "unbox": [
+            "unbox",
+            "unboxing",
+            "unboxed",
+            "kutudan",
+            "kutuyu açı"
+          ]
+        },
+        "wind_hz": 150.0,
+        "max_lf_share": 0.5,
+        "min_transient_db": 12.0,
+        "min_level_dbfs": -50.0
+      },
+      "source": "design decision",
+      "ref": "G10: the clip's own sound plays on a tactile beat (a render event of event_kinds in the slot, else a description_words cue in the clip description) at under_voice_db under the voiceover level, only when nobody speaks in the slot, the sound is above min_level_dbfs, at most max_lf_share of its energy lies under wind_hz (wind, handling rumble) and its loudest 10 ms is at least min_transient_db over the median 10 ms (a heard action, not hiss). Its level is the slot's loudest EBU R128 momentary loudness (400 ms, K-weighted), since an RMS average mixes a short action with the quiet around it and sets it too loud; RMS is the fallback. The render applies it per slot and reports the reason (app.p4_planning.audio.tactile)"
+    },
+    "naturalness": {
+      "value": {
+        "measure_f0": true,
+        "limits": {
+          "vo_items": {
+            "max": 1,
+            "gate": "N-1"
+          },
+          "max_word_gap_sec": {
+            "max": 0.6,
+            "gate": "N-1"
+          },
+          "syllables_per_sec": {
+            "min": 5.5,
+            "max": 7.0,
+            "gate": "N-2",
+            "by_lang": {
+              "en": {
+                "min": 4.6,
+                "max": 6.3
+              }
+            }
+          },
+          "native_voice": {
+            "min": true,
+            "gate": "N-4"
+          },
+          "f0_std_st": {
+            "min": null,
+            "gate": "N-5",
+            "report_only": true
+          },
+          "sentence_pitch_range_st": {
+            "min": 8.9,
+            "gate": "N-5"
+          },
+          "between_pitch_std_st": {
+            "min": null,
+            "gate": "N-5",
+            "report_only": true
+          },
+          "between_energy_std_db": {
+            "min": null,
+            "gate": "N-5",
+            "report_only": true
+          }
+        }
+      },
+      "source": "design decision; English N-2 floor: calibration reads the N-11 listener judged natural measured 4.53-4.64 syllables per second as read, with no fit (report §3.7, kept apart from the evaluation set); platform practice: ad voiceover at about 180-210 wpm",
+      "ref": "Naturalness standard (never robotic): N-1, N-2, N-4, N-5. The audio side measures them and stores them in the voiceover status; render QA gates on them. N-1: one voiceover item and no gap between words over max_word_gap_sec. N-2: syllables per second within the window; a limit may carry by_lang, whose entry overrides min and max for the brief language (naturalness.limits_for), and each check row carries the bounds it was judged against. The Turkish window is a design decision on the pause-inclusive rate; the English floor comes from calibration reads only, since published read-speech rates exclude pauses and do not transfer; English is counted by vowel groups, which track dictionary syllables on ad text. N-4: a native voice for the language. N-5: the median sentence pitch range (10th-90th percentile) at least its floor, half way between the highest read rejected by ear as monotone and the lowest read the N-11 listener passed on its own (labels in backend/tests/fixtures/n5_labels.json, calibration data kept apart from evaluation, report §3.7); the whole-read spread and the between-sentence pitch and energy spreads overlap between those groups and are report_only. N-5 is measured on the take as read, since a time-stretch thins the low pitch tail without changing the intonation; N-1, N-2 and N-4 on the voiceover as delivered. Processing artifacts are left to the N-11 listener on the rendered creative"
+    },
+    "voiceover": {
+      "value": {
+        "provider": "fal",
+        "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps",
+        "model_id": "eleven_multilingual_v2",
+        "default_voice_id": "21m00Tcm4TlvDq8ikWAM",
+        "output_format": "mp3_44100_128",
+        "words_per_second_max": 2.6,
+        "lead_in_sec": 0.15,
+        "level_db": 0.0,
+        "timeout_sec": 60,
+        "providers": [
+          "fal",
+          "elevenlabs"
+        ],
+        "tail_sec": 0.15,
+        "min_gap_sec": 0.1,
+        "max_usd_per_plan": 0.25,
+        "retries": 1,
+        "line_timeout_sec": 120,
+        "lufs": -16.0,
+        "max_gain_db": 12.0,
+        "line_trim_db": 4.0,
+        "take": {
+          "enabled": true,
+          "max_lead_sec": 0.3,
+          "pre_pad_sec": 0.08,
+          "post_pad_sec": 0.15,
+          "anchor_late_sec": 0.6,
+          "overrun_tol_frames": 1,
+          "voice_led_cuts": true,
+          "cut_lead_sec": 0.067,
+          "voice_led_spread_sec": 0.2,
+          "payoff_cut_on_beat": true,
+          "snap_tol_sec": 0.12,
+          "land": {
+            "enabled": true,
+            "margin_sec": 0.02,
+            "sentence_ends": ".?!",
+            "max_stretch": 0.05,
+            "min_ratio_step": 0.002,
+            "relax_sec": [
+              0.1,
+              0.25,
+              0.5,
+              1.0
+            ],
+            "window_margin_sec": 0.005,
+            "verify": {
+              "retries": 1,
+              "pad_sec": 0.002,
+              "source": "design decision (realized onsets can fall a few ms past the solver aim after a stretch; one re-solve with a 2 ms pad)"
+            },
+            "aim": "read_offsets",
+            "headline_no_later_than_read": true
+          },
+          "n3_spread": {
+            "enabled": true,
+            "margin_sec": 0.03,
+            "step_sec": 0.005,
+            "rounds": 3,
+            "run_margin_sec": 0.02
+          }
+        }
+      },
+      "source": "platform practice (ElevenLabs API; speaking rate for short-form ads)",
+      "ref": "UC09, DFD 4.0 (TTS: voiceover script → audio file and timestamps). provider: fal (primary, fal_tts) or elevenlabs (direct API). Spend: uncached audio is priced from fal.json before any call; the plan spend plus the estimate stays within max_usd_per_plan plus the plan's logged allowances (plan_meta.audio.voiceover_allowances, granted with a reason and a name through allowance.grant; voiceover_spend.scripts records what each script cost), else no audio is made (script only). Paid audio is cached by text, voice, model, language and stability, so a retry or a UC12 edit pays only for new text; retries and line_timeout_sec bound each call. Level: the read is measured (EBU R128 integrated) and one gain, clamped to max_gain_db, brings it to lufs, with a per-line trim within line_trim_db for separate lines (platform practice: dialogue-anchored mix, the voice about 2 LU under the master target with the bed ducked beneath it). take: the whole script is one TTS take with word timestamps, cut at its own pauses into slot groups; a group may start max_lead_sec before its cut (J-cut) and run past its slot end (L-cut); pre_pad_sec and post_pad_sec keep the onset consonant and the decay of the last word. An anchored sentence is on its slot when its first word lands from max_lead_sec before the cut to anchor_late_sec after it. The take ends tail_sec before the video; an end overrun of up to overrun_tol_frames render frames, the render's own resolution, is tolerated and still recorded as measured (R8). voice_led_cuts (G3): in a draft the anchored cuts follow the voice, cut_lead_sec before the sentence plus its own as-read offset compressed into voice_led_spread_sec (spread x tanh(d / spread)); a cut snaps to a beat only within snap_tol_sec; payoff_cut_on_beat puts the cut into the payoff slot on the grid beat nearest its voice target that keeps its sentence in its window. A voice-led cut moves only as far as the slots after it, up to the next fixed cut, can absorb within their template minimum and maximum; a slot with on-screen text never shrinks below its headline reading minimum (p4_planning headline_min_sec); a cut without a sentence shortens its slot toward its minimum for the next voice-led cut; a partial move is noted in change_log voiceover_fit. land: a take is never placed per slot. In order: the sentence-end pauses before an anchored sentence grow, each to the N-1 word gap limit less margin_sec; the voice-led cuts follow; each stretch between anchored sentences may change speed by up to max_stretch (rubberband, pitch and formants kept; within min_ratio_step of 1 it is left), in one pass with the tempo fit, with the read inside the N-2 window and the video; then one split at the anchor nearest the failure; then the windows widen by relax_sec step by step (reported). aim read_offsets: each sentence keeps its own as-read offset to its cut, shifted so their median sits cut_lead_sec after the cut, window_margin_sec inside each window; headline_no_later_than_read keeps the sentence of a slot with on-screen text no later than its own read time (N-9). verify: the anchors are checked on the realized take; a miss re-solves once from the as-read take with the margin widened by the miss plus pad_sec, and the smaller miss is kept. n3_spread (N-3): measured on the final timeline as QA measures it; under the QA minimum plus margin_sec the cuts led by their own sentence move in step_sec steps for at most rounds rounds, and a run of repeated offsets is broken by run_margin_sec beyond the QA tolerance; payoff and bar cuts stay. read_model.early_absorb_sec is the landing's early-side reach for planning feedback: per sentence end the pause headroom, the slow-down by max_stretch while the read before the sentence keeps the N-2 floor, plus the first relax_sec step"
+    },
+    "voiceover_language": {
+      "value": {
+        "syllables_per_second": {
+          "tr": 6.53,
+          "en": 5.0
+        },
+        "overflow_absorb": {
+          "max_syllables": 3,
+          "source": "design decision (a model script a few syllables past a fixed-cut window is absorbed by the landing; the ratio is voiceover.take.land.max_stretch)"
+        },
+        "spelled_abbreviations": {
+          "min_capitals": 2,
+          "max_letters": 5,
+          "letter_syllables": {
+            "en": {
+              "default": 1,
+              "w": 3
+            },
+            "tr": {
+              "default": 1
+            }
+          },
+          "source": "platform practice: an all-capital abbreviation is read letter by letter (an English letter name is one syllable, W three; a Turkish one each); confirmed on calibration reads"
+        },
+        "pauses_per_mark": {
+          "tr": {
+            "sentence_end": 0.34,
+            "?": 0.36,
+            ",": 0.2,
+            ";": 0.34,
+            ":": 0.34,
+            "\u2014": 0.2
+          },
+          "en": {
+            "sentence_end": 0.306,
+            "?": 0.28,
+            ":": 0.26,
+            ",": 0.15,
+            ";": 0.26,
+            "\u2014": 0.15
+          }
+        },
+        "words_per_second_max": {
+          "tr": 1.8
+        },
+        "placeholders": []
+      },
+      "source": "design decision (one language per brief, Turkish and English, Ç-35); words_per_second_max.tr: measured on a Turkish voiceover trial; syllables_per_second and pauses_per_mark: measured as read on calibration texts written for no plan or brief (report §3.7), silences under -40 dBFS of at least 30 ms; marks without a measurement take the more conservative measured value",
+      "ref": "UC09, UC12, C1: the voiceover script, the TTS language code and the voiceover subtitles follow BRIEF.language (options and default: brief_context.json language); BRIEF.voiceover.lang wins for the voiceover when set, with a warning when it differs; claim terms of the language: selection.json claim_terms_language. words_per_second_max.tr applies the English margin (limit / trial median rate, 0.70) to the Turkish median, rounded down (trial lines in backend/tests/data, calibration data outside RQ2); a language without an entry uses voiceover.words_per_second_max. syllables_per_second: the control voice's as-read words-only rate in vowel-group syllables; planning estimates a read as syllables / rate plus pauses_per_mark per punctuation mark (a question mark that ends a sentence replaces sentence_end), divided by the tempo_fit max_ratio where a speed-up is allowed; other voices are covered by the set_variety_audio pace, and since the read error varies per script, the one-seed rate probe (voiceover_delivery.rate_probe) measures each script. spelled_abbreviations (read_model): an all-capital part of a word (min_capitals letters, or one capital consonant, at most max_letters) is read letter by letter and its extra letter_syllables add time at the language rate (read_model.text_extra_sec); an all-capital ordinary word counts as spelled, an error on the slow side. overflow_absorb: read_model.overflow_allowance_sec(lang, read_sec, rate) is the overflow the landing absorbs, read_sec times voiceover.take.land.max_stretch, at most max_syllables at the rate; within it the planning late-side timing checks warn instead of failing; the take gates (an end overrun beyond one frame, N-2 of the placed read, N-11) stay critical"
+    },
+    "voiceover_roles": {
+      "value": [
+        "hook",
+        "feature",
+        "usage",
+        "climax",
+        "closing"
+      ],
+      "source": "design decision",
+      "ref": "UC12 voiceover script per slot (establishing shots stay music-only); F3x-4: with the voiceover on, the roles the plan's concept gives a voiceover beat (templates.json concepts beats.vo) are narrated too (pov_story, payoff_first: establishing)"
+    },
+    "music": {
+      "value": {
+        "providers": [
+          "openverse",
+          "freesound"
+        ],
+        "max_results": 12,
+        "min_duration_sec": 10,
+        "level_db": 0.0,
+        "under_voice_db": -24.0,
+        "fade_out_sec": 1.0
+      },
+      "source": "design decision; levels: platform practice",
+      "ref": "UC07, UC08, DFD 4.0 (Royalty-Free Audio Libraries: search query → candidate tracks and license info); level_db is relative to the prepared bed (music_edit.bed_lufs); under_voice_db applies only to plans without a prepared bed"
+    },
+    "sfx": {
+      "value": {
+        "level_db": -8.0,
+        "max_per_video": 3,
+        "max_duration_sec": 3.0
+      },
+      "source": "design decision",
+      "ref": "UC08 sound effects"
+    },
+    "allowed_licenses": {
+      "value": {
+        "cc0": {
+          "attribution_required": false
+        },
+        "pdm": {
+          "attribution_required": false
+        },
+        "by": {
+          "attribution_required": true
+        }
+      },
+      "source": "design decision (R9: only licenses that allow commercial use without share-alike or no-derivatives terms)",
+      "ref": "R9, §3.4 (licensed music); AUDIO_FILE.license, attribution_text"
+    },
+    "openverse": {
+      "value": {
+        "endpoint": "https://api.openverse.org/v1/audio/",
+        "token_endpoint": "https://api.openverse.org/v1/auth_tokens/token/",
+        "license": "cc0,by,pdm",
+        "page_size": 20,
+        "query_backoff": true,
+        "min_query_words": 1
+      },
+      "source": "platform practice (Openverse API v1)",
+      "ref": "DFD 4.0 Royalty-Free Audio Libraries; query_backoff/min_query_words: design decision (Openverse matches every query word and many records carry no category; an empty search retries with the last word dropped, the category is checked on the result)"
+    },
+    "freesound": {
+      "value": {
+        "endpoint": "https://freesound.org/apiv2/search/text/",
+        "fields": "id,name,license,username,previews,duration,url",
+        "page_size": 20,
+        "license_filter": "license:(\"Creative Commons 0\" OR \"Attribution\")"
+      },
+      "source": "platform practice (Freesound APIv2; previews need only the API key)",
+      "ref": "DFD 4.0 Royalty-Free Audio Libraries"
+    },
+    "original_under_voice_db": {
+      "value": -12.0,
+      "source": "platform practice",
+      "ref": "AUDIO_ITEM.level_db, ducking of the original sound under the voiceover"
+    },
+    "subtitles": {
+      "value": {
+        "max_chars_per_line": 32,
+        "max_lines": 2,
+        "max_cue_sec": 3.0,
+        "min_cue_sec": 0.6,
+        "font": "Montserrat",
+        "font_size_share": 0.056,
+        "outline_share": 0.0045,
+        "margin_v_share": 0.08,
+        "safe_gap_share": 0.02,
+        "side_margin_share": 0.06,
+        "timing_tolerance_sec": 0.1,
+        "min_words_per_line": 3
+      },
+      "source": "platform practice (subtitle readability); timing tolerance: design decision",
+      "ref": "C1 automatic subtitles (timing within timing_tolerance_sec); report §3.2: most people watch on mute. F5c design §8.3: Montserrat Bold like the headlines; size and outline as shares of the short side of the output canvas; bottom margin at least the channel safe zone (style.json safe_zones) plus safe_gap_share. A sentence end or a pause ends a cue; a sentence that does not fit is cut at a clause end; no cue fragment or line has fewer than min_words_per_line words, and lines are balanced"
+    },
+    "transcript_filter": {
+      "value": {
+        "no_speech_prob_max": 0.6,
+        "avg_logprob_min": -1.0,
+        "min_chars": 3
+      },
+      "source": "design decision",
+      "ref": "C1 subtitles from the original sound: drop non-speech segments (game sound, music) recognised by faster-whisper"
+    },
+    "beat_align": {
+      "value": {
+        "enabled": true,
+        "tolerance_sec": 0.25
+      },
+      "source": "design decision",
+      "ref": "F5 plan: cut alignment to beats (MEDIA.beats, profile music_tempo); slot lengths stay inside the template range"
+    },
+    "fal_tts": {
+      "value": {
+        "stability": 0.5,
+        "default_voice_ids": {
+          "tr": "Q5n6GDIjpN0pLOlycRFT"
+        },
+        "stability_by_lang": {
+          "tr": 0.35
+        },
+        "preset_native_langs": [
+          "en"
+        ],
+        "voice_catalog": {
+          "Q5n6GDIjpN0pLOlycRFT": {
+            "name": "Yunus",
+            "native": [
+              "tr"
+            ]
+          },
+          "IZGNBEo379uZRJ8Cxz1K": {
+            "name": "Can",
+            "native": [
+              "tr"
+            ]
+          },
+          "4XsbOSxQHw4NUVaEeo2o": {
+            "name": "Warm Turkish Female",
+            "native": [
+              "tr"
+            ]
+          },
+          "Hvrobr8BhLPfiaSv2cHi": {
+            "name": "Gamze Ozdemir",
+            "native": [
+              "tr"
+            ]
+          },
+          "nPczCjzI2devNBz1zQrb": {
+            "name": "Brian",
+            "native": [
+              "en"
+            ]
+          }
+        },
+        "default_voices": {
+          "en": "Eric",
+          "tr": "Brian"
+        },
+        "language_names": {
+          "tr": "Turkish",
+          "en": "English"
+        },
+        "align_with_whisper_when_no_timestamps": true,
+        "models": {
+          "fal-ai/elevenlabs/tts/eleven-v3": {
+            "tags": false,
+            "timestamps": true,
+            "language_param": "language_code",
+            "text_arg": "text",
+            "family": "elevenlabs"
+          },
+          "fal-ai/elevenlabs/tts/multilingual-v2": {
+            "context": true,
+            "timestamps": true,
+            "language_param": "language_code",
+            "text_arg": "text",
+            "family": "elevenlabs"
+          },
+          "fal-ai/minimax/speech-02-hd": {
+            "timestamps": false,
+            "language_param": "language_boost",
+            "text_arg": "text",
+            "family": "minimax"
+          },
+          "elevenlabs/tts/eleven-v4": {
+            "tags": true,
+            "timestamps": true,
+            "language_param": "language_code",
+            "text_arg": "text",
+            "family": "elevenlabs",
+            "seed": true,
+            "similarity_boost": 0.75
+          },
+          "fal-ai/minimax/speech-2.8-hd": {
+            "timestamps": false,
+            "language_param": "language_boost",
+            "text_arg": "prompt",
+            "family": "minimax"
+          },
+          "elevenlabs/tts/eleven-v4-turbo": {
+            "tags": true,
+            "timestamps": true,
+            "language_param": "language_code",
+            "text_arg": "text",
+            "family": "elevenlabs"
+          }
+        },
+        "voices": {
+          "elevenlabs": [
+            "Aria",
+            "Roger",
+            "Sarah",
+            "Laura",
+            "Charlie",
+            "George",
+            "Callum",
+            "River",
+            "Liam",
+            "Charlotte",
+            "Alice",
+            "Matilda",
+            "Will",
+            "Jessica",
+            "Eric",
+            "Chris",
+            "Brian",
+            "Daniel",
+            "Lily",
+            "Bill",
+            "Rachel"
+          ],
+          "minimax": [
+            "Wise_Woman",
+            "Friendly_Person",
+            "Inspirational_girl",
+            "Deep_Voice_Man",
+            "Calm_Woman",
+            "Casual_Guy",
+            "Lively_Girl",
+            "Patient_Man",
+            "Young_Knight",
+            "Determined_Man",
+            "Lovely_Girl",
+            "Decent_Boy",
+            "Imposing_Manner",
+            "Elegant_Man",
+            "Abbess",
+            "Sweet_Girl_2",
+            "Exuberant_Girl"
+          ]
+        },
+        "voice_cautions": {
+          "tr": {
+            "George": "misread Turkish words in the evaluation ('üvün')",
+            "Sarah": "misread Turkish words in the evaluation ('kleshvet')",
+            "Liam": "misread Turkish words in the evaluation ('diziden')",
+            "Daniel": "read ğ as 'b' ('Abustos')",
+            "Jessica": "read ğ as 'b' ('Abustos')",
+            "Laura": "read ğ as 'g' ('Agustos')",
+            "Alice": "least native Turkish in the side-by-side comparison"
+          }
+        }
+      },
+      "source": "platform practice (fal.ai model pages and /api schemas)",
+      "ref": "UC09, DFD 4.0 (TTS: voiceover script → audio file and timestamps); C1 word timings. Request arguments per endpoint; the model in use is llm.json task tts. voices: the preset catalogue per model family; only these are sent and no cloning endpoint is mapped (KVKK). voice_cautions: presets that misread Turkish in a Whisper-scored evaluation; choosing one for a Turkish voiceover gives a warning, not a block. default_voice_ids: a voice is chosen by its ElevenLabs id when one is set (fal resolves ids at ElevenLabs); voice_catalog lists ids with their native languages and preset_native_langs the languages of the named presets; a requested voice that is not native for the language falls back to the native default (N-4). The Turkish default is a native library voice chosen at stability_by_lang.tr on rate, pitch spread and Whisper error; these proxies do not measure accent. models.<m>.context: the endpoint takes previous_text/next_text for lines generated separately; models.<m>.tags: the model reads audio tags (off on eleven-v3, where they opened pauses over the N-1 limit); eleven-v4 takes a seed (best-of takes) and similarity_boost (the endpoint default)"
+    },
+    "music_sources": {
+      "value": [
+        "library",
+        "upload",
+        "generate"
+      ],
+      "source": "design decision (music from existing tracks or AI generation)",
+      "ref": "UC08 select custom music; DFD 4.0 Royalty-Free Audio Libraries + AI music generation (M-n)"
+    },
+    "fal_music": {
+      "value": {
+        "models": {
+          "fal-ai/elevenlabs/music": {
+            "family": "elevenlabs",
+            "min_sec": 3,
+            "max_sec": 600,
+            "duration_arg": "music_length_ms",
+            "duration_scale": 1000,
+            "instrumental_arg": "force_instrumental",
+            "composition_plan": true,
+            "seed_arg": null
+          },
+          "fal-ai/stable-audio-25/text-to-audio": {
+            "family": "prompt",
+            "min_sec": 5,
+            "max_sec": 190,
+            "duration_arg": "seconds_total",
+            "duration_scale": 1,
+            "instrumental_arg": null,
+            "composition_plan": false,
+            "seed_arg": "seed"
+          },
+          "cassetteai/music-generator": {
+            "family": "prompt",
+            "min_sec": 5,
+            "max_sec": 180,
+            "duration_arg": "duration",
+            "duration_scale": 1,
+            "instrumental_arg": null,
+            "composition_plan": false,
+            "seed_arg": null
+          },
+          "fal-ai/lyria2": {
+            "family": "prompt",
+            "min_sec": 30,
+            "max_sec": 30,
+            "duration_arg": null,
+            "duration_scale": 1,
+            "instrumental_arg": null,
+            "negative_arg": "negative_prompt",
+            "composition_plan": false,
+            "seed_arg": "seed"
+          },
+          "elevenlabs/music/v2.5": {
+            "family": "elevenlabs",
+            "min_sec": 3,
+            "max_sec": 600,
+            "duration_arg": "music_length_ms",
+            "duration_scale": 1000,
+            "instrumental_arg": "force_instrumental",
+            "composition_plan": true,
+            "seed_arg": null
+          }
+        },
+        "output_url_paths": [
+          "audio.url",
+          "audio_file.url",
+          "audio"
+        ]
+      },
+      "source": "platform practice (fal.ai text-to-music model pages and /api schemas)",
+      "ref": "DFD 4.0 AI music generation: request arguments per endpoint. The model in use, the catalog and the prices are in llm.json (task music_generation) and fal.json (pricing); R9: the fal.ai model pages show commercial use, fal terms §4(c), §14(b)"
+    },
+    "music_generation": {
+      "value": {
+        "tail_sec": 3.0,
+        "bpm_range": [
+          80,
+          140
+        ],
+        "bpm_preferred": 110,
+        "beats_per_cut": [
+          2,
+          4,
+          8
+        ],
+        "min_section_sec": 3.0,
+        "section_of_role": {
+          "hook": "intro",
+          "establishing": "build",
+          "feature": "build",
+          "usage": "build",
+          "climax": "peak",
+          "closing": "outro"
+        },
+        "max_styles": 6,
+        "max_style_words": 4,
+        "forbidden_positive_terms": [
+          "vocal",
+          "vocals",
+          "voice",
+          "singing",
+          "singer",
+          "lyrics",
+          "choir",
+          "rap",
+          "spoken"
+        ],
+        "negative_always": [
+          "vocals",
+          "lyrics",
+          "speech",
+          "fade out"
+        ],
+        "section_styles_always": {
+          "peak": [
+            "clear drop"
+          ],
+          "outro": [
+            "hard stop ending",
+            "final hit"
+          ]
+        },
+        "double_time_below_bpm": 90,
+        "voiced_styles_always": {
+          "positive": [
+            "continuous sustained groove",
+            "steady even dynamics"
+          ],
+          "negative": [
+            "stop-time",
+            "rhythmic breaks",
+            "silent gaps",
+            "breakdown"
+          ]
+        }
+      },
+      "source": "design decision",
+      "ref": "DFD 4.0 AI music generation: code fixes length and BPM targets, the model writes the description; slot cuts fall on whole beats (beat_align); sections follow the storyboard roles (section_of_role) so the peak lands on the climax slot. section_styles_always (G9): code adds a clear drop to the peak section, a hard-stop ending with a final hit to the outro, and fade out to the negative styles. double_time_below_bpm: a cut grid slower than this is asked for in double time on the first try and at the grid tempo on a later try, since generators keep upbeat tempi more reliably than slow ones (the tempo rule takes half or double time as on the grid). voiced_styles_always (N-6): with the voiceover on, code adds a continuous, sustained bed to the global styles and stop-time, breaks, silent gaps and breakdowns to the negative styles, whatever the model wrote, since a stop-time groove swings too far under the voice; voiceover off adds nothing (RQ2)"
+    },
+    "music_analysis": {
+      "value": {
+        "sample_rate": 22050,
+        "max_duration_sec": 300,
+        "energy_window_sec": 0.5,
+        "beats_per_bar": 4,
+        "section_target_sec": 8.0,
+        "min_sections": 2,
+        "max_sections": 8,
+        "quiet_intro_rel": 0.35,
+        "peak_candidates": 2,
+        "spectrogram_px": [
+          1024,
+          256
+        ],
+        "hint_snap_sec": 0.4,
+        "tempo_octave_tolerance": 0.06,
+        "onset_rel_db": -20.0,
+        "beat_hop": 128,
+        "strength_ref_pct": 95,
+        "release_rel_db": -30.0
+      },
+      "source": "design decision",
+      "ref": "DFD 4.0: code computes beats, downbeats, energy and sections (librosa); models answer fixed-choice questions about the track; code decides. hint_snap_sec: a generated track with a composition plan takes its requested section starts as sections, each snapped to the nearest beat within this distance (about half a beat at 75 BPM), keeping the requested time when a snap would leave a section shorter than section_target_sec / 4. tempo_octave_tolerance: the detected tempo, its double or its half nearest the requested or listed BPM is used when within this share of it, and the beats are tracked again at that tempo; a track that really has another tempo keeps it. onset_rel_db: the track counts as audible from the first RMS frame within this many dB of its loudest frame, since a softer intro is masked by the game sound in the mix. beat_hop: beats are tracked on an onset envelope with this hop (5.8 ms at 22.05 kHz), since hop 512 bowed the beat line by up to 40 ms, beyond the one-frame PQ-7 tolerance; older sidecars are refreshed on load. strength_ref_pct: each beat carries its onset strength, 0-1 against this percentile of the track's own beat strengths, so one stray spike does not flatten the rest. release_rel_db: the music ends at the end of its last RMS frame within this many dB of its loudest frame (measurements.release_sec), keeping the natural decay and dropping near-silence"
+    },
+    "music_edit": {
+      "value": {
+        "bed_lufs": -18.0,
+        "fade_in_sec": 0.4,
+        "anti_click_sec": 0.02,
+        "loop_crossfade_sec": 0.25,
+        "align_peak_to": "climax",
+        "max_peak_shift_sec": 0.6,
+        "max_onset_sec": 0.5,
+        "onset_pre_roll_sec": 0.05,
+        "release_gap_sec": 0.5,
+        "dropout": {
+          "enabled": true,
+          "min_sec": 0.2,
+          "max_sec": 0.3,
+          "ramp_sec": 0.015,
+          "floor_db": -60.0,
+          "min_climax_sec": 2.0
+        },
+        "steady_bed": {
+          "enabled": true,
+          "max_spread_db": 3.0,
+          "frame_sec": 0.4,
+          "hop_sec": 0.1,
+          "ratio": 3.0,
+          "attack_ms": 80,
+          "release_ms": 600,
+          "knee_db": 6.0,
+          "rider": {
+            "enabled": true,
+            "hop_sec": 0.05,
+            "smooth_sec": 0.3,
+            "max_cut_db": 15.0,
+            "max_boost_db": 6.0,
+            "floor_db": -50.0
+          }
+        },
+        "payoff_phase": {
+          "enabled": true,
+          "max_shift_beats": 2,
+          "max_late_start_sec": 0.1
+        }
+      },
+      "source": "design decision; bed loudness: platform practice (music bed a few LU under a -14 LUFS mix)",
+      "ref": "DFD 4.0: cut alignment, trimming, looping, fades and the build-up to the climax are decided in code; the bed is gain-staged to bed_lufs. max_onset_sec: the bed is audible within the hook's first half second (platform practice: short-form ads hold or lose the viewer in the first second); a longer leading silence is filled with the bars just after the onset (from the onset less onset_pre_roll_sec), crossfaded in at the onset, so timing and peak stay; a looping bed moves its in-point to the onset instead. release_gap_sec: when the music ends more than this before the video, whole bars before the outro repeat so the natural ending lands at the video end; a shorter gap is covered by the end fade. dropout (G9): one drop-out of the bed lasting min_sec to max_sec, ending on the climax cut, with ramp_sec ramps at floor_db, only when the climax starts min_climax_sec or later. steady_bed (G9, N-6): the spread (5th to 95th percentile of frame_sec levels every hop_sec) is measured per heard speech run (voiceover and kept source speech merged across ducking.merge_gap_sec) on the bed before ducking, the drop-out left out; over max_spread_db a slow compressor (ratio, attack_ms, release_ms, knee_db) with its threshold at the median speech-time level levels the bed; still over it, the rider brings each speech-time frame toward the median, cut at most max_cut_db and lifted at most max_boost_db, smoothed over smooth_sec, frames under floor_db left alone (platform practice: a mix engineer rides the bed under dialogue); both measures go into the music report with an N-6 check. payoff_phase: with a voiceover the music follows the voice-led edit; when no downbeat or accent is within one frame of the payoff cut after the grid lock, the bed's phase moves by the smallest shift, at most max_shift_beats, that puts the nearest one on the cut (a downbeat or accent that is also a beat first, since QA PQ-7 counts both), and the bed may enter up to max_late_start_sec (3 frames at 30 fps) after the video starts; every beat keeps its output time"
+    },
+    "ducking": {
+      "value": {
+        "music_depth_db": -12.0,
+        "original_depth_db": -14.0,
+        "attack_sec": 0.12,
+        "release_sec": 0.35,
+        "merge_gap_sec": 0.4,
+        "word_merge_gap_sec": 0.55,
+        "climax_depth_db": -6.0
+      },
+      "source": "platform practice (dialogue ducking of music beds)",
+      "ref": "DFD 4.0: music and game audio duck under the voice only while it speaks (in place of the static music.under_voice_db and original_under_voice_db). word_merge_gap_sec: the music ducks under the spoken words with gaps up to this merged, so a breath of about 0.6 s lets the music come up and a deliberate pause lifts it fully (attack_sec, release_sec). climax_depth_db: in the narrated climax slot the duck is shallower, so the music lifts at the payoff"
+    },
+    "auto_music": {
+      "value": {
+        "choices": [
+          "off",
+          "library",
+          "ai"
+        ],
+        "default_choice": "ai",
+        "ai_model": null,
+        "max_usd_per_plan": 1.8,
+        "tempo_retries": 2,
+        "variant_wait_sec": 900,
+        "render_wait_sec": 2100,
+        "render_poll_sec": 5,
+        "timeouts": {
+          "prompt_sec": 180,
+          "analysis_sec": 420,
+          "job_sec": 1980,
+          "stale_grace_sec": 120
+        },
+        "library": {
+          "include_generated": false,
+          "import_top_n": 3,
+          "query_default": "cinematic instrumental",
+          "query_by_emotion": {
+            "amusement_joy": "playful upbeat instrumental",
+            "excitement": "energetic epic instrumental",
+            "inspiration": "uplifting inspiring instrumental",
+            "warmth": "warm acoustic instrumental",
+            "awe": "epic orchestral cinematic",
+            "surprise": "quirky energetic instrumental",
+            "neutral_or_negative": "cinematic instrumental"
+          },
+          "moods_default": [
+            "epic",
+            "energetic"
+          ],
+          "moods_by_emotion": {
+            "amusement_joy": [
+              "playful",
+              "uplifting"
+            ],
+            "excitement": [
+              "energetic",
+              "epic"
+            ],
+            "inspiration": [
+              "uplifting",
+              "epic",
+              "emotional"
+            ],
+            "warmth": [
+              "calm",
+              "emotional",
+              "uplifting"
+            ],
+            "awe": [
+              "epic",
+              "emotional"
+            ],
+            "surprise": [
+              "playful",
+              "energetic"
+            ],
+            "neutral_or_negative": [
+              "epic",
+              "energetic"
+            ]
+          },
+          "weights": {
+            "tempo": 0.35,
+            "length": 0.25,
+            "shape": 0.15,
+            "mood": 0.15,
+            "source": 0.1
+          },
+          "tempo_tolerance_bpm": 20,
+          "preferred_shapes": [
+            "rising",
+            "arc",
+            "wave"
+          ],
+          "short_track_factor": 0.7,
+          "source_score": {
+            "owned": 1.0,
+            "library": 0.6,
+            "generated": 0.4
+          }
+        },
+        "n6_pick": {
+          "enabled": true
+        },
+        "rerank_earlier": true
+      },
+      "source": "design decision (music is off, library or AI per brief, with a project default and a plan override; the default is AI so every creative has music, the spend bounded by max_usd_per_plan)",
+      "ref": "F5b design §11. Plan approval (UC10) → auto_music_job: library = a code-ranked licence-clean track (uploaded or owned, earlier imports, top library search results; UC08, R9), ai = the generation flow; both then run music_analysis and music_edit. max_usd_per_plan covers up to three generated tracks (fal.json prices) plus the plan's logged allowances (plan_meta.audio.music_allowances, allowance.grant). query_by_emotion and moods_by_emotion map the approved style profile's dominant_emotion to a library search and the music_analysis moods; weights, tempo_tolerance_bpm (half or double time count as the same pulse), short_track_factor (a shorter track loops) and source_score rank the candidates. timeouts: prompt_sec and analysis_sec are wall-clock deadlines on the LLM phases on top of the providers' own timeouts; job_sec is the RQ job timeout (prompt, the Fal run and download from fal.json, analysis, and 180 s for the edit); render_wait_sec is job_sec plus 120 s, so the render never gives up on a job that can still finish; a failed, stopped or stale job (past job_sec plus stale_grace_sec) counts as failed and the render goes ahead without music, with an edit-report warning; a paid track is stored before its analysis and reused by the next run. tempo_retries: a generated track is made again within the cap when it fails the PQ-7 beat share (auto_music.grid_fit) or, with a landed voiceover take, the payoff test (the payoff cut within one output frame of a downbeat or accent of the fitted bed). variant_wait_sec: a hook variant with the same length and grid tempo plays its parent's paid track. n6_pick (N-6): each candidate is cut for the plan and its bed measured under the plan's speech as the render measures it; tracks rank by N-6 passed, then payoff hit (with a voiceover take), then the steadier bed, then the cuts on the beat. rerank_earlier: before any new spend the plan's earlier generations are ranked again on the current timing, and one that passes is placed at no cost. Without speech or a voiceover take nothing changes (RQ2)"
+    },
+    "subtitles_burn": {
+      "value": {
+        "skip_headline_slots": true,
+        "until_end_card": true
+      },
+      "source": "design decision (two text layers at once look cluttered)",
+      "ref": "F5c design §8.3: burned voiceover captions appear only in slots without a headline (the headline already carries that message) and end at the end-card start (the end card shows the call to action). The SRT sidecar and plan_meta.audio.subtitles keep every word (C1)"
+    },
+    "cut_grid": {
+      "value": {
+        "beats_per_bar": 4,
+        "max_shift_beats": 1,
+        "tolerance_frames": 1,
+        "max_stretch": 0.08,
+        "tempo_run_tol": 0.15
+      },
+      "source": "design decision (PQ-7: cuts on the music beat)",
+      "ref": "PQ-7: one tempo per plan before any music (music_generation rule); planning snaps each cut to a beat at most max_shift_beats away inside the slot ranges, and PQ-7 counts a cut on the beat within tolerance_frames output frames. The music bed is time-stretched (rubberband, pitch kept) by at most max_stretch onto the grid tempo, starts on a track beat and shifts by the median offset of all its beats from the grid; automatic music never uses a track whose tempo, or its half or double, is further than max_stretch from the grid (auto_music generates again within its retries and cap, else the job fails and the track leaves the plan). tempo_run_tol: the track tempo is fitted on the longest run of beats whose every interval is within this share of the median, so a beat the tracker inserted or dropped does not tilt the fit. Bar-by-bar warping was tried and dropped: FFmpeg's rubberband does not compensate its latency when the tempo changes mid-stream, so warped beds came out 110-160 ms late. Voiceover fit moves cuts to grid beats"
+    },
+    "sfx_pack": {
+      "value": {
+        "whoosh": {
+          "dur": 0.7,
+          "peak_share": 0.62,
+          "f_lo": 350.0,
+          "f_hi": 3200.0,
+          "q": 1.4,
+          "pan": 0.6,
+          "end_fade_ms": 40.0
+        },
+        "impact": {
+          "dur": 1.4,
+          "sub_hz": [
+            95.0,
+            38.0
+          ],
+          "sub_decay": 0.45,
+          "body_hz": 160.0,
+          "body_decay": 0.08,
+          "click_ms": 15.0,
+          "tail_hz": 350.0,
+          "tail_mix": 0.12,
+          "tail_decay": 0.6,
+          "drive": 1.6,
+          "end_fade_ms": 500.0,
+          "click_mix": 1.5
+        },
+        "riser": {
+          "dur": 1.6,
+          "f_lo": 250.0,
+          "f_hi": 6000.0,
+          "tone_hz": [
+            180.0,
+            720.0
+          ],
+          "tone_mix": 0.25,
+          "curve": 2.2,
+          "end_fade_ms": 15.0
+        },
+        "hit": {
+          "dur": 0.45,
+          "tones_hz": [
+            1046.5,
+            1568.0,
+            2093.0
+          ],
+          "decay": 0.09,
+          "attack_ms": 2.0,
+          "click_ms": 4.0,
+          "end_fade_ms": 80.0
+        },
+        "normalise": {
+          "rms_dbfs": -16.0,
+          "peak_dbfs": -1.0,
+          "window_sec": 0.1
+        },
+        "ding": {
+          "dur": 0.9,
+          "tones_hz": [
+            1318.5,
+            1975.5,
+            2637.0,
+            3951.0
+          ],
+          "decay": 0.32,
+          "attack_ms": 1.5,
+          "click_ms": 3.0,
+          "end_fade_ms": 120.0
+        },
+        "click": {
+          "dur": 0.08,
+          "band_hz": 3200.0,
+          "q": 2.5,
+          "decay_ms": 6.0,
+          "tone_hz": 2100.0,
+          "tone_mix": 0.4,
+          "tone_decay_ms": 10.0,
+          "end_fade_ms": 10.0
+        },
+        "pop": {
+          "dur": 0.11,
+          "sweep_hz": [
+            950.0,
+            280.0
+          ],
+          "sweep_ms": 40.0,
+          "decay_ms": 25.0,
+          "attack_ms": 1.0,
+          "end_fade_ms": 20.0
+        },
+        "peel": {
+          "dur": 0.45,
+          "peak_share": 0.8,
+          "f_lo": 1800.0,
+          "f_hi": 5500.0,
+          "q": 1.6,
+          "crackle_per_sec": 900.0,
+          "crackle_mix": 6.0,
+          "end_fade_ms": 15.0
+        }
+      },
+      "source": "design decision (procedural SFX recipe, own work: no third-party audio, R9)",
+      "ref": "PQ-11: the SFX pack is synthesised in code (sfx.py) from this recipe: whoosh (band-passed noise sweeping up to the cut and down, panned left to right), impact (sub-bass drop, body, click, short room tail, soft saturation), riser (noise and a tone sweeping up into the end card), hit (a short bright tone for the call-to-action button), ding (a bell with E6 partials), click (a band-passed tick), pop (a falling sine under 0.12 s) and peel (band-passed noise with crackle that swells and lets go). Each sound is normalised so its loudest window_sec sits at rms_dbfs, peak at most peak_dbfs; files and AUDIO_FILE rows (license generated) are made once per recipe hash. It is the fallback where no curated generated variant exists (G4)"
+    },
+    "sfx_layer": {
+      "value": {
+        "enabled": true,
+        "sounds_for": {
+          "whoosh": [
+            "whip",
+            "zoom",
+            "punch_in",
+            "cold_open"
+          ],
+          "impact": [
+            "climax_accent",
+            "impact",
+            "headline_slam",
+            "action_punch"
+          ],
+          "hit": [
+            "flash"
+          ],
+          "ding": [
+            "cta_button",
+            "check"
+          ],
+          "pop": [
+            "text_pop",
+            "callout",
+            "unbox"
+          ],
+          "click": [
+            "tap",
+            "press"
+          ],
+          "peel": [
+            "peel"
+          ]
+        },
+        "end_card": {
+          "riser": true,
+          "hit": "impact"
+        },
+        "climax_fallback": true,
+        "priority": [
+          "impact",
+          "ding",
+          "hit",
+          "riser",
+          "pop",
+          "click",
+          "peel",
+          "whoosh"
+        ],
+        "kind_priority": [
+          "climax_accent",
+          "climax_start",
+          "end_card",
+          "impact",
+          "headline_slam",
+          "action_punch"
+        ],
+        "levels_db": {
+          "whoosh": -5.0,
+          "impact": -1.0,
+          "riser": -7.0,
+          "hit": -4.0,
+          "ding": -4.0,
+          "pop": -8.0,
+          "click": -8.0,
+          "peel": -8.0
+        },
+        "under_voice_db": -3.0,
+        "min_gap_sec": 0.3,
+        "max_per_video": 10,
+        "prefer": "curated",
+        "word_window_sec": 0.3,
+        "on_word_db": -4.0,
+        "exclude_prompt_terms": {
+          "purchase": [
+            "game",
+            "coin"
+          ],
+          "visit": [
+            "game",
+            "coin"
+          ]
+        },
+        "secondary": {
+          "kinds": [
+            "headline_slam",
+            "flash"
+          ],
+          "level_offset_db": -6.0,
+          "guard_sec": 1.0
+        },
+        "density_per_20s": [
+          8,
+          12
+        ],
+        "voice": {
+          "max_by_sound": {
+            "impact": 2
+          },
+          "below_voice_peak_db": {
+            "impact": 5.0,
+            "ding": 5.0,
+            "hit": 5.0,
+            "click": 9.0,
+            "pop": 9.0,
+            "peel": 9.0,
+            "whoosh": 11.0,
+            "riser": 11.0
+          },
+          "sfx_ref_dbfs": -16.0,
+          "word_gap_shift_sec": 0.08,
+          "word_pad_sec": 0.02,
+          "never_skip": [
+            "cta_button"
+          ],
+          "never_skip_max_shift_sec": 1.0,
+          "n7": {
+            "min_vs_voice_db": -16.0
+          }
+        },
+        "after_end_card": [
+          "hit",
+          "ding"
+        ],
+        "gap_fill": {
+          "enabled": true,
+          "max_gap_sec": 2.5,
+          "sounds_for": {
+            "cut": "whoosh",
+            "freeze": "hit",
+            "motion_peak": "whoosh"
+          },
+          "level_offset_db": 0.0,
+          "target_gap_sec": 2.3,
+          "readmit_kinds": [
+            "press",
+            "tap",
+            "peel",
+            "unbox",
+            "action_punch"
+          ],
+          "capped_fallback": {
+            "impact": "hit"
+          }
+        },
+        "intents": {
+          "enabled": true,
+          "words": {
+            "whoosh": "whoosh",
+            "swoosh": "whoosh",
+            "pop": "pop",
+            "click": "click",
+            "clicks": "click",
+            "tap": "click",
+            "taps": "click",
+            "tick": "click",
+            "ticks": "click",
+            "thud": "hit",
+            "hit": "hit",
+            "zip": "peel",
+            "peel": "peel",
+            "ding": "ding"
+          },
+          "skip_terms": [
+            "end card",
+            "riser",
+            "on the card"
+          ],
+          "visible_kinds": [
+            "action_punch",
+            "press",
+            "tap",
+            "peel",
+            "unbox",
+            "zoom",
+            "whip",
+            "freeze",
+            "punch_in",
+            "flash",
+            "motion_peak"
+          ]
+        }
+      },
+      "source": "design decision (PQ-6, PQ-11); levels: platform practice (effects under the music bed, ducked under dialogue)",
+      "ref": "PQ-6, PQ-11, G4, N-7: code places the SFX on the render's edit events (output timeline) by sounds_for: a whoosh on whip, zoom, punch-in and cold-open moments, an impact on the climax accent (climax_fallback: the climax start), impacts, headline slams and action punches, a hit on flashes, a ding on the CTA button and checks, a pop on text pops, callouts and unboxing, a click on taps and presses, a peel on peels; end_card adds a riser ending at the end-card start and an impact on it; after_end_card lists the sounds that may still play after it. priority decides when two moments are closer than min_gap_sec; secondary kinds are placed after every primary moment, level_offset_db quieter and never within guard_sec of a placed primary moment (the riser excepted), so the reward and the end card keep the strongest hits and the best variant; a sound whose lead-in would start before 0 s is skipped. prefer curated: the measured generated pack (sfx_selection) is used where it has the sound, the procedural pack is the fallback, and variants rotate; exclude_prompt_terms: for a category converting by purchase or visit a curated sound whose prompt names these terms falls back to its procedural sound. Without a voiceover levels_db are fixed against the pack level, lowered by under_voice_db under speech and by on_word_db on a word (word_window_sec after a hit's peak, before a riser's end). With a voiceover the levels hang off the voice's short-term peak (95th percentile of 100 ms RMS, as mixed) by below_voice_peak_db, the middle of the G4 ranges (sfx_ref_dbfs is the pack's normalised level); a sound on a word moves into the nearest gap within word_gap_shift_sec (words widened by word_pad_sec), else takes on_word_db; never_skip sounds move up to never_skip_max_shift_sec on a clash; voice.max_by_sound caps impacts, and kind_priority ranks the kinds of one sound before time, so the climax and end-card hits come first; N-7 reports the count per 20 s and the lowest level against the voice (n7.min_vs_voice_db: the quietest role plus the word step plus 1 dB). density: the cap is the density_per_20s maximum scaled to the video length and rounded down (max_per_video without a density), the CTA ding included; over it the least important sound whose removal opens no long gap is dropped. gap_fill (N-7): a stretch without a sound longer than target_gap_sec (under the reported max_gap_sec) before the end card gets one on a visible event inside it, the one that best splits it (sounds_for: cut, freeze, motion_peak), at its role level; a capped primary moment of readmit_kinds may come back as a fill; a fill whose sound is at its cap takes capped_fallback. intents: each storyboard SFX intent clause is placed before the edit's moments and the gap fill, its first sound word (words) on a quoted spoken word, an at <s> slot offset or the slot's visible event (visible_kinds) nearest its middle; end-card clauses (skip_terms) are left to the end-card logic; an intent with no moment is noted, never placed at random. Without a voiceover there is no cap and the time order holds (RQ2)"
+    },
+    "music_ending": {
+      "value": {
+        "hold_sec": 0.3,
+        "curve": "exp",
+        "mode": "hit",
+        "hit_fade_sec": 0.06,
+        "hit_window_sec": 1.0,
+        "min_hit_lead_sec": 0.4,
+        "tail_fade_sec": 0.15,
+        "hit_strength_min": 0.6
+      },
+      "source": "design decision (PQ-11, G9: the music resolves on a final hit over the end card, no abrupt stop; Ç-53)",
+      "ref": "PQ-11, G9. mode hit: the hit is the track's final strong beat (the last beat before its release with beat strength at least hit_strength_min); the bed skips whole beats at the end-card cut so the hit lands at least min_hit_lead_sec before the video end with its natural decay, and a landing within hit_window_sec before the end still counts as the ending; the bed then plays at full level, closed by a tail_fade_sec fade only when the decay runs past the end, else by a hit_fade_sec anti-click fade. Otherwise the bed keeps full level for hold_sec after the end-card start (the end-card impact lands on the beat) and fades to the video end with the FFmpeg afade curve (fast drop, long soft tail), at least music.fade_out_sec; without an end card the standard fade-out stays. At the mix the last spoken word bounds the ending: a hit lands after it, and a fade starts no earlier than it and lasts at least tail_fade_sec"
+    },
+    "beat_accents": {
+      "value": {
+        "min_strength": 0.8,
+        "downbeats_only": true,
+        "section_starts": true,
+        "peak": true
+      },
+      "source": "design decision (music accents for the render's speed ramps and hits, measured in code)",
+      "ref": "DFD 4.0 to 5.0: plan_meta.audio.beat_grid and music_grid_on_timeline carry, on the output timeline, every beat with its strength (music_analysis beat_strength, 0-1) and the accents: downbeats at least min_strength strong (with downbeats_only off, any beat), the starts of the track's sections after the first, and the landed peak (music_edit peak_lands_at). min_strength keeps the top of a track's downbeats; the render picks its speed ramps and hits from them within its own budget (edit_tools.json)"
+    },
+    "music_roles": {
+      "value": {
+        "bed": {
+          "bed_lufs": -18.0,
+          "music_depth_db": -12.0
+        },
+        "lead": {
+          "bed_lufs": -15.0,
+          "music_depth_db": -10.0
+        }
+      },
+      "source": "design decision (F3x-5 WP-C1: a music-led concept puts the music forward; platform practice: dialogue stays clearly above the music)",
+      "ref": "F3x-5 design WP-C1 (templates.json concept music: lead | bed): bed = the standard mix (music_edit.bed_lufs, ducking.music_depth_db under the voiceover). lead (a hype montage: cuts on the beat, the voiceover only on the hook and the closing): the bed sits 3 LU louder and ducks 10 dB, so between the sparse lines the music carries the ad and under a line it sits about 9 dB under the voiceover. The master stage normalises the whole mix to -14 LUFS either way; the edit report carries the role (audio.mix.music_role)"
+    },
+    "music_roles_voiced": {
+      "value": {
+        "bed": {
+          "bed_lufs": -23.0,
+          "music_depth_db": -8.0
+        },
+        "lead": {
+          "bed_lufs": -22.0,
+          "music_depth_db": -9.0
+        }
+      },
+      "source": "design decision",
+      "ref": "G4 (creative direction §4): with a generated voiceover the music sits 6-8 dB under the voice where nobody speaks and 14-16 dB under it while the voice speaks; with the voice at voiceover.lufs the bed sits 7 dB under and ducks 8 dB (15 under), a lead track 6 dB under and ducks 9 dB; the climax keeps ducking.climax_depth_db; without a voiceover music_roles stay (RQ2)"
+    },
+    "original_sound": {
+      "value": {
+        "by_conversion": {
+          "install": "keep",
+          "purchase": "mute",
+          "visit": "mute"
+        },
+        "default": "keep"
+      },
+      "source": "design decision (the clips' own sound is part of a game ad but noise in a phone-filmed product ad)",
+      "ref": "DFD 5.0: with AI audio the render mixes the clips' own sound under the music (style.json original_under_music_db) and ducks it under the voiceover. by_conversion: keep for a game (install); mute for a project converting by purchase or visit, so no room or car noise plays between the voiceover lines; the concept's source_audio_roles (testimonial: the speaker) always keep their sound. music_for_render returns the decision (original_sound), the edit report records it (R8) and the render applies it"
+    },
+    "source_speech": {
+      "value": {
+        "enabled": true,
+        "min_window_sec": 0.3,
+        "lang_check_min_sec": 1.5,
+        "level_lufs": -16.0,
+        "filter": {
+          "highpass_hz": 80,
+          "lowpass_hz": 9000,
+          "denoise_nr_db": 12
+        }
+      },
+      "source": "platform practice (dialogue cleanup: high-pass under 80 Hz, band-limit, broadband noise reduction; speech held at the voiceover level) + design decision",
+      "ref": "C1: on slots whose role keeps its source audio (original_sound, the concept's source_audio_roles) and whose clip is a speech clip (analysis has_speech, speech.sentences), the spoken sentences become source-speech windows on the output timeline (service.source_speech; windows shorter than min_window_sec dropped). The music ducks under them as under the voiceover, and the voiceover never speaks there (voiced_roles_of). The render cleans the slot's own sound (highpass, lowpass, afftdn) and levels it to level_lufs, the voiceover loudness, so speaker and narrator sit at one level. The speaker's words join the voiceover words in plan_meta.audio.subtitles.words (source voiceover+source); a sentence at least lang_check_min_sec long whose detected language is not the brief language is reported (voiceover.source_speech_language), never rewritten, since speech recognition misdetects the language of very short lines. Off: behaviour as before"
+    },
+    "script_language": {
+      "value": {
+        "enabled": true
+      },
+      "source": "design decision (F5c G-3: the voiceover is spoken in the brief language, Ç-35; checked in code before any TTS spend)",
+      "ref": "F5c design G-3, T3.5: with the voiceover on, the script call fails validation (a correction round, at most 2) when a line clearly reads as another language than the brief's. The cues and the margin are the on-screen text check's (selection.json rule_text_language: function words plus the language's own letters, the other language must lead by min_margin), so a short or name-only line is never flagged. Without the voiceover (RQ2) the script call is unchanged"
+    },
+    "spoken_cta": {
+      "value": {
+        "match": "phrase"
+      },
+      "source": "design decision (PQ-11: with the voiceover on, the call to action is said out loud)",
+      "ref": "PQ-11, T3.5: the script call fails validation (a correction round, at most 2) unless the closing slot's line contains the CTA phrase after the render QA normalisation (lower case, punctuation to spaces), the same test as QA PQ-11 voiceover_cta: a suffix on the last word counts, a reworded CTA does not. Without a CTA text the closing line must not be empty. User edits (UC12) are not blocked by this rule"
+    },
+    "sfx_generation": {
+      "value": {
+        "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+        "usd_per_sec": 0.002,
+        "price_source": "fal pricing API (GET /v1/models/pricing, 2026-12-08): 0.002 USD per second",
+        "max_usd": 1.0,
+        "prompt_influence": 0.5,
+        "output_format": "mp3_44100_192",
+        "terms": "Generated with ElevenLabs Sound Effects V2 on fal.ai; the fal model page marks the endpoint 'Commercial use' (checked 2026-12-08); fal.ai Terms of Service (https://fal.ai/terms) govern the outputs. No third-party recordings; prompts name no artist or title.",
+        "candidates": {
+          "whoosh": [
+            {
+              "prompt": "fast cinematic whoosh transition, airy swish passing by, clean, no music",
+              "sec": 1.0
+            },
+            {
+              "prompt": "quick whip pan swoosh, short air swish moving left to right, punchy and clean",
+              "sec": 1.0
+            },
+            {
+              "prompt": "short bright digital swoosh transition for a mobile game trailer, crisp",
+              "sec": 1.0
+            },
+            {
+              "prompt": "smooth soft wind whoosh transition, modern trailer, airy",
+              "sec": 1.0
+            },
+            {
+              "prompt": "very short sharp swish through the air, fast transition",
+              "sec": 1.0
+            },
+            {
+              "prompt": "zoom-in transition whoosh rushing toward the camera, energetic",
+              "sec": 1.0
+            }
+          ],
+          "impact": [
+            {
+              "prompt": "deep cinematic impact hit, boom with sub bass and a short tail, trailer",
+              "sec": 2.0
+            },
+            {
+              "prompt": "punchy trailer impact slam, tight low end, crisp transient, short decay",
+              "sec": 2.0
+            },
+            {
+              "prompt": "bright game reward impact hit with a shimmer, triumphant, short",
+              "sec": 2.0
+            },
+            {
+              "prompt": "heavy low drum hit impact, punchy thud, dry",
+              "sec": 2.0
+            },
+            {
+              "prompt": "stylized game impact pop, short and punchy, satisfying",
+              "sec": 2.0
+            },
+            {
+              "prompt": "metallic hit impact layered with a low boom, cinematic, short",
+              "sec": 2.0
+            }
+          ],
+          "riser": [
+            {
+              "prompt": "short tension riser building up, noise sweep rising, ends abruptly, trailer",
+              "sec": 2.5
+            },
+            {
+              "prompt": "uplifting synth riser swell building energy, cinematic",
+              "sec": 2.5
+            },
+            {
+              "prompt": "reverse cymbal swell riser, building",
+              "sec": 2.5
+            },
+            {
+              "prompt": "digital rising sweep, energy building up, game trailer",
+              "sec": 2.5
+            },
+            {
+              "prompt": "steady riser swell building to its loudest point at the very end, crescendo, no hit after the peak",
+              "sec": 2.0
+            },
+            {
+              "prompt": "rising air whoosh swell into a cut, crescendo that stops at the peak",
+              "sec": 2.0
+            }
+          ],
+          "hit": [
+            {
+              "prompt": "mobile game UI button click, satisfying pop, clean",
+              "sec": 0.8
+            },
+            {
+              "prompt": "bright UI confirm chime, short and positive",
+              "sec": 0.8
+            },
+            {
+              "prompt": "game coin collect ding, short sparkle",
+              "sec": 0.8
+            },
+            {
+              "prompt": "soft crisp digital tap, interface button sound",
+              "sec": 0.8
+            }
+          ],
+          "ding": [
+            {
+              "prompt": "clean bright notification ding, single bell tone, short decay, modern product ad",
+              "sec": 1.0
+            },
+            {
+              "prompt": "soft positive confirmation chime, one clear bell note, premium and minimal",
+              "sec": 1.0
+            },
+            {
+              "prompt": "crisp glass ding, single strike, short natural ring",
+              "sec": 1.0
+            }
+          ],
+          "click": [
+            {
+              "prompt": "single crisp mechanical click, plastic clip snapping into place, close and dry",
+              "sec": 0.5
+            },
+            {
+              "prompt": "short tactile button press click, clean, no reverb",
+              "sec": 0.5
+            },
+            {
+              "prompt": "small latch click, phone mount locking, dry close-up",
+              "sec": 0.5
+            }
+          ],
+          "pop": [
+            {
+              "prompt": "short soft pop, bubble pop for a text appearing on screen, clean",
+              "sec": 0.5
+            },
+            {
+              "prompt": "light airy pop, playful but subtle, modern ad graphics",
+              "sec": 0.5
+            },
+            {
+              "prompt": "tight mouth pop, short and round, dry",
+              "sec": 0.5
+            }
+          ],
+          "peel": [
+            {
+              "prompt": "protective film peeled off a sticky adhesive pad, slow crackly peel, close-up",
+              "sec": 1.0
+            },
+            {
+              "prompt": "tape peeling off a surface, short crisp tearing peel, dry",
+              "sec": 1.0
+            },
+            {
+              "prompt": "sticker backing paper peeled off, quick crackle, close and clean",
+              "sec": 1.0
+            }
+          ]
+        },
+        "prepare": {
+          "trim_db": {
+            "default": -45.0,
+            "riser": -60.0
+          },
+          "pre_roll_ms": 5.0,
+          "tail_ms": 40.0,
+          "fade_in_ms": 2.0,
+          "fade_out_ms": 30.0
+        }
+      },
+      "source": "design decision (a curated generated SFX pack under a hard cap, the procedural pack as the fallback); price: fal pricing API",
+      "ref": "PQ-11, R8, R9: a fixed set of candidate prompts per SFX role, each generated once (sfx_library.generate), priced before the call from usd_per_sec times the requested seconds, never above max_usd for the whole pack (manifest spend included); files and the manifest (provider, endpoint, request id, prompt, cost, terms) under audio_library/sfx_gen. The ding, click, pop and peel candidates suit a physical-product ad (no game or coin terms)"
+    },
+    "sfx_selection": {
+      "value": {
+        "gate": {
+          "dc_share_max": 0.01,
+          "edge_db_max": -60.0,
+          "click_db_max": 20.0
+        },
+        "roles": {
+          "whoosh": {
+            "keep": 3,
+            "ranges": {
+              "attack_ms": [
+                60,
+                700
+              ],
+              "peak_share": [
+                0.25,
+                0.85
+              ],
+              "centroid_hz": [
+                700,
+                6000
+              ],
+              "active_sec": [
+                0.3,
+                1.4
+              ]
+            },
+            "min_met": 3
+          },
+          "impact": {
+            "keep": 3,
+            "ranges": {
+              "attack_ms": [
+                0,
+                20
+              ],
+              "crest_db": [
+                10,
+                30
+              ],
+              "centroid_hz": [
+                60,
+                2500
+              ],
+              "active_sec": [
+                0.5,
+                2.5
+              ]
+            },
+            "min_met": 4
+          },
+          "riser": {
+            "keep": 2,
+            "ranges": {
+              "peak_share": [
+                0.75,
+                1.0
+              ],
+              "centroid_rise": [
+                1.1,
+                10.0
+              ],
+              "attack_ms": [
+                700,
+                3000
+              ],
+              "active_sec": [
+                1.0,
+                3.0
+              ]
+            },
+            "min_met": 4
+          },
+          "hit": {
+            "keep": 2,
+            "ranges": {
+              "attack_ms": [
+                0,
+                12
+              ],
+              "centroid_hz": [
+                1200,
+                7000
+              ],
+              "active_sec": [
+                0.08,
+                0.8
+              ]
+            },
+            "min_met": 3
+          },
+          "ding": {
+            "keep": 2,
+            "ranges": {
+              "attack_ms": [
+                0,
+                15
+              ],
+              "centroid_hz": [
+                900,
+                7000
+              ],
+              "active_sec": [
+                0.25,
+                1.5
+              ]
+            },
+            "min_met": 3
+          },
+          "click": {
+            "keep": 2,
+            "ranges": {
+              "attack_ms": [
+                0,
+                8
+              ],
+              "centroid_hz": [
+                1000,
+                9000
+              ],
+              "active_sec": [
+                0.01,
+                0.3
+              ]
+            },
+            "min_met": 3
+          },
+          "pop": {
+            "keep": 2,
+            "ranges": {
+              "attack_ms": [
+                0,
+                15
+              ],
+              "centroid_hz": [
+                200,
+                4000
+              ],
+              "active_sec": [
+                0.03,
+                0.12
+              ]
+            },
+            "min_met": 3
+          },
+          "peel": {
+            "keep": 2,
+            "ranges": {
+              "attack_ms": [
+                30,
+                800
+              ],
+              "centroid_hz": [
+                1200,
+                9000
+              ],
+              "active_sec": [
+                0.2,
+                1.2
+              ]
+            },
+            "min_met": 3
+          }
+        },
+        "measure": {
+          "attack_within_db": 6.0,
+          "edge_ms": 0.02
+        }
+      },
+      "source": "design decision (variants chosen by measurement: crest factor, spectral centroid, onset sharpness, no clicks or DC offset)",
+      "ref": "PQ-11 sfx_library.select: a candidate whose prepared file has an edge above edge_db_max against its peak, a click above click_db_max or a DC share above dc_share_max is never chosen (clean sounds measured 3-15 dB on the click measure, a sine with a one-sample spike 33.5 dB); per role keep the best by criteria met, then by distance to the middle of the ranges; a candidate below min_met is never chosen (a riser must meet all four, its peak at the end is its job; a whoosh at 3 of 4 allows a darker variant). Role targets: a whoosh builds to a late peak in the mid and high band; an impact has a sharp attack, high crest and low centroid; a riser peaks at its end and its centroid rises; a UI hit is short, sharp and bright; a ding rings after a fast attack; a click is a short tick; a pop is fast, round and active at most 0.12 s; a peel swells and is bright"
+    },
+    "set_variety_audio": {
+      "value": {
+        "music_lane": {
+          "genres": {
+            "electronic_pop": {
+              "styles": [
+                "electronic pop",
+                "crisp synth groove"
+              ]
+            },
+            "acoustic_organic": {
+              "styles": [
+                "acoustic organic",
+                "warm plucked guitar"
+              ]
+            },
+            "cinematic_orchestral": {
+              "styles": [
+                "cinematic orchestral",
+                "strings and brass"
+              ]
+            },
+            "hiphop_lofi": {
+              "styles": [
+                "lo-fi hip-hop beat",
+                "dusty drums"
+              ]
+            },
+            "rock_indie": {
+              "styles": [
+                "indie rock",
+                "driving electric guitar"
+              ]
+            }
+          },
+          "energy": {
+            "calm": {
+              "styles": [
+                "relaxed",
+                "gentle"
+              ]
+            },
+            "medium": {
+              "styles": [
+                "confident",
+                "steady"
+              ]
+            },
+            "driving": {
+              "styles": [
+                "energetic",
+                "punchy"
+              ]
+            }
+          },
+          "bpm_bands": {
+            "80-95": [
+              80,
+              95
+            ],
+            "100-115": [
+              100,
+              115
+            ],
+            "120-140": [
+              120,
+              140
+            ]
+          }
+        },
+        "voices": {
+          "tr": [
+            {
+              "voice": "Q5n6GDIjpN0pLOlycRFT",
+              "name": "Yunus",
+              "pace": 1.0
+            },
+            {
+              "voice": "4XsbOSxQHw4NUVaEeo2o",
+              "name": "Warm Turkish Female",
+              "pace": 0.98
+            },
+            {
+              "voice": "IZGNBEo379uZRJ8Cxz1K",
+              "name": "Can",
+              "pace": 0.98
+            }
+          ],
+          "en": [
+            {
+              "voice": "Eric",
+              "name": "Eric",
+              "pace": 1.0
+            },
+            {
+              "voice": "Jessica",
+              "name": "Jessica",
+              "pace": 0.99
+            },
+            {
+              "voice": "Brian",
+              "name": "Brian",
+              "pace": 0.96
+            }
+          ]
+        },
+        "read_floor_margin": 0.02,
+        "sfx_profiles": {
+          "standard": {},
+          "punchy": {
+            "secondary": {
+              "kinds": [
+                "flash"
+              ]
+            },
+            "voice": {
+              "below_voice_peak_db": {
+                "whoosh": 10.0,
+                "riser": 10.0,
+                "pop": 8.0,
+                "click": 8.0,
+                "peel": 8.0
+              }
+            }
+          },
+          "sparse": {
+            "density_per_20s": [
+              8,
+              9
+            ],
+            "sounds_for": {
+              "whoosh": [
+                "whip",
+                "cold_open"
+              ]
+            },
+            "voice": {
+              "below_voice_peak_db": {
+                "whoosh": 12.0,
+                "riser": 12.0,
+                "pop": 10.0,
+                "click": 10.0,
+                "peel": 10.0
+              }
+            }
+          }
+        },
+        "sfx_profile_order": [
+          "standard",
+          "punchy",
+          "sparse"
+        ],
+        "variant_offset_sounds": [
+          "whoosh",
+          "pop",
+          "click",
+          "peel"
+        ]
+      },
+      "source": "design decision (the ads of a set must not look or sound alike); voices: calibration probe (report §3.7); SFX levels: G4 ranges",
+      "ref": "PQ-17, with selection.json set_variety; render QA reads plan_meta.set_ledger. music_lane: each ad of a set gets its own genre family (a shared family fails PQ-17; a shared energy or BPM band warns); the genre and energy style words go first in the music prompt, and bpm_bands give the cut grid its tempo range: planning calls set_voice.pick_lane before grid.choose_grid with the lane band as bpm_range; lane_bands_for gives the bands a template's slot lengths can sit on; a request hint (plan_meta.requested music_lane_hint or voice_hint) is honoured when unused in the set, allowed and listed, else list order. voices: per language the voices that passed a calibration probe (N-2 after the fit, N-4 native, the N-11 listener on a passing take); the first is the control voice; pace is the as-read rate against the control voice on the same calibration text (median of three seeds); read_floor = N-2 min / tempo_fit max_ratio / pace x (1 + read_floor_margin) is the as-read rate a script needs for that voice, compared with the planning estimate for the control voice (set_ledger.est_read_rate); a pool voice under it, or at max_ads_per_voice (selection.json set_variety), is skipped. sfx_profiles: per-ad overrides of sfx_layer (standard, punchy, sparse), all inside the G4 ranges with N-7 still applying, assigned least-used first in sfx_profile_order; variant_offset_sounds rotate from the ad's place in the set so two ads do not open on the same variant (the climax and end-card impacts keep the best variant). Without a set ledger nothing here runs (RQ2)"
+    }
+  }
+}

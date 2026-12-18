@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "description": "UC02 upload limits (F3x-5 WP-P, G7): file size and duration accepted for media, and when the panel warns that a long video takes long to analyze. Checked by the API on upload and inbox import; the panel reads them from GET /api/media-limits and warns before the upload starts.",
+  "items": {
+    "video_max_size_mb": {
+      "value": 4096,
+      "source": "platform practice",
+      "ref": "UC02, §3.5 (single machine, storage volume); applies to browser uploads only, inbox import has no size limit"
+    },
+    "video_max_duration_sec": {
+      "value": 900,
+      "source": "design decision (F3x-5 targets mixed raw footage of about 8 minutes; 15 minutes leaves room without letting one file take the analysis queue and the model budget for hours)",
+      "ref": "UC02, UC04"
+    },
+    "video_long_warning_sec": {
+      "value": 120,
+      "source": "design decision (above two analysis segments, preprocess.json analysis_segment.max_sec = 60, the panel says the analysis runs in segments and can take a while)",
+      "ref": "UC04, G7 (users are not left blind during long jobs)"
+    },
+    "image_max_size_mb": {
+      "value": 25,
+      "source": "design decision (well above a full-resolution phone photo or a logo file; larger images are usually a wrong file)",
+      "ref": "UC02 (photo and logo uploads)"
+    }
+  }
+}

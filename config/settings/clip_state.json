@@ -1,0 +1,164 @@
+{
+  "version": "1.5",
+  "description": "Product-state and product-visibility observation: a separate observation-only pass asks the model fixed state questions (start and end of the clip), fixed whole-clip indicator questions and which verified product facts the clip visibly demonstrates (clip_state.md); code maps the answers to tags on CLIP.tags (the state keys render's transition_vocabulary.state_tags, QA n10.state_order and planning G7 read; product_in_use for every product; the indicators; features_visible) and keeps the full answer in CLIP.analysis_meta.clip_state. No score is given and nothing is excluded here. clip_analysis.md and llm.json stay unchanged (RQ1 lock, Ç-33).",
+  "items": {
+    "route_task": {
+      "value": "clip_analysis",
+      "source": "design decision (the same provider chain and pinned model as the clip analysis observe the same footage; llm.json gets no new task while the RQ1 configuration is frozen, report §3.7; the clip_overlay.json and screen_content.json precedent)",
+      "ref": "§3.7, DFD 3.0, UC04"
+    },
+    "options": {
+      "value": [
+        "yes",
+        "no",
+        "unclear"
+      ],
+      "source": "design decision (three-level fixed answer of report §3.3.1; unclear = the state cannot be seen, e.g. the part is out of frame, and gives no tag)",
+      "ref": "§3.3.1"
+    },
+    "question_sets": {
+      "value": {
+        "phone_holder": [
+          {
+            "tag": "phone_mounted",
+            "question": "Is a phone mounted in the holder?"
+          },
+          {
+            "tag": "holder_attached",
+            "question": "Is the holder attached to the car panel (dashboard, console or windshield), not held in the hand or lying loose?"
+          },
+          {
+            "tag": "tape_on",
+            "question": "Is the protective tape or backing film still on the holder's adhesive pad?"
+          }
+        ],
+        "default": [
+          {
+            "tag": "product_in_use",
+            "question": "Is the product shown in use (installed, worn or applied)?"
+          }
+        ]
+      },
+      "source": "platform practice of product demos: unboxing, then peeling the backing, attaching, mounting the phone; design decision: the tag name is the key render's transition_vocabulary.state_tags and QA n10.state_order use (phone_mounted)",
+      "ref": "N-10"
+    },
+    "project_sets": {
+      "value": {
+        "4": "phone_holder"
+      },
+      "source": "design decision (the ERD CATEGORY of project 4 is the generic 'Physical product', which names no product type; the product-specific set is chosen per project here, every other project gets the default set)",
+      "ref": "ERD CATEGORY, PROJECT"
+    },
+    "change_value": {
+      "value": "{start}_to_{end}",
+      "source": "design decision (a state that changes inside the clip, e.g. the backing peeled off in clip 425, is tagged with both observed values, so a single-value reader such as QA n10.state_order skips it and a reader of the full answer gets start and end)",
+      "ref": "N-10"
+    },
+    "max_moments": {
+      "value": 2,
+      "source": "design decision (one checkable time stamp, two when the state changes inside the clip: before and after, as the rationale at_sec of report §3.1.2)",
+      "ref": "§3.1.2"
+    },
+    "time_tolerance_sec": {
+      "value": 0.25,
+      "source": "design decision (as screen_content.json: a moment may lie this far outside the clip and is then clamped to the clip, so frame-rounding by the model is not an error)",
+      "ref": "T3.5"
+    },
+    "in_use_tag": {
+      "value": {
+        "phone_holder": "phone_mounted",
+        "default": "product_in_use"
+      },
+      "source": "design decision",
+      "ref": "N-10"
+    },
+    "indicators": {
+      "value": [
+        {
+          "tag": "product_identifiable",
+          "options": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "question": "Could a viewer who has never seen this product tell what kind of product it is (its category, e.g. a car phone holder) from this clip alone, without sound or text? The product here is {unit}."
+        },
+        {
+          "tag": "hand_occludes_product",
+          "options": [
+            "yes",
+            "no"
+          ],
+          "question": "At each listed moment of the clip, does a hand (palm, fingers or wrist) block the camera's view of more than half of the product? The product here is {unit}. A hand resting on, pressing or turning the product from above counts by what it hides; fingers that only hold its edge do not.",
+          "sampled": true
+        },
+        {
+          "tag": "view_angle",
+          "options": [
+            "front",
+            "side",
+            "top",
+            "back",
+            "mixed",
+            "not_in_view"
+          ],
+          "question": "From which side does the camera see the product for most of the clip? The product here is {unit}; its front is {front}. front = facing that side, side = from its left or right (edge-on), top = looking down on it, back = from behind it, mixed = the angle changes a lot inside the clip, not_in_view = the product is not visible."
+        },
+        {
+          "tag": "product_facing_viewer",
+          "options": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "question": "At each listed moment, is the product's front turned toward the camera, so a viewer sees it face-on? The product here is {unit}; its front is {front}. yes = face-on, partly = turned at an angle but the front is still visible, no = edge-on, turned away, from behind, or the product is not in view.",
+          "sampled": true,
+          "aggregate": "last"
+        }
+      ],
+      "source": "design decision; 1.2: hand_occludes_product is judged on a named product unit and on the clip's time, a hand on top of the product counts by what it hides; the model observes moments, code judges the clip (report §3.1.2); 1.4: view_angle for the review's rule 8 'no two consecutive slots share the same scale, product state and camera angle' (CLIP.tags camera holds the camera movement, not the angle) and product_facing_viewer for rule 8's closing shot 'product-in-use, facing the viewer'; fixed answers of report §3.3.1; the end of the clip is asked because the closing shot ends there; 1.5: product_facing_viewer is answered at the same listed moments as hand_occludes_product and the clip tag is the answer at the last moment, because a closing slot uses a sub-window that often ends before the clip does; planning can gate the closing slot on the window's moments before a render, render keeps its frame-level cold_front_last check",
+      "ref": "§3.3.1"
+    },
+    "features_question": {
+      "value": "Which of these facts does the clip visibly demonstrate, so a viewer sees it happen or sees the part doing it (not only the part lying still, and not only a claim)? Give their numbers; an empty list when none. A fact with two parts counts only when both are shown.",
+      "source": "design decision (1.1, multi-select from the project's verified facts, PROJECT.facts; the review's rule 5 'say it only if you can show it': a voiced feature must overlap a clip that shows it; Mayer's temporal contiguity principle as cited by the review; offer facts such as free shipping are never visible and are expected to stay unselected)",
+      "ref": "ERD PROJECT.facts"
+    },
+    "max_feature_moments": {
+      "value": 3,
+      "source": "design decision (one to three checkable moments for the demonstrated facts, as the rationale at_sec of report §3.1.2)",
+      "ref": "§3.1.2"
+    },
+    "product_unit": {
+      "value": {
+        "phone_holder": "the holder, together with the phone when a phone is mounted in it",
+        "default": "the advertised product, together with what it holds when it is in use"
+      },
+      "source": "design decision",
+      "ref": "§3.3.1"
+    },
+    "hand_sample_sec": {
+      "value": 1.0,
+      "source": "design decision; 1.5: the same moments serve product_facing_viewer",
+      "ref": "design decision"
+    },
+    "hand_max_samples": {
+      "value": 8,
+      "source": "design decision (1.3: at most eight moments per clip keeps the answer short and the clip's 8 s maximum window at one a second)",
+      "ref": "§3.1.2"
+    },
+    "hand_share_min": {
+      "value": 0.5,
+      "source": "design decision (1.3: the review's rule 8 'a hand hides more than half of the product' applies to the clip when it holds at least half of the observed moments, the 'for at least half of the clip's time' of the 1.2 question)",
+      "ref": "design decision"
+    },
+    "product_front": {
+      "value": {
+        "phone_holder": "the side a mounted phone's screen faces, where the number ring's digits read",
+        "default": "the side the product shows its main face or label"
+      },
+      "source": "design decision",
+      "ref": "§3.3.1"
+    }
+  }
+}

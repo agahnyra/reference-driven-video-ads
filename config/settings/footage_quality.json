@@ -1,0 +1,48 @@
+{
+  "version": "1.1",
+  "description": "WP-L L1/L2 (F3x-5): code-side technical measurements of the footage and the pre-LLM rejection of clearly unusable stretches (black, frozen, heavily blurred, heavily shaking, crushed or clipped exposure). Rejected stretches are never sent to the model; every rejection is reported with its measurement, threshold and source (R8). Thresholds are fixed before any test video is measured (§3.3.5)",
+  "items": {
+    "measure": {
+      "value": {"fps": 8, "short_side": 360, "bin_sec": 0.5, "crushed_luma": 0.03, "clipped_luma": 0.97,
+                "flat_var_min": 0.0001, "phase_min_response": 0.1,
+                "sharp_grid": [3, 4], "sharp_top_tiles": 2},
+      "source": "design decision",
+      "ref": "F3x-5 WP-L L1; G1 (§2)"
+    },
+    "detectors": {
+      "value": {"black_min_sec": 0.5, "black_pic_th": 0.98, "black_pix_th": 0.1, "freeze_noise_db": -60,
+                "freeze_min_sec": 2.0, "silence_noise_db": -50, "silence_min_sec": 1.0},
+      "source": "platform practice (FFmpeg blackdetect / freezedetect defaults: d 2.0 s, pic_th 0.98, pix_th 0.10, noise -60 dB); design decision (blackdetect d 0.5 s so short black gaps are found; silencedetect -50 dB for 1 s)",
+      "ref": "F3x-5 WP-L L1"
+    },
+    "reject": {
+      "value": {
+        "min_reject_sec": 1.5,
+        "black": {"min_sec": 0.5},
+        "frozen": {"min_sec": 3.0},
+        "blur": {"sharp_rel_max": 0.2, "sharp_abs_max": 0.05},
+        "shake": {"jitter_min": 0.03},
+        "underexposed": {"bright_p99_max": 0.2},
+        "overexposed": {"clipped_min": 0.2, "luma_min": 0.6}
+      },
+      "source": "design decision (only clearly unusable footage is rejected before the model; borderline footage goes to the model and the T3.3 quality gate. Focus: variance of the Laplacian normalised by the luma variance (contrast-independent), relative to the median of the same media; a stretch is clearly out of focus when it is below a fifth of the media's own median AND below 0.05 in absolute terms. Shake: a frame-to-frame change of the global translation of 3% of the frame width or more between samples 1/8 s apart is a jolt no steady or panning camera makes. Exposure: when even the brightest 1% of the frame stays below 20% luma, or the frame is washed out, there is no usable subject. Black: a blackdetect stretch whose brightest 1% is above the 0.03 luma floor is reported as underexposed, not black. Frozen: a still of up to 3 s is a usable hold. A test must hold for 1.5 s in a row so a flash or a single motion-blurred whip pan is not rejected)",
+      "ref": "F3x-5 WP-L L2; §3.3.2 (technical quality); R8 (reason shown with the timestamp)"
+    },
+    "inherit_short_tails": {
+      "value": true,
+      "source": "design decision (1.1, F3x-5 Gate 1: the rest of a shot between a rejected stretch and the cut is rejected for the same reason when it is shorter than that reason's detection minimum (frozen 3 s, black 0.5 s, the measured tests 1.5 s), because the detector cannot confirm so short a rest either way; a frozen part whose freezedetect stretch ended 1.67 s before the cut otherwise gave a 1.67 s clip of the same frozen picture)",
+      "ref": "F3x-5 WP-L L2; R8"
+    },
+    "soft_flags": {
+      "value": {"sharp_rel_below": 0.5, "jitter_at_least": 0.01, "bright_p99_at_most": 0.35, "clipped_at_least": 0.2,
+                "silent_share_at_least": 0.8},
+      "source": "design decision (warnings stored with the clip for planning and render, e.g. WP-E stabilisation; never a rejection)",
+      "ref": "F3x-5 WP-L L1; WP-E E2"
+    },
+    "clip_gate": {
+      "value": {"max_rejected_share": 0.2},
+      "source": "design decision (code half of the combined quality gate: a clip may touch a rejected stretch only at its edge; the model half is the T3.3 technical-quality gate of feature_scoring.json)",
+      "ref": "F3x-5 WP-L L2; §3.3.2"
+    }
+  }
+}

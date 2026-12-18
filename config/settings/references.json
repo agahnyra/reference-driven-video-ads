@@ -1,0 +1,263 @@
+{
+  "version": "1.12",
+  "description": "Table 3.5 reference, winner and profile criteria (DFD 7.0, 9.0 winner detection). Popularity is judged relative to similar posts (report §2.4).",
+  "items": {
+    "success_signals": {
+      "value": {
+        "reddit": {
+          "score_growth_24h": 0.5,
+          "score_vs_subreddit_hour_median": 0.5
+        },
+        "x": {
+          "engagement_vs_account_median": 1.0
+        },
+        "meta_ad_library": {
+          "days_active": 1.0
+        }
+      },
+      "source": "Lakkaraju et al. (2013); weights and Meta signals: design decision",
+      "ref": "T3.5 Reference success score (sum of w_i * percentile(signal_i))"
+    },
+    "separate_labels": {
+      "value": {
+        "meta_ad_library": [
+          "same_creative_ads"
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Reference success score (Meta: number of ads using the same creative, labeled separately)"
+    },
+    "success_threshold": {
+      "value": 0.8,
+      "source": "design decision",
+      "ref": "T3.5 Reference success score >= 0.80"
+    },
+    "percentile_groups": {
+      "value": {
+        "by": [
+          "platform",
+          "content_type",
+          "age_group"
+        ],
+        "min_group_size": 5,
+        "fallback_by": [
+          "platform"
+        ],
+        "method": "mid_rank"
+      },
+      "source": "Lakkaraju et al. (2013); minimum group size, fallback and mid-rank method: design decision",
+      "ref": "T3.5 percentile(signal / platform, content type, age group); §2.4"
+    },
+    "age_groups": {
+      "value": [
+        {
+          "name": "0-7d",
+          "max_days": 7
+        },
+        {
+          "name": "8-30d",
+          "max_days": 30
+        },
+        {
+          "name": "31d+",
+          "max_days": null
+        }
+      ],
+      "source": "design decision",
+      "ref": "T3.5 age group"
+    },
+    "winner_organic": {
+      "value": {
+        "metric": "engagement_rate",
+        "numerator": "interactions",
+        "denominator": "impressions",
+        "top_share": 0.1,
+        "window_days": 30,
+        "group_by": [
+          "platform",
+          "account",
+          "format"
+        ]
+      },
+      "source": "design decision",
+      "ref": "T3.5 Winner: organic post (engagement rate in the top 10% of the same account and format over the last 30 days)"
+    },
+    "winner_ad": {
+      "value": {
+        "min_impressions": 5000,
+        "top_share": 0.1,
+        "group_by": [
+          "platform",
+          "account"
+        ],
+        "primary_metric_by_goal": {
+          "awareness": "hook_rate",
+          "conversion": "conversion_rate",
+          "sharing": "hook_rate",
+          "skippable": "hook_rate"
+        },
+        "hook_rate": {
+          "numerator": "plays_3s",
+          "denominator": "impressions"
+        },
+        "conversion_rate": {
+          "install": {
+            "numerator": "conversions",
+            "denominator": "impressions",
+            "per": 1000
+          },
+          "purchase": {
+            "numerator": "conversions",
+            "denominator": "clicks",
+            "per": 1
+          },
+          "visit": {
+            "numerator": "conversions",
+            "denominator": "clicks",
+            "per": 1
+          }
+        }
+      },
+      "source": "design decision (hook rate for non-conversion goals other than awareness: Ç-13)",
+      "ref": "T3.5 Winner: ad; §3.3.4 (hook rate = three-second plays / impressions; installs per thousand impressions for games; purchases or visits per click for physical products)"
+    },
+    "profile": {
+      "value": {
+        "min_references": 3,
+        "match_on": [
+          "coarse_role_sequence",
+          "dominant_hook_type"
+        ],
+        "slot_duration": "median",
+        "cut_frequency": "median",
+        "emotion": "mode",
+        "tempo": "median"
+      },
+      "source": "design decision",
+      "ref": "T3.5 Reference profile (>= 3 successful references of the same category with the same role sequence and dominant hook type; medians; used after user approval); match_on uses the coarse role sequence of profile_grouping"
+    },
+    "internal_use_only": {
+      "value": true,
+      "source": "design decision",
+      "ref": "§3.4, R9 (competitor media is used only for internal analysis and never republished; user names are not stored)"
+    },
+    "median_min_population": {
+      "value": 3,
+      "source": "design decision",
+      "ref": "T3.5 Reddit 'score / median of the same subreddit and hour' and X 'relative to the account median': a median needs at least this many comparison posts, otherwise the signal is left out"
+    },
+    "profile_validity": {
+      "value": {
+        "structure": {
+          "max_longest_shot_share": 0.5
+        },
+        "independence": {
+          "min_distinct_sources": 2,
+          "near_duplicate": {
+            "duration_tolerance_sec": 0.5
+          }
+        },
+        "required_roles": [
+          "hook",
+          "closing"
+        ],
+        "recommended_roles": []
+      },
+      "source": "design decision (long single-take creatives of one advertiser otherwise form a profile with one role and no edit structure)",
+      "ref": "T3.5 Reference profile, added conditions, UC18. structure: a reference adds role, slot or cut structure only when its longest shot lasts at most the clip maximum (clip_rules.json duration.max_sec, report §3.3.1) and at most max_longest_shot_share of the ad; it is still scored. independence: the members come from at least min_distinct_sources sources (a competitor; one project's own winners count as one source), and near-duplicates count once toward profile.min_references (clone_collapse when both have a frame fingerprint, otherwise same source, role sequence, shot count and total length within duration_tolerance_sec). usable: the role sequence holds every required_roles role (as templates.json profile_validity.require_roles) and the median cut frequency gives an average shot length (10 / cuts per 10 s) of at most the clip maximum; a missing recommended role is a warning. A failing candidate is stored with its reasons (PROFILE.profile_meta.validity) and cannot be approved"
+    },
+    "reference_shot_detection": {
+      "value": {
+        "primary": {
+          "detector": "content",
+          "threshold": 27.0,
+          "min_scene_len_sec": 0.5
+        },
+        "long_shot_pass": {
+          "detector": "content",
+          "threshold": 15.0,
+          "min_scene_len_sec": 0.5
+        }
+      },
+      "source": "design decision (primary pass = preprocess.json shot_detection, the PySceneDetect ContentDetector default; the second pass was checked against ffmpeg scene scores above 0.15)",
+      "ref": "DFD 7.0 reference analysis (shot list detected by code, report §3.3.1). primary: the cuts of the own-footage detector. long_shot_pass: only inside a primary shot longer than the clip maximum (clip_rules.json duration.max_sec), a second ContentDetector pass at a lower threshold adds soft transitions the default misses (end cards and tutorial overlays that fade or slide in); cuts closer than min_scene_len_sec to a shot edge are dropped. A lower threshold over the whole ad is noisy on gameplay motion, so the second pass is limited to long shots. Own-footage preprocessing is unchanged; references in an RQ1 sample keep their frozen answers"
+    },
+    "clone_collapse": {
+      "value": {
+        "fingerprint": {
+          "positions": [
+            0.1,
+            0.3,
+            0.5,
+            0.7,
+            0.9
+          ],
+          "size": 16
+        },
+        "max_distance": 0.1,
+        "duration_tolerance_sec": 0.5
+      },
+      "source": "design decision (different creatives of one advertiser measured a mean frame-hash distance of 0.30-0.45; a re-encode of the same creative stays near 0)",
+      "ref": "T3.5 Reference success score, added step: references of one source whose videos are the same creative (lengths within duration_tolerance_sec and a mean average-hash distance of at most max_distance: size x size grey frame at each position, share of differing bits) form one entry in the percentile population; every member gets that entry's score (median signal values). Without media nothing is collapsed: the Meta 'N ads use this creative' label says how many ads share a creative, not which ones. The same test decides near-duplicates for profile independence (profile_validity). A score equal to the threshold through tied values is flagged in the trace (tie_at_threshold)"
+    },
+    "role_moments": {
+      "value": {
+        "max_per_shot": 3,
+        "min_segment_sec": 0.5
+      },
+      "source": "design decision (a long take can hold an opening, the body and an end card: at most three role changes inside one shot; min_segment_sec = reference_shot_detection min_scene_len_sec)",
+      "ref": "T3.5 Reference profile inputs, DFD 7.0 (the model observes, code decides). For a shot longer than the clip maximum (clip_rules.json duration.max_sec) the model may name role moments inside the shot (role, at_sec, a short observed reason; reference_analysis.md). Code checks that each moment lies at least min_segment_sec inside the shot and after the previous one, changes the role and that a shot has at most max_per_shot moments (errors go back to the model, at most 2 rounds, T3.5), then splits the role segments: role_sequence and slot_durations follow the segments, cuts_per_10s counts real cuts only, and the per-shot role stays the role at the shot's start (the RQ1 coding unit is unchanged)"
+    },
+    "profile_grouping": {
+      "value": {
+        "coarse_roles": {
+          "hook": "hook",
+          "establishing": "body",
+          "feature": "body",
+          "usage": "body",
+          "climax": "body",
+          "closing": "closing"
+        },
+        "min_role_share": 0.5
+      },
+      "source": "design decision (an exact six-role sequence rarely repeats across edited ads, so exact grouping forms almost no profiles)",
+      "ref": "T3.5 Reference profile ('the same role sequence'), widened: references are grouped by the coarse sequence (each role mapped by coarse_roles, consecutive equal parts merged: e.g. hook > body > closing) and the dominant hook type. The profile's own role sequence is derived by code from the members' actual roles: a role is kept when at least min_role_share of the members have it, ordered by the median relative start of its section, its slot length the median section length among the members that have it; cut frequency, tempo and emotion as before. The members' exact sequences are kept on the profile (profile_meta.grouping)."
+    },
+    "clone_observation": {
+      "value": {
+        "compare": [
+          "dominant_hook_type",
+          "role_sequence"
+        ]
+      },
+      "source": "design decision (two model runs on one byte-identical video can label it differently, and each label could back a different profile)",
+      "ref": "T3.5 Reference profile inputs, DFD 7.0, R8. One video, one observation: a reference whose video is the same creative as an analysed reference of the same source (the clone_collapse test) and was analysed with the current instruction version takes that reference's observation (roles, hook types, emotion, summary, model version) instead of a new model call, recorded as analysis_meta.observation_copied_from; a new model call on a clone group is copied to its analysed members. A profile is invalid while any member's clones still disagree on a compare field (an older, unsynced analysis)."
+    },
+    "signal_resolution": {
+      "value": {
+        "days_active": 1.0
+      },
+      "source": "design decision (references measured about an hour apart: with fractional days every later-measured ad ranked above an earlier-measured ad that started the same day)",
+      "ref": "T3.5 Reference success score (Meta: days active). Before the percentiles a signal is floored to a whole multiple of its step: days_active to whole days, because ad_delivery_start_time is a date (read as 00:00 UTC), so the fractional part measures the time of the measurement, not the ad. The stored signal stays the raw value (REFERENCE_METRIC)"
+    },
+    "cross_check": {
+      "value": {
+        "provider": "gemini",
+        "require": [
+          "coarse_role_sequence"
+        ]
+      },
+      "source": "Gilardi et al. (2023) (model annotation must be checked for consistency, not assumed); provider and require fields: design decision",
+      "ref": "T3.5 Reference profile, R8, RQ1 reliability evidence. The provider (llm.json reference_analysis, its pinned model) answers the same instruction on the same shot list and inputs as the primary analysis; the answer is stored apart (analysis_meta.cross_check[provider]) with its agreement: equal dominant hook type, equal coarse and exact role sequences, the share of shots with the same role and of hook types with the same answer. A member whose cross-check disagrees on a require field makes its profile invalid. A cross-check of another primary model version is ignored. The dominant hook type is decided by hook_consensus"
+    },
+    "hook_consensus": {
+      "value": {
+        "second": "gemini",
+        "tiebreak": "anthropic",
+        "majority": 2
+      },
+      "source": "design decision (the configured reference_analysis ensemble in llm.json: two annotators with a third as tiebreak, because two models agreed on hook types only moderately, kappa 0.40)",
+      "ref": "T3.5 Reference profile (dominant hook type), R8. A reference's dominant hook type is the majority of three annotators: the primary analysis, the second annotator (cross_check) and, only where those two disagree, the tiebreak provider (stored apart in analysis_meta.cross_check[tiebreak], same instruction, shot list and correction rule). At least 'majority' equal votes decide; with three different hooks the reference has no hook type and adds no structure to a hook profile. Grouping uses the majority hook. A profile is valid only when every member's majority hook equals the profile's hook (a member not cross-checked, with a pending tiebreak or without a majority blocks it), on top of every other validity rule."
+    }
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "version": "1.38",
+  "description": "Thresholds of the render QA tool (p5_render/qa.py), which measures the rendered video with FFmpeg and reads the edit report for the PQ and N checks; code measures and decides, with no model call (DFD 5.0, R8).",
+  "items": {
+    "frame_tolerance_frames": {
+      "value": 1,
+      "source": "design decision (F3x-4 §2: PQ-5 'gap 0 s', PQ-6/PQ-7 '±1 frame'; one frame at the output frame rate absorbs frame quantisation of the renderer)",
+      "ref": "F3x-4 §2 PQ-3, PQ-5, PQ-6, PQ-7"
+    },
+    "frame_scan": {
+      "value": {
+        "fps": 10,
+        "width": 108,
+        "still_max_diff": 0.6,
+        "bar_margin_rows": 1
+      },
+      "source": "design decision (frame differences of a 108 px wide grey proxy at 10 fps; a mean absolute step below 0.6 grey levels reads as a still picture; the progress-bar rows are ignored because the growing bar is not picture motion); still pictures: selection.json rule_p1_static (design decision)",
+      "ref": "F3x-4 §2 PQ-1, PQ-7, PQ-8 (diff k = mean |frame k+1 − frame k| over the rows below the bar)"
+    },
+    "pq1_hook_motion": {
+      "value": {
+        "window_sec": 0.5,
+        "min_mean_diff": 1.5,
+        "min_first_luma": 0.1,
+        "min_first_edge": 4.0,
+        "first_edge_ratio": 0.65,
+        "first_edge_floor": 2.5
+      },
+      "source": "Teixeira et al. (2012) (movement at the start holds attention); platform practice (the first 3 s decide the view); thresholds: design decision (clear motion = 2.5 x the still threshold of frame_scan; a first frame darker than luma 0.10 or under 4 grey levels of mean gradient reads as a calm or dark intro, and flat cartoon art reads under 4 on a crisp frame, so frame 0 also passes at 0.65 of the median edge of the ad and at least 2.5; 0.65 lies between measured fogged openings, 0.43-0.50, and crisp ones, 0.71-0.83, and still needs an independent set to confirm it)",
+      "ref": "F3x-4 §2 PQ-1 (mean of the scan diffs over 0..window_sec; frame 0 luma and edge on the footage rows of the picture rect without the hook headline and the caption block; ref = median of the same edge on each slot middle frame)"
+    },
+    "pq6_emphasis": {
+      "value": {
+        "climax_roles": ["climax"],
+        "tools_any": ["punch_in", "freeze"],
+        "sfx_window_sec": 0.1
+      },
+      "source": "design decision (a punch_in or freeze plus an impact sound at the payoff); Smith (2012) (a cut on the beat or action reads as intended)",
+      "ref": "F3x-4 §2 PQ-6 (emphasis on a climax slot; |t - beat| within frame_tolerance_frames / fps when a beat exists; a sound effect marks t within sfx_window_sec, counted by the moment it marks, not its start)"
+    },
+    "pq7_rhythm": {
+      "value": {
+        "beat_profiles": ["punchy", "hype"],
+        "min_beat_share": 0.7,
+        "max_still_sec": 0.7
+      },
+      "source": "design decision (at least 70 % of the cuts on a music beat for the punchy and build profiles); selection.json rule_p1_static (design decision: a still picture loses the viewer); design decision (with a voiceover the cuts follow the voice, so only the bar-locked cuts are held to the beat) (Ç-49)",
+      "ref": "F3x-4 §2 PQ-7 (slot boundaries within one frame of the beat grid; payoff_on_accent and cta_on_accent on a downbeat or accent, N/A without a recorded grid; with a voiceover only the bar-locked cuts count)"
+    },
+    "pq8_closing": {
+      "value": {
+        "peak_within_sec": 1.0,
+        "max_still_tail_sec": 0.3,
+        "cut_guard_sec": 0.2
+      },
+      "source": "design decision (report §3.3.3 closing role: the payoff is shown right before the CTA; the first 0.2 s of the closing slot are not searched because the scan frame at a cut can still show the outgoing shot)",
+      "ref": "F3x-4 §2 PQ-8 (the largest footage frame difference in the closing slot after cut_guard_sec lies within peak_within_sec of the end card; trailing still steps at most max_still_tail_sec; the text and caption rows are excluded)"
+    },
+    "pq9_layout": {
+      "value": {
+        "band_strip_rows": 8,
+        "min_band_step": 12.0
+      },
+      "source": "design decision (one designed picture area, no plain blurred letterbox; band step) (Ç-36); platform practice (Meta Reels safe zone: text inside the safe area, not over the platform UI or the game HUD)",
+      "ref": "F3x-4 §2 PQ-9 (band test: mean RGB of band_strip_rows just outside the picture edge against just inside; every edge at least min_band_step)"
+    },
+    "pq11_music_tail": {
+      "value": {"before_card_sec": 1.0, "body_from_sec": 1.0, "frame_sec": 0.05, "warn_db": 6.0, "fail_db": 15.0},
+      "source": "design decision (a generated music track can fall silent before the end; the prepared bed, ducking undone, is compared around the end card with the body: a drop of warn_db, 6 dB or half the amplitude, is clearly audible, fail_db 15 dB means the bed is gone under the voice; the planned end fade after hold_sec is not measured)",
+      "ref": "F3x design §32 (PQ-11 part music_tail; qa.music_tail, qa.bed_levels)"
+    },
+    "pq11_audio": {
+      "value": {
+        "target_lufs": -14.0,
+        "lufs_tolerance": 1.0,
+        "max_true_peak_dbtp": -1.0,
+        "max_music_onset_sec": 0.5,
+        "silence_db": -40,
+        "silence_min_sec": 0.02,
+        "onset_probe_sec": 3.0,
+        "min_sfx_items": 1
+      },
+      "source": "platform practice (short-form platforms normalise to about −14 LUFS integrated, true peak ≤ −1 dBTP; the music carries the first second); audio.json music_edit.max_onset_sec (design decision); silence floor and SFX count: design decision",
+      "ref": "F3x-4 §2 PQ-11 (ebur128 integrated loudness and true peak of the file; music onset = end of a leading silence below silence_db on the music track at its edit in-point, else on the mix; ≥ min_sfx_items sfx items; a voiceover says the CTA)"
+    },
+    "pq12_shot_variety": {
+      "value": {
+        "min_closeup_slots": 1,
+        "min_wide_slots": 1,
+        "min_source_px_per_output_px": 0.9,
+        "min_zoom": 1.5
+      },
+      "source": "design decision (wide and close shots alternate; a digital close-up crops the source around the action and is never upscaled by more than about 10 %, so the pixel floor wins over a larger asked zoom and only a zoom below min_zoom fails; N/A when no slot can reach a close-up at the pixel floor); editing rule_4 (design decision)",
+      "ref": "F3x-4 §2 PQ-12 (slot.render.closeup present = close-up, absent = wide; qa.closeup_room per slot)"
+    },
+    "pq13_picture": {
+      "value": {
+        "min_slot_luma_med": 0.1,
+        "min_laplacian_var": 30.0,
+        "max_text_coverage": 0.9,
+        "min_headline_gap_sec": 0.5,
+        "cut_counts": true
+      },
+      "source": "design decision (no dark clip: median luma under 0.10; blurry: 4-neighbour Laplacian variance under 30 in the picture rect, text rows excluded; headlines cover at most 90 % of the footage before the end card and a hard cut between two headlines counts as their break, because a muted viewer needs text on most of the footage) (Ç-22)",
+      "ref": "F3x-4 §2 PQ-13 (render.measure.luma_med and the middle frame of each slot; a source below the close-up floor is judged against the median slot sharpness of the creative, with the same 0.65 edge ratio as PQ-1)"
+    },
+    "pq15_colour": {
+      "value": {"probe_sec": 0.35, "neutral_min_share": 0.04, "cast_delta_max": 8.0, "exposure_ratio_max": 1.8,
+                "luma_floor": 0.05, "exposure_trim": [0.1, 0.9]},
+      "source": "design decision (cast_delta_max 8 = an 8 % change of the near-neutral R/G or B/G ratio, about three times the CIELAB just-noticeable difference on mid-greys, a cast change a viewer sees at the cut; exposure_ratio_max 1.8 on the mean luma between the 10th and 90th percentile, which stays stable on two-tone game frames where the median flips; neutral_min_share as edit_tools wb_match)",
+      "ref": "F3x design §20.3 (PQ-15: a frame probe_sec before and after each cut, the same footage rows on both sides, the incoming probe stops before the end card; deliberate light changes are skipped and listed with their reason)"
+    },
+    "pq16_stabilised": {
+      "value": {"probe_shares": [0.15, 0.5, 0.85], "border_share": 0.02, "black_luma": 0.04, "max_border_excess": 0.25,
+                "max_exact_border": 0.02, "diff_levels": 6, "measure_height": 480},
+      "source": "design decision (a black wedge that covers a quarter of an outer 2 % strip more than the inside of the picture is a visible stabiliser border; black_luma 0.04 = the crushed-shadow level; a slot whose transform is kept is judged on its exact border, because dark scene content in the strips read as a false border; diff_levels 6 is above the encoder noise)",
+      "ref": "F3x design §21.4 (PQ-16: border_excess over the four outer strips; qa.exact_borders and the render guard use the same limit)"
+    },
+    "pq14_set": {
+      "value": {"rebase_action": "rebase_versions", "narration_restamp_reason": "PQ-14 set QA: narration settings stamp"},
+      "source": "design decision (one code and settings state per set; a plan that passes recheck at the current settings is re-stamped and logged instead of rebuilt, and set QA re-stamps a missing or older narration stamp, so only a real mismatch fails)",
+      "ref": "PQ-14 (qa.pq14_set; re-stamped plans listed as info in settings_versions.rebased; narration_restamp_reason is passed to narration.restamp_narration for the narration_settings part)"
+    },
+    "pq17_set_variety": {
+      "value": {"probe_sec": [0.2, 0.6, 1.0], "corr_grid": [9, 16], "dhash_grid": [9, 8]},
+      "source": "design decision (the opening similarity of a set is measured on rendered frames; the measure separated same-shot openings, mean correlation 0.9 and above, from different ones, 0.78 and below, on a real set)",
+      "ref": "PQ-17 (app/p5_render/set_qa.py: measurement method only; every limit is selection.json set_variety, judged with p4_planning/set_variety.py; corr_grid and dhash_grid are the grey correlation grid and the 64-bit difference hash)"
+    },
+    "bar": {
+      "value": {
+        "color_tolerance": 60,
+        "monotonic_tolerance_px": 6,
+        "max_edge_error_share": 0.03,
+        "until_slack_sec": 0.5
+      },
+      "source": "design decision (the time bar spans the full canvas width, flush at the top, and fills left to right until the end card)",
+      "ref": "QA check bar (fill edge on the middle row of the bar = first pixel farther than color_tolerance from the bar colour; expected edge = width x t / until)"
+    },
+    "headline": {
+      "value": {
+        "min_font_share": 0.083,
+        "until_tolerance_sec": 0.05
+      },
+      "source": "design decision (every headline at least 90 px on a 1080 px short side, one size per style across a video; a held headline ends at its recorded hold time within 0.05 s)",
+      "ref": "QA checks text_size and reading_time_hold (text_styles placement and reading_time)"
+    },
+    "scrim_probe": {
+      "value": {
+        "min_contrast": 4.5,
+        "samples": 5,
+        "inset_sec": [0.45, 0.25],
+        "mask_dilate_px": 15,
+        "mask_alpha_min": 8,
+        "background_percentile": 99.5
+      },
+      "source": "WCAG 2.1 SC 1.4.3 (contrast minimum 4.5:1 for text, as in text_styles over_picture_scrim); design decision (frames inside the layer after its entry and before its exit; background = the 99.5th percentile luminance around the glyphs, the brightest footage behind the text)",
+      "ref": "F3x design §13.8 (QA check scrim_contrast)"
+    },
+    "flow_info": {
+      "value": {
+        "dead_run_sec": 1.0,
+        "jump_min_diff": 25.0,
+        "jump_percentile": 99,
+        "jump_boundary_sec": 0.25,
+        "fast_words_per_sec": 3.5,
+        "min_shown_sec": 1.2
+      },
+      "source": "design decision (a flow scan reported for review, not a pass or fail check)",
+      "ref": "QA report 'flow' block: still runs ≥ dead_run_sec, big frame changes off a slot boundary, fast headlines"
+    },
+    "sheet": {
+      "value": {
+        "step_sec": 0.5,
+        "offset_sec": 0.25,
+        "columns": 10,
+        "thumb_width": 135,
+        "jpeg_quality": 86
+      },
+      "source": "design decision (contact sheet for the frame-by-frame review: one frame every 0.5 s)",
+      "ref": "QA contact sheet c{id}_sheet.jpg"
+    },
+    "captions": {
+      "value": {
+        "min_font_share": 0.066,
+        "max_lines": 2
+      },
+      "source": "design decision (small voiceover captions were unreadable on a phone; the floor is text_styles voice_captions.min_font_share, 71 px em on a 1080 px short side)",
+      "ref": "F3x design §18.17 (QA check caption_size; N/A when only keyword text is burned, and then the full captions must exist as the SRT sidecar, else FAIL)"
+    },
+    "naturalness": {
+      "value": {
+        "n1": {
+          "max_vo_items": 2,
+          "min_cover": 0.8,
+          "max_word_gap_sec": 0.6
+        },
+        "n3": {
+          "min_std_sec": 0.1,
+          "same_tol_sec": 0.034,
+          "max_same_run": 2,
+          "j_cut_sec": 0.3,
+          "min_cuts": 3
+        },
+        "n6": {
+          "peak_roles": [
+            "climax"
+          ]
+        },
+        "n7": {
+          "per_20s": [
+            8,
+            12
+          ],
+          "max_gap_sec": 2.5
+        },
+        "n8": {
+          "min_share": 0.6
+        },
+        "n9": {
+          "max_chars": 24,
+          "on_word_frames": 2,
+          "max_lead_sec": 0.2,
+          "ordinal_pattern": "^\\s*(Birinci|İkinci|Üçüncü|Dördüncü|Beşinci|Bir|İki|Üç|Dört|Beş|First|Second|Third)\\s*:"
+        },
+        "n13": {"hero_tags": {"product_in_use": ["yes"], "hand_occludes_product": ["no"]}, "hero_na_verticals": ["game_app"], "hand_window_pad_sec": 0.25, "facing_fail_on": ["no"], "say_show_min_share": 0.7, "category_by_sec": 3.0, "brand_by_sec": 5.0, "max_untexted_sec": 2.5, "prefix_letters": 5, "min_keyword_len": 4, "name_tail_words": 2, "count_pattern": "^\\s*(\\d+|bir|iki|üç|dört|beş|one|two|three|four|five)\\s+(şey|neden|adım|özellik|sebep|thing|things|reason|reasons|step|steps|way|ways)\\b", "prompt_pattern": "^\\s*(sıra sende|hadi|bak|dur|şimdi sen|your turn|look|wait|come on)\\b", "count_idioms": ["one step ahead", "bir adım önde", "adım adım", "step by step"]},
+        "vo_required": {
+          "audio_modes": ["ai"],
+          "brief_field": "voiceover"
+        },
+        "n10": {
+          "order_from": "plan_meta.story_state; stages, concepts, exempt_roles: selection.story_continuity.state",
+          "offer_min_card_sec": 2.2
+        },
+        "release": {
+          "missing_blocks": [
+            "N-11",
+            "R9-EC"
+          ],
+          "waivers_file": "review/qa_waivers.json"
+        }
+      },
+      "source": "naturalness standard N-1 to N-13 (design decision); platform practice (Turkish speech 5.5-7 syllables/s, SFX density per 20 s); N-13 cold-viewer rules from sound-off design practice (category in a headline by 3.0 s, brand by 5.0 s, no footage over 2.5 s without a headline, no content-free headline, the last footage slot shows the product in use and facing the viewer); say_show: Mayer temporal contiguity principle (a named fact is spoken over footage that shows it at least 70 % of its time); R9-EC: R9 (report §3.4, no unverified claim on the end card); every creative is narrated, and the window pad, count idioms and keyword patterns are design decisions",
+      "ref": "N-1 to N-13 and R9-EC (naturalness standard; qa.naturalness_checks); waivers [{creative_id, check, by, reason}] in review/qa_waivers.json name a person and a reason (N-12)"
+    },
+    "ec_layout": {
+      "value": {"cta_min_px_1080": 40, "box_tolerance_px": 2},
+      "source": "design decision (every end-card design keeps the CTA at 40 px or more and its layout inside the safe zone; box_tolerance_px absorbs integer rounding); platform practice (Meta Reels safe zones, end_cards layouts); chip floor: end_cards components min_text_share",
+      "ref": "EC-1 (read from editing.end_card: boxes inside editing.style.safe_zone, CTA and chip text sizes from text_px; a report without text_px is missing and does not block)"
+    },
+    "pq_observed": {
+      "value": {
+        "review_min_instruction": "1.4",
+        "N-13": {"require": {"cold_in_use_2s": ["yes"], "cold_kind_3s": ["yes"], "cold_hero_last": ["yes"],
+                             "cold_front_last": ["facing"]},
+                 "record": ["cold_what_it_does"],
+                 "group": "comprehension", "min_instruction": "1.6"},
+        "PQ-18": {"record": ["recording_artifact"], "group": "integrity", "min_instruction": "1.7"},
+        "PQ-2": {"require": {"hook_text_visible": ["yes"], "hook_definition": ["no"]},
+                 "any_yes": ["hook_question", "hook_challenge", "hook_curiosity_gap", "hook_problem", "hook_pov",
+                             "hook_numbered_list"],
+                 "group": "hook_angle"},
+        "PQ-4": {"require": {"beat_setup": ["yes"], "beat_turn": ["yes"], "beat_payoff": ["yes"], "beat_cta": ["yes"],
+                             "beats_order": ["in_order"], "one_message": ["yes"]},
+                 "group": "beats", "votes": {"calls": 3, "min_votes": 2}},
+        "PQ-10": {"require": {"ec_present": ["yes"], "ec_logo_or_name": ["yes"], "ec_value_props": ["one"],
+                              "ec_cta_size": ["large"], "ec_platform": ["yes"]},
+                  "group": "end_card", "min_card_sec": 1.5}
+      },
+      "source": "Table 3.5 hook types, Elsen et al. (2016) (PQ-2: the hook comes from an angle, not a definition); Quesenberry and Coolsen (2014) (PQ-4: setup, development, payoff, call to action, one message); §3.3.3, Teixeira et al. (2010) (PQ-10: logo, one value proposition, a big call to action, where to get it, the card held at least 1.5 s); pass rules: design decision (every required answer must hold and partly fails N-13; PQ-4 is decided by min_votes of the review calls, because one call on the same edit was not stable)",
+      "ref": "F3x design §18.21 (PQ-2, PQ-4, PQ-10 and N-13: fixed-choice answers of final_video_review judged by code; PQ-18 reads the screen_content recording_artifact answer of every footage clip, the video-level answer is recorded only)"
+    },
+    "fragile": {
+      "value": {"checks": ["PQ-4", "N-11", "N-13"]},
+      "source": "design decision (a voted part that passes at exactly its minimum votes, or an N-13 answer that passes on one review call only, is reported as fragile so the plan can be strengthened before the final; a warning, never blocking)",
+      "ref": "PQ-4, N-11, N-13 (qa.fragile_parts, qa.n13_fragile; the fragile list of the QA result and the CLI WARN line)"
+    },
+    "advisory": {
+      "value": {
+        "checks": ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7", "N-8", "N-9", "N-10", "N-13", "PQ-1", "PQ-2", "PQ-3", "PQ-4", "PQ-5", "PQ-6", "PQ-7", "PQ-8", "PQ-10", "PQ-11", "PQ-12", "PQ-13", "PQ-15", "PQ-17", "bar", "caption_size", "closing_clip", "hook_clip", "loudness", "music_onset", "no_hyphen_break", "reading_time_hold", "scrim_contrast", "text_size"],
+        "critical_parts": {"PQ-13": ["no_dark"], "loudness": ["true_peak"]}
+      },
+      "source": "design decision (only critical rules block: legal and R9 claims, rights, platform hard limits and broken output; comprehension and craft checks are measured and listed as recommendations; N-11 listening stays critical, and inside advisory checks PQ-13 no_dark and loudness true_peak still block)",
+      "ref": "N-12 release gate (qa.advisory_checks, qa.critical_parts, the release_gate advisory list, set_qa.set_deliverable; the CLI ADVISE lines)"
+    }
+  }
+}

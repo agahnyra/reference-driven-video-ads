@@ -1,0 +1,80 @@
+{
+  "version": "1.3",
+  "description": "Fal.AI client: queue polling, timeouts, retries and the price table for cost logging. Endpoint arguments live with the caller (audio.json).",
+  "items": {
+    "client": {
+      "value": {
+        "http_timeout_sec": 120,
+        "run_timeout_sec": 900,
+        "poll_interval_sec": 2,
+        "max_retries": 3,
+        "retry_backoff_sec": 3,
+        "download_timeout_sec": 300,
+        "store_io": false
+      },
+      "source": "design decision (fal queue: submit, poll status, fetch result; result URLs expire, so files are downloaded at once; request payload storage off, KVKK)",
+      "ref": "§3.5, §3.4"
+    },
+    "pricing": {
+      "value": {
+        "cassetteai/music-generator": {
+          "usd": 0.02,
+          "unit": "minute",
+          "duration_arg": "duration"
+        },
+        "fal-ai/stable-audio-25/text-to-audio": {
+          "usd": 0.2,
+          "unit": "request"
+        },
+        "elevenlabs/music/v2.5": {
+          "usd": 0.6,
+          "unit": "minute_ms",
+          "duration_arg": "music_length_ms",
+          "round_up": true
+        },
+        "fal-ai/elevenlabs/tts/multilingual-v2": {
+          "usd": 0.1,
+          "unit": "1k_chars",
+          "text_arg": "text"
+        },
+        "elevenlabs/tts/eleven-v4": {
+          "usd": 0.08,
+          "unit": "1k_chars",
+          "text_arg": "text"
+        },
+        "fal-ai/minimax/speech-2.8-hd": {
+          "usd": 0.1,
+          "unit": "1k_chars",
+          "text_arg": "prompt"
+        },
+        "fal-ai/elevenlabs/music": {
+          "usd": 0.6,
+          "unit": "minute_ms",
+          "duration_arg": "music_length_ms",
+          "round_up": true
+        },
+        "fal-ai/lyria2": {
+          "usd": 0.1,
+          "unit": "request"
+        },
+        "fal-ai/elevenlabs/tts/eleven-v3": {
+          "usd": 0.1,
+          "unit": "1k_chars",
+          "text_arg": "text"
+        },
+        "elevenlabs/tts/eleven-v4-turbo": {
+          "usd": 0.04,
+          "unit": "1k_chars",
+          "text_arg": "text"
+        },
+        "fal-ai/minimax/speech-02-hd": {
+          "usd": 0.1,
+          "unit": "1k_chars",
+          "text_arg": "text"
+        }
+      },
+      "source": "platform practice: fal.ai model pages and the fal pricing API; estimates only, fal bills per endpoint unit",
+      "ref": "R8 (cost logging)"
+    }
+  }
+}

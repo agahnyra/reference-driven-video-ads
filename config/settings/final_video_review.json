@@ -1,0 +1,501 @@
+{
+  "version": "1.7",
+  "description": "Fixed-choice questions the models answer on the rendered creative; code turns them into opening and closing role scores, output checks and the observed side of PQ-2, PQ-4, PQ-10 and N-13, as advice only and never an RQ2 measure (UC13, T3.3, T3.4).",
+  "items": {
+    "windows": {
+      "value": {
+        "opening_sec": 3.0,
+        "closing_role": "closing",
+        "closing_fallback_sec": 3.0
+      },
+      "source": "Teixeira et al. (2012); Xue et al. (2026); Elsen et al. (2016) (hook types are observed in the first 3 s, T3.5); closing fallback: design decision",
+      "ref": "T3.5 hook types (first 3 s); §3.3.3 closing role (brand and call to action)"
+    },
+    "window_roles": {
+      "value": {
+        "opening": "hook",
+        "closing": "closing"
+      },
+      "source": "Quesenberry and Coolsen (2014)",
+      "ref": "§3.3.3: the opening is scored as the hook role and the closing window as the closing role (T3.4); the indicators asked per window are the T3.3 indicators of the features weighted for that role, plus brand visibility"
+    },
+    "output_questions": {
+      "value": {
+        "text_present": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "text"
+        },
+        "text_legibility": {
+          "options": [
+            "clear",
+            "partial",
+            "not_legible"
+          ],
+          "group": "text"
+        },
+        "text_obstructed": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "text"
+        },
+        "text_cut_off": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "text"
+        },
+        "cta_visible": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "cta"
+        },
+        "cta_legibility": {
+          "options": [
+            "clear",
+            "partial",
+            "not_legible"
+          ],
+          "group": "cta"
+        },
+        "brand_at_end": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "cta"
+        },
+        "static_stretch": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "pacing"
+        },
+        "repeated_moment": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "pacing"
+        },
+        "cut_mid_action": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "pacing"
+        },
+        "dark_or_blank": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "pacing"
+        }
+      },
+      "source": "design decision (legibility scale as in T3.3 brand legibility; static, repeated and dark screens as in selection.json rule_p1_static, rule_p2_repetition, rule_h1_hook_motion; cut in the middle of an action: Smith (2012); call to action and brand at the end: §3.3.3 closing role)",
+      "ref": "Questions about the whole creative, read by creative_review.run_checks"
+    },
+    "structure_questions": {
+      "value": {
+        "hook_text_visible": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "hook_angle",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "hook_question": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "hook_angle",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "hook_challenge": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "hook_angle",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "hook_curiosity_gap": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "hook_angle",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "hook_problem": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "hook_angle",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "hook_pov": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "hook_angle",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "hook_numbered_list": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "hook_angle",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "hook_definition": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "hook_angle",
+          "conservative": [
+            "yes",
+            "no"
+          ]
+        },
+        "beat_setup": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "beats",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "beat_turn": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "beats",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "beat_payoff": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "beats",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "beat_cta": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "beats",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "beats_order": {
+          "options": [
+            "in_order",
+            "partly",
+            "out_of_order"
+          ],
+          "group": "beats",
+          "conservative": [
+            "out_of_order",
+            "partly",
+            "in_order"
+          ]
+        },
+        "one_message": {
+          "options": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "group": "beats",
+          "conservative": [
+            "no",
+            "partly",
+            "yes"
+          ]
+        },
+        "ec_present": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "end_card",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "ec_logo_or_name": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "end_card",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "ec_value_props": {
+          "options": [
+            "one",
+            "two_or_more",
+            "none"
+          ],
+          "group": "end_card",
+          "conservative": [
+            "none",
+            "two_or_more",
+            "one"
+          ]
+        },
+        "ec_cta_size": {
+          "options": [
+            "large",
+            "small",
+            "none"
+          ],
+          "group": "end_card",
+          "conservative": [
+            "none",
+            "small",
+            "large"
+          ]
+        },
+        "ec_platform": {
+          "options": [
+            "yes",
+            "no"
+          ],
+          "group": "end_card",
+          "conservative": [
+            "no",
+            "yes"
+          ]
+        },
+        "cold_in_use_2s": {"options": ["yes", "no"], "group": "comprehension", "conservative": ["no", "yes"]},
+        "cold_kind_3s": {"options": ["yes", "partly", "no"], "group": "comprehension", "conservative": ["no", "partly", "yes"]},
+        "cold_what_it_does": {"options": ["yes", "no"], "group": "comprehension", "conservative": ["no", "yes"]},
+        "cold_hero_last": {"options": ["yes", "no"], "group": "comprehension", "conservative": ["no", "yes"]},
+        "cold_front_last": {"options": ["facing", "edge_on", "from_behind", "not_visible"], "group": "comprehension", "conservative": ["not_visible", "from_behind", "edge_on", "facing"]}, "recording_artifact": {"options": ["yes", "no"], "group": "integrity", "conservative": ["yes", "no"]}
+      },
+      "source": "Table 3.5 hook types and Elsen et al. (2016) (hook angle); Quesenberry and Coolsen (2014) (dramatic structure: setup, rising action, climax, resolution); §3.3.3 and Teixeira et al. (2010) (closing: brand and call to action); platform practice (a direct-to-consumer brand is got from its own web address as an app is from its store); design decision (question wording and the conservative merge order, the failing answer first; offer chips are purchase terms, not product benefits; the cold-viewer questions are answered as a first-time viewer, since a scroller decides in under 2 s)",
+      "ref": "PQ-2, PQ-4, PQ-10, N-13 and PQ-18 (the model answers only fixed-choice questions plus one rationale with at_sec per group; PASS/FAIL is computed by render QA, never by the model; an unsure recording_artifact answer holds the gate)"
+    },
+    "keyframes": {
+      "value": {
+        "opening_at": [
+          0.2,
+          1.0,
+          2.0,
+          2.8
+        ],
+        "slot_midpoints": true,
+        "closing_count": 3,
+        "width": 640,
+        "jpeg_quality": 85,
+        "max_frames": 17, "before_end_card_sec": 0.2,
+        "closing_with_video_providers": []
+      },
+      "source": "design decision; closing_with_video_providers: providers that also receive the closing keyframes after the video; empty, because a provider that missed a short end card in video mode rejects video and images in one request",
+      "ref": "§3.3.1 (keyframes instead of video if the model does not accept video; one keyframe before_end_card_sec before the end card, the last footage frame of N-13)"
+    },
+    "checks": {
+      "value": {
+        "hook_role_score": {
+          "kind": "role_score",
+          "window": "opening"
+        },
+        "closing_role_score": {
+          "kind": "role_score",
+          "window": "closing"
+        },
+        "hook_type_present": {
+          "kind": "hook_types_any",
+          "window": "opening"
+        },
+        "technical_gate": {
+          "kind": "quality_gate",
+          "window": "whole"
+        },
+        "text_legible": {
+          "kind": "answer",
+          "only_if": {
+            "text_present": [
+              "yes"
+            ]
+          },
+          "warn_if": {
+            "text_legibility": [
+              "not_legible",
+              "partial"
+            ],
+            "text_cut_off": [
+              "yes"
+            ]
+          }
+        },
+        "text_not_obstructed": {
+          "kind": "answer",
+          "only_if": {
+            "text_present": [
+              "yes"
+            ]
+          },
+          "warn_if": {
+            "text_obstructed": [
+              "yes"
+            ]
+          }
+        },
+        "cta_visible": {
+          "kind": "answer",
+          "warn_if": {
+            "cta_visible": [
+              "no"
+            ],
+            "cta_legibility": [
+              "not_legible"
+            ]
+          }
+        },
+        "brand_at_end": {
+          "kind": "answer",
+          "warn_if": {
+            "brand_at_end": [
+              "no"
+            ]
+          }
+        },
+        "no_static_stretch": {
+          "kind": "answer",
+          "warn_if": {
+            "static_stretch": [
+              "yes"
+            ]
+          }
+        },
+        "no_repetition": {
+          "kind": "answer",
+          "warn_if": {
+            "repeated_moment": [
+              "yes"
+            ]
+          }
+        },
+        "no_cut_mid_action": {
+          "kind": "answer",
+          "warn_if": {
+            "cut_mid_action": [
+              "yes"
+            ]
+          }
+        },
+        "no_dark_frames": {
+          "kind": "answer_or_measure",
+          "warn_if": {
+            "dark_or_blank": [
+              "yes"
+            ]
+          },
+          "measure": "dark_lead_sec"
+        },
+        "duration_on_target": {
+          "kind": "duration"
+        },
+        "audio_present": {
+          "kind": "audio_present"
+        },
+        "loudness_on_target": {
+          "kind": "loudness"
+        }
+      },
+      "source": "design decision; thresholds are not new: role score >= selection.json plan_checks.min_role_score (T3.5), quality gate from feature_scoring.json (Wu et al., 2023), duration tolerance from selection.json plan_checks.total_tolerance (T3.5), loudness target and tolerance from render.json loudness (platform practice)",
+      "ref": "Checks are 'ok' or 'warning', never blocking"
+    },
+    "audio_silence_floor_lufs": {
+      "value": -45.0,
+      "source": "design decision (an integrated loudness below this level is treated as no audible audio)",
+      "ref": "The audio_present check of creative_review.run_checks"
+    },
+    "weak_video_checks": {
+      "value": [
+        "hook_role_score",
+        "technical_gate",
+        "text_legible",
+        "cta_visible",
+        "audio_present"
+      ],
+      "source": "design decision (no composite score: a video is flagged weak when one of these checks warns)",
+      "ref": "Read by creative_review.is_weak"
+    },
+    "job_timeout_sec": {
+      "value": 1800,
+      "source": "design decision (same limit as the other render-side jobs; a queued or running status older than this is treated as stale, e.g. after a worker restart)",
+      "ref": "POST /creatives/{creative_id}/review (api/creative_review_routes.py)"
+    },
+    "auto_after_render": {
+      "value": false,
+      "source": "design decision (paid model calls run only when the user asks)",
+      "ref": "A review starts with POST /creatives/{creative_id}/review, not after a render"
+    },
+    "keyframe_abstain_output": {
+      "value": [
+        "static_stretch",
+        "cut_mid_action"
+      ],
+      "source": "design decision (still keyframes cannot show a static stretch or a cut inside a movement)",
+      "ref": "With clip_rules.json keyframe_abstain, a keyframe-mode provider does not vote on these questions when a video-mode provider answered them"
+    }
+  }
+}

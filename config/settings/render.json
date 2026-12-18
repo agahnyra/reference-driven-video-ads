@@ -1,0 +1,152 @@
+{
+  "version": "1.8",
+  "description": "DFD 5.0 Produce Video: vertical render, on-screen text, logo, loudness and edit report (R7, R8).",
+  "items": {
+    "output": {
+      "value": {
+        "aspect_ratio": "9:16",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "vcodec": "libx264",
+        "crf": 20,
+        "preset": "medium",
+        "pix_fmt": "yuv420p",
+        "acodec": "aac",
+        "audio_bitrate": "192k",
+        "sample_rate": 48000,
+        "container": "mp4"
+      },
+      "source": "platform practice",
+      "ref": "R7 (vertical video for the selected channel)"
+    },
+    "ffmpeg_threads": {
+      "value": {"enabled": true, "threads": 4},
+      "source": "design decision (one render or QA pass must not take every core of a small host; 4 threads keep a 20 s 1080x1920 render inside its time budget)",
+      "ref": "report §3.5 (single machine; p5_render.ffmpeg.capped sets the thread caps of every FFmpeg run, the restore passes and the QA frame decoders)"
+    },
+    "crop_anchor": {
+      "value": {
+        "left": 0.1,
+        "right": 0.9,
+        "center": 0.5,
+        "top": 0.5,
+        "bottom": 0.5,
+        "full_frame": 0.5,
+        "none": 0.5
+      },
+      "source": "design decision",
+      "ref": "§3.3.1 product position tag drives the vertical crop (horizontal anchor 0 = left edge, 1 = right edge)"
+    },
+    "safe_area": {
+      "value": {
+        "top": 0.14,
+        "bottom": 0.2,
+        "side": 0.06
+      },
+      "source": "platform practice",
+      "ref": "R7 (Reels/Shorts interface overlays)"
+    },
+    "on_screen_text": {
+      "value": {
+        "font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "size": 64,
+        "color": "white",
+        "box": true,
+        "box_color": "black@0.55",
+        "box_border": 24,
+        "y": 0.2,
+        "max_line_chars": 24
+      },
+      "source": "design decision",
+      "ref": "§3.3.2 information that cannot be shown visually becomes on-screen text"
+    },
+    "cta": {
+      "value": {
+        "size": 72,
+        "y": 0.68
+      },
+      "source": "design decision",
+      "ref": "§3.3.3 closing (brand and call to action)"
+    },
+    "logo": {
+      "value": {
+        "width_share": 0.4,
+        "y": 0.42,
+        "closing_only": true
+      },
+      "source": "design decision",
+      "ref": "§3.3.3 closing role; DFD 5.0 (original media and logo)"
+    },
+    "loudness": {
+      "value": {
+        "lufs_target": -14.0,
+        "true_peak": -1.5,
+        "lra": 11.0,
+        "tolerance_lu": 1.5,
+        "true_peak_margin_db": 0.2,
+        "mode": "two_pass",
+        "limiter_headroom_db": 1.0,
+        "limiter": {
+          "attack_ms": 5,
+          "release_ms": 50,
+          "oversample": 4,
+          "makeup": {
+            "tolerance_lu": 0.5,
+            "rounds": 2,
+            "max_db": 3.0
+          }
+        }
+      },
+      "source": "platform practice",
+      "ref": "AUDIO_PLAN.lufs_target; design decisions: a two-pass static gain, because a single-pass dynamic loudnorm rode the gain on a music bed; true_peak_margin_db for the AAC overshoot; a peak limiter at 4x the output sample rate, the oversampling ITU-R BS.1770 uses for true peak; limiter makeup up to max_db, because limiting lowers the integrated loudness"
+    },
+    "audio_fade_sec": {
+      "value": 0.05,
+      "source": "design decision",
+      "ref": "click-free cuts between slots"
+    },
+    "duration_tolerance_sec": {
+      "value": 0.15,
+      "source": "design decision",
+      "ref": "R7 render check (ffprobe duration vs planned total)"
+    },
+    "edit_report": {
+      "value": {
+        "formats": [
+          "json",
+          "html"
+        ]
+      },
+      "source": "design decision",
+      "ref": "R8, UC13 (slot → clip → in/out → rationale → scores → sources)"
+    },
+    "source_speech_level": {
+      "value": {"max_gain_db": 15.0, "max_cut_db": 20.0},
+      "source": "design decision (the own sound of a speaker slot is cleaned and levelled to audio.json source_speech level_lufs by one static gain, bounded at +15 and -20 dB so a near-silent or clipped clip is not pushed into noise or cut away)",
+      "ref": "service.speech_level (ffmpeg segment_audio speech chain; the speaker slots are exempt from original_under_music_db and the original-sound ducking)"
+    },
+    "formats": {
+      "value": {
+        "9:16": [
+          1080,
+          1920
+        ],
+        "4:5": [
+          1080,
+          1350
+        ],
+        "16:9": [
+          1920,
+          1080
+        ],
+        "1:1": [
+          1080,
+          1080
+        ]
+      },
+      "source": "platform practice",
+      "ref": "report §3.2: 4:5, 1:1 and 16:9 versions besides 9:16; width x height in pixels; the same approved plan is rendered on another canvas with crop anchor, on-screen text, CTA and audio unchanged"
+    }
+  }
+}

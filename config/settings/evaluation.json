@@ -1,0 +1,209 @@
+{
+  "version": "1.2",
+  "description": "Evaluation design (report §3.6, Table 3.7, §3.6.2, §3.7): RQ1 coding sample and agreement measures, RQ2 blind rating study, non-inferiority test, rater reliability and production time. Values are fixed before data collection (pre-registration) and are not tuned on the evaluation data (§3.3.5).",
+  "items": {
+    "rq1_sample_size": {
+      "value": {"clips": 60, "references": 20},
+      "source": "design decision",
+      "ref": "T3.7 RQ1: 60 clips and 20 references"
+    },
+    "rq1_coders": {
+      "value": 2,
+      "source": "design decision",
+      "ref": "T3.7, §3.6.2: coded independently by two people"
+    },
+    "rq1_allocation": {
+      "value": {
+        "balance_by": "category",
+        "method": "equal_quota_random_remainder",
+        "max_clips_per_shot": 1,
+        "include_quality_gate_excluded_clips": true
+      },
+      "source": "design decision",
+      "ref": "T3.7 RQ1 sample (random, balanced per category); one clip per source shot limits dependence between overlapping clips; excluded clips still carry model answers (§3.3.2 gate is applied after the answers)"
+    },
+    "rq1_item_sets": {
+      "value": {
+        "clip": ["indicators", "hook_types"],
+        "reference": ["shot_roles", "hook_types", "dominant_hook_type", "dominant_emotion"]
+      },
+      "source": "design decision",
+      "ref": "§3.3.1, T3.3 (indicator answers), T3.5 hook types; reference answers of instructions/reference_analysis.md"
+    },
+    "rq1_agreement_measures": {
+      "value": {"binary": "cohen_kappa", "ordinal3": "weighted_kappa", "nominal": "cohen_kappa"},
+      "source": "Cohen (1968); unweighted kappa for nominal answers with more than three options: design decision",
+      "ref": "T3.7, §3.6.2: Cohen's kappa (yes/no), weighted kappa (three levels)"
+    },
+    "kappa_weights": {
+      "value": "linear",
+      "source": "Cohen (1968); linear disagreement weights: design decision",
+      "ref": "T3.7 weighted kappa (Cohen, 1968) for three-level indicators; option order = order in feature_scoring.json"
+    },
+    "kappa_target": {
+      "value": 0.61,
+      "source": "Landis and Koch (1977); Gilardi et al. (2023)",
+      "ref": "T3.7 target >= 0.61; §2.5 (at least substantial agreement)"
+    },
+    "kappa_bands": {
+      "value": [
+        {"min": -1.0, "label": "poor"},
+        {"min": 0.0, "label": "slight"},
+        {"min": 0.21, "label": "fair"},
+        {"min": 0.41, "label": "moderate"},
+        {"min": 0.61, "label": "substantial"},
+        {"min": 0.81, "label": "almost perfect"}
+      ],
+      "source": "Landis and Koch (1977)",
+      "ref": "§2.5 interpretation of kappa"
+    },
+    "rq1_paradox_measures": {
+      "value": {"prevalence": "majority_share", "pabak": true},
+      "source": "design decision",
+      "ref": "Kappa paradox (Feinstein and Cicchetti, 1990): with a near-constant answer kappa can be low despite high agreement. Reported descriptively next to kappa per indicator: prevalence = share of the most frequent consensus / model answer, PABAK = (k p_o - 1)/(k - 1) (Byrt, Bishop and Carlin, 1993; unweighted). The T3.7 target is still judged on kappa."
+    },
+    "kappa_ci": {
+      "value": {"method": "percentile_bootstrap", "resamples": 2000, "level": 0.95},
+      "source": "design decision",
+      "ref": "Uncertainty of per-indicator kappa (units resampled with the sample seed)"
+    },
+    "consensus_rule": {
+      "value": {
+        "agreement": "identical answers of both coders are the consensus label",
+        "disagreement": "the two coders discuss and agree on one label, entered on the consensus screen without the model answers"
+      },
+      "source": "design decision",
+      "ref": "T3.7, §3.6.2: their consensus label is compared with the model"
+    },
+    "rq2_briefs": {
+      "value": 15,
+      "source": "design decision",
+      "ref": "T3.7 RQ2: 15 briefs, an automatic and a manual edit of each"
+    },
+    "rq2_raters": {
+      "value": 10,
+      "source": "design decision",
+      "ref": "T3.7, §3.6.2: rated blind by 10 raters who did not produce the edits"
+    },
+    "rating_scale": {
+      "value": {
+        "min": 1,
+        "max": 5,
+        "question": "How good is this video as a short social media ad?",
+        "anchors": {"1": "very poor", "2": "poor", "3": "acceptable", "4": "good", "5": "very good"}
+      },
+      "source": "design decision",
+      "ref": "T3.7 rated blind (1-5); question wording and anchors: design decision"
+    },
+    "rating_aggregation": {
+      "value": "mean",
+      "source": "design decision",
+      "ref": "§3.6.2: the ten ratings of each edit are averaged"
+    },
+    "noninferiority_margin": {
+      "value": 0.5,
+      "source": "Lakens (2017)",
+      "ref": "T3.7, §3.6.2: margin Delta = 0.5 on the 1-5 scale"
+    },
+    "noninferiority_test": {
+      "value": {
+        "test": "paired_t",
+        "sided": "one",
+        "difference": "auto_minus_manual",
+        "alpha": 0.05,
+        "ci_level": "1 - 2*alpha",
+        "non_significant_verdict": "inconclusive"
+      },
+      "source": "Lakens (2017); alpha 0.05: design decision (conventional level)",
+      "ref": "§3.6.2: one-sided paired non-inferiority t-test; a non-significant result is reported as inconclusive"
+    },
+    "icc": {
+      "value": {
+        "form": "ICC(2,k)",
+        "also_report": ["ICC(2,1)", "ICC(3,k)"],
+        "model": "two-way random effects",
+        "type": "absolute agreement",
+        "unit": "mean of k raters",
+        "missing": "complete_raters_only"
+      },
+      "source": "design decision",
+      "ref": "T3.7 rater reliability (ICC); the analysed score is the mean of k sampled raters, hence ICC(2,k) in Shrout & Fleiss 1979 notation"
+    },
+    "production_time": {
+      "value": {
+        "auto_start": "earliest MEDIA.created_at of the footage used by the plan (fallback: project media)",
+        "auto_end": "CREATIVE approval time (approved video, incl. the user's review)",
+        "manual": "entered by the researcher: raw footage to final file",
+        "statistic": "median"
+      },
+      "source": "design decision",
+      "ref": "§3.6.2 production time; T3.7 median time per video"
+    },
+    "order_randomization": {
+      "value": {
+        "per_participant": true,
+        "seed": "sample seed and participant code",
+        "avoid_same_brief_adjacent": true,
+        "max_attempts": 1000
+      },
+      "source": "design decision",
+      "ref": "§3.6.2: ratings are blind and in random order"
+    },
+    "seed_policy": {
+      "value": {"default": "random_at_creation", "bits": 31, "stored": true},
+      "source": "design decision",
+      "ref": "Reproducible sampling and ordering (seed recorded in evaluation.sample)"
+    },
+    "report_by": {
+      "value": "category",
+      "source": "design decision",
+      "ref": "§3.7: results are reported per category and not generalised"
+    },
+    "eligibility": {
+      "value": {
+        "clip_requires": ["indicator_responses", "model_version", "rights_cleared", "proxy"],
+        "reference_requires": ["hook_types", "model_version", "media", "shots"],
+        "single_model_version": true,
+        "single_instruction_version": true,
+        "instruction_must_match_protocol": true
+      },
+      "source": "design decision",
+      "ref": "§3.7: the model version is fixed and recorded; §3.4: rights confirmed before analysis. The instruction version is fixed too: model answers must come from the instruction the coders' protocol is generated from; items analysed with another version are left out"
+    },
+    "participant_codes": {
+      "value": {"coder": "C", "rater": "R", "digits": 2},
+      "source": "design decision",
+      "ref": "§3.7: answers are stored without names (pseudonymous codes)"
+    },
+    "access_link": {
+      "value": {"days_valid": 60, "admin_media_hours": 4},
+      "source": "design decision",
+      "ref": "§3.7: participant access by signed link (evaluation access)"
+    },
+    "blind_media": {
+      "value": {
+        "normalize": true,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "codec": "libx264",
+        "preset": "medium",
+        "crf": 20,
+        "audio_bitrate": "128k",
+        "strip_metadata": true
+      },
+      "source": "design decision",
+      "ref": "§3.6.2, §3.7: raters do not know which edit is automatic (same container, resolution and no metadata for both edits)"
+    },
+    "consent": {
+      "value": {
+        "version": "1.0",
+        "text": "You are invited to take part voluntarily in the evaluation of a university capstone project (Bogazici University, MIS492). Your answers are stored only with a pseudonymous code, never with your name or e-mail address, and are processed under the Turkish Personal Data Protection Law No. 6698. The videos are shown only for this evaluation; do not copy or share them. You may stop at any time without giving a reason.",
+        "coder_declaration": "I will code the items independently, without discussing them with the other coder until the consensus step.",
+        "rater_declaration": "I did not produce or edit any of the videos I will rate."
+      },
+      "source": "design decision",
+      "ref": "§3.7: participants take part voluntarily after informed consent; answers are stored without names; §3.6.2 raters did not produce the edits"
+    }
+  }
+}

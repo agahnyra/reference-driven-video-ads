@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "description": "Periodic competitor-content sampling (DFD 7.0 -> D6 REFERENCE_METRIC, UC16/UC20). Operational schedule only, no scoring rule. Collectors without API keys are skipped without any network call.",
+  "items": {
+    "sampling_interval_minutes": {
+      "value": {
+        "reddit": 60,
+        "x": 1440,
+        "meta_ad_library": 1440
+      },
+      "source": "design decision; Reddit hourly so the first-24 h score growth is observed with up to 24 readings (the API exposes only the current score); X and Meta daily because their signals need no intra-day readings and X bills a post read once per UTC day (platform practice)",
+      "ref": "T3.5 Reference success score signals (Reddit score growth in the first 24 h); periodic sampling -> REFERENCE_METRIC"
+    },
+    "lookback_days": {
+      "value": {
+        "reddit": 7,
+        "x": 30,
+        "meta_ad_library": null
+      },
+      "source": "design decision; Reddit 7 days = youngest age group and population of the same-subreddit-hour median; X 30 days = population of the account median; Meta no window so long-running ads (the days-active signal) are never cut off",
+      "ref": "T3.5 Reference success score (age group, subreddit-hour median, account median, days active); §2.4"
+    },
+    "max_pages": {
+      "value": {
+        "reddit": 10,
+        "x": 5,
+        "meta_ad_library": 20
+      },
+      "source": "platform practice; page sizes are the API maxima (Reddit listing 100, X user timeline max_results 100, Meta ads_archive 100); Reddit /new exposes about 1000 posts; caps keep a run inside the free Reddit quota and the X pay-per-use budget (design decision)",
+      "ref": "DFD 7.0; p7_references collectors (page cap of one run per platform, for rate limits and costs)"
+    }
+  }
+}

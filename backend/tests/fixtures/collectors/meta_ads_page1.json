@@ -1,0 +1,49 @@
+{
+  "data": [
+    {
+      "id": "900000000000001",
+      "page_id": "111",
+      "ad_delivery_start_time": "2026-10-01",
+      "ad_snapshot_url": "https://www.facebook.com/ads/archive/render_ad/?id=900000000000001&access_token=FAKE-META-TOKEN",
+      "ad_delivery_stop_time": "2026-10-31",
+      "ad_creative_bodies": [
+        "Glow all day!  "
+      ],
+      "ad_creative_link_titles": [
+        "GlowCo Serum"
+      ]
+    },
+    {
+      "id": "900000000000002",
+      "page_id": "111",
+      "ad_delivery_start_time": "2026-11-10",
+      "ad_snapshot_url": "https://www.facebook.com/ads/archive/render_ad/?id=900000000000002&access_token=FAKE-META-TOKEN",
+      "ad_creative_bodies": [
+        "glow   all day!"
+      ],
+      "ad_creative_link_titles": [
+        "glowco serum"
+      ]
+    },
+    {
+      "id": "900000000000003",
+      "page_id": "222",
+      "ad_delivery_start_time": "2026-11-01",
+      "ad_snapshot_url": "https://www.facebook.com/ads/archive/render_ad/?id=900000000000003&access_token=FAKE-META-TOKEN",
+      "ad_delivery_stop_time": "2026-11-05",
+      "ad_creative_bodies": [
+        "Glow all day!"
+      ],
+      "ad_creative_link_titles": [
+        "GlowCo Serum"
+      ]
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "QVFIUmJ",
+      "after": "QVFIUk5"
+    },
+    "next": "https://graph.facebook.com/v25.0/ads_archive?access_token=FAKE-META-TOKEN&fields=id%2Cpage_id&search_page_ids=111%2C222&ad_reached_countries=%5B%22TR%22%5D&ad_active_status=ALL&limit=100&after=QVFIUk5"
+  }
+}

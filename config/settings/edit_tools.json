@@ -1,0 +1,1240 @@
+{
+  "version": "2.30",
+  "description": "Catalog of the edit treatments the renderer can apply, with their parameters, ranges, roles, goals and profiles; the planner model picks from it, and code applies and reports every treatment (DFD 4.0, DFD 5.0, R8).",
+  "items": {
+    "tools": {
+      "value": {
+        "punch_in": {
+          "scope": "slot",
+          "label": "Punch-in",
+          "hint": "fast zoom onto the subject at a key moment, held to the end of the slot",
+          "params": {
+            "zoom": {"type": "number", "min": 0.06, "max": 0.3, "default": 0.14},
+            "at": {"type": "enum", "values": ["start", "evidence", "middle", "beat"], "default": "evidence"},
+            "ramp_sec": {"type": "number", "min": 0.06, "max": 0.4, "default": 0.12}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 3,
+          "conflicts": ["ken_burns"],
+          "source": "platform practice (TikTok Creative Center and Google ABCDs: tight framing and visual change in the first seconds hold attention; editing guides: an 8–15% punch timed to a beat drop or reveal, one or two per section); Teixeira et al. (2012)",
+          "ref": "Zoom about the code-measured focus point; at = moment computed by code"
+        },
+        "ken_burns": {
+          "scope": "slot",
+          "label": "Ken Burns move",
+          "hint": "slow zoom with an optional pan over the whole slot, for static or calm shots",
+          "params": {
+            "zoom": {"type": "number", "min": 0.03, "max": 0.15, "default": 0.07},
+            "direction": {"type": "enum", "values": ["in", "out"], "default": "in"},
+            "pan": {"type": "enum", "values": ["none", "left", "right", "up", "down"], "default": "none"}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 6,
+          "conflicts": ["punch_in"],
+          "source": "design decision; motion on static shots: Wu et al. (2023)",
+          "ref": "A slow move on static shots"
+        },
+        "speed": {
+          "scope": "slot",
+          "label": "Speed up",
+          "hint": "play the whole slot faster to show more action in the same time",
+          "params": {
+            "factor": {"type": "number", "min": 1.15, "max": 2.0, "default": 1.4}
+          },
+          "roles": ["establishing", "feature", "usage"],
+          "goals": "any",
+          "max_per_video": 2,
+          "conflicts": ["slow_mo", "freeze"],
+          "source": "platform practice (fast pacing in short-form ads); design decision",
+          "ref": "The source used grows by factor and must stay inside the clip (T3.5 rule 2); else the factor is lowered"
+        },
+        "slow_mo": {
+          "scope": "slot",
+          "label": "Slow-motion hit",
+          "hint": "slow down briefly around the key moment, then return to normal speed",
+          "params": {
+            "at": {"type": "enum", "values": ["evidence", "middle", "beat"], "default": "evidence"},
+            "factor": {"type": "number", "min": 0.3, "max": 0.7, "default": 0.5},
+            "sec": {"type": "number", "min": 0.3, "max": 1.2, "default": 0.6}
+          },
+          "roles": ["feature", "usage", "climax"],
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": ["speed", "freeze"],
+          "source": "platform practice (speed ramps in gaming and app ads); Teixeira et al. (2012)",
+          "ref": "sec = output seconds at the slow speed"
+        },
+        "freeze": {
+          "scope": "slot",
+          "label": "Freeze frame",
+          "hint": "freeze the key moment with a flash and a highlight ring or arrow, optional short label",
+          "params": {
+            "at": {"type": "enum", "values": ["evidence", "middle", "end", "beat"], "default": "evidence"},
+            "sec": {"type": "number", "min": 0.3, "max": 1.2, "default": 0.6},
+            "zoom": {"type": "number", "min": 0.0, "max": 0.12, "default": 0.06},
+            "shape": {"type": "enum", "values": ["none", "ring", "arrow", "brackets"], "default": "none"},
+            "label": {"type": "text", "max_chars": 22, "default": ""}
+          },
+          "roles": ["feature", "usage", "climax"],
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": ["speed", "slow_mo", "callout"],
+          "source": "platform practice (freeze-and-point product demos); design decision",
+          "ref": "Freeze label and shape (the label follows the on-screen text rules of plan_selection.md; default shape none, a ring is drawn only when asked, because a ring can land beside the subject)"
+        },
+        "callout": {
+          "scope": "slot",
+          "label": "Callout",
+          "hint": "draw a ring, arrow or brackets on the moving subject, with an optional short label",
+          "params": {
+            "shape": {"type": "enum", "values": ["ring", "arrow", "brackets"], "default": "arrow"},
+            "at": {"type": "enum", "values": ["start", "evidence", "middle", "beat"], "default": "evidence"},
+            "sec": {"type": "number", "min": 0.6, "max": 2.0, "default": 1.2},
+            "label": {"type": "text", "max_chars": 22, "default": ""}
+          },
+          "roles": ["establishing", "feature", "usage", "climax"],
+          "goals": "any",
+          "max_per_video": 2,
+          "conflicts": ["freeze"],
+          "source": "platform practice (pointing out the game element the ad is about); design decision (no emoji or stickers)",
+          "ref": "Callout placement (position = energy peak of the framed window; with callout_anchor on, a drawn shape sits on the measured motion centre or is not drawn)"
+        },
+        "impact": {
+          "scope": "slot",
+          "label": "Impact",
+          "hint": "one decaying camera kick and a short exposure flash on a real hit, explosion or win (one shake per video)",
+          "params": {
+            "at": {"type": "enum", "values": ["start", "evidence", "beat"], "default": "evidence"},
+            "shake": {"type": "number", "min": 0.0, "max": 0.03, "default": 0.012},
+            "flash": {"type": "number", "min": 0.0, "max": 0.6, "default": 0.3},
+            "sec": {"type": "number", "min": 0.1, "max": 0.4, "default": 0.22}
+          },
+          "roles": ["hook", "feature", "usage", "climax"],
+          "goals": "any",
+          "max_per_video": 3,
+          "conflicts": [],
+          "source": "platform practice (impact frames in gaming ads; editing guides: a brief, small, decaying shake only on an impact, random shake reads artificial); Teixeira et al. (2012)",
+          "ref": "Shake and flash limits (shake = share of the short side, below a quarter of the frame rate so it does not alias; flash lasting render.flash_sec; at most accents.shake_max shakes per video)"
+        },
+        "headline": {
+          "scope": "slot",
+          "label": "Headline style",
+          "hint": "change the style and entry of this slot's on-screen text",
+          "counted": false,
+          "params": {
+            "style": {"type": "enum", "values": "$text_styles", "default": "bold_outline"},
+            "entry": {"type": "enum", "values": ["style", "pop", "slam", "slide_up", "fade", "wipe"], "default": "slam"}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 6,
+          "conflicts": [],
+          "source": "platform practice (TikTok Creative Center: text that lands with the action); design decision",
+          "ref": "Applies only when the slot has on-screen text; counted = false"
+        },
+        "framing": {
+          "scope": "slot",
+          "label": "Framing",
+          "hint": "how much of the vertical frame this shot fills: fill (full crop, follows the action), tall (large foreground, thin bands), split (whole frame + close-up, UI screens), stacked (small foreground); auto = code decides",
+          "counted": false,
+          "params": {
+            "mode": {"type": "enum", "values": ["auto", "fill", "tall", "split", "stacked"], "default": "auto"},
+            "pan": {"type": "enum", "values": ["auto", "none"], "default": "auto"}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 12,
+          "conflicts": [],
+          "source": "platform practice (Meta and TikTok vertical creative guidance: fill the 9:16 frame and keep key content out of the caption and button area); design decision",
+          "ref": "Framing mode (a requested mode is applied only if it keeps framing.formats.*.force_min_visible of the content visible; counted = false: not counted in max_treatments_per_slot, like headline)"
+        },
+        "cut": {
+          "scope": "boundary",
+          "label": "Cut",
+          "hint": "straight cut",
+          "params": {},
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 99,
+          "conflicts": [],
+          "source": "Smith (2012)",
+          "ref": "The default boundary; not counted as an accent (edit_tools.is_accent)"
+        },
+        "dissolve": {
+          "scope": "boundary",
+          "label": "Dissolve",
+          "hint": "soft cross-fade, calm scene change",
+          "params": {"sec": {"type": "number", "min": 0.15, "max": 0.5, "default": 0.25}},
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "Smith (2012); design decision",
+          "ref": "An accent like any transition other than a cut"
+        },
+        "whip": {
+          "scope": "boundary",
+          "label": "Whip pan",
+          "hint": "eased whip push with motion blur, for a build into the climax or a turn in direction",
+          "params": {
+            "direction": {"type": "enum", "values": ["left", "right", "up", "down"], "default": "left"},
+            "sec": {"type": "number", "min": 0.12, "max": 0.3, "default": 0.2}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 3,
+          "conflicts": [],
+          "source": "platform practice (whip transitions in short-form edits; editing guides: the whip reads premium when the motion is eased and blurred at its peak, a linear preset slide reads as a template); design decision",
+          "ref": "Custom xfade (an eased push of both shots with directional blur over the fast middle, render.whip_blur_share)"
+        },
+        "zoom": {
+          "scope": "boundary",
+          "label": "Zoom transition",
+          "hint": "eased zoom through into the next shot, the build into the climax",
+          "params": {"sec": {"type": "number", "min": 0.2, "max": 0.4, "default": 0.28}},
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "platform practice (zoom transitions into a payoff in gaming and app ads); design decision",
+          "ref": "Custom xfade (the outgoing shot pushes in and the incoming shot settles with an eased mix, render.zoom_through)"
+        },
+        "flash": {
+          "scope": "boundary",
+          "label": "Flash",
+          "hint": "hard cut on a strong beat; the new shot starts lit and settles (a reveal or the open)",
+          "params": {"amount": {"type": "number", "min": 0.15, "max": 0.4, "default": 0.3},
+                     "sec": {"type": "number", "min": 0.08, "max": 0.2, "default": 0.12}},
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "platform practice (editing guides: a white flash of a few frames on a strong downbeat, not on every beat); design decision",
+          "ref": "Flash cut (a cut plus a light pop of amount on the incoming shot, at most render.flash_max, decaying over sec)"
+        },
+        "dip_black": {
+          "scope": "boundary",
+          "label": "Dip to black",
+          "hint": "short fade through black, a pause or a time jump (rare)",
+          "params": {"sec": {"type": "number", "min": 0.2, "max": 0.5, "default": 0.3}},
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 2,
+          "conflicts": [],
+          "source": "Smith (2012); design decision",
+          "ref": "Drawn as the FFmpeg fadeblack transition (p5_render/effects.py)"
+        },
+        "look": {
+          "scope": "video",
+          "label": "Colour look",
+          "hint": "overall grade of the video",
+          "params": {
+            "name": {"type": "enum", "values": "$looks", "default": "vibrant_pop"},
+            "intensity": {"type": "number", "min": 0.0, "max": 0.7, "default": 0.5}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "Datta et al. (2006); Wu et al. (2023); design decision",
+          "ref": "Video look (applied after colour matching; the brand kit may name a look; intensity at most 0.7 so the look stays subtle)"
+        },
+        "vignette": {
+          "scope": "video",
+          "label": "Vignette",
+          "hint": "darker corners that pull the eye to the centre",
+          "params": {"strength": {"type": "number", "min": 0.1, "max": 0.35, "default": 0.2}},
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "design decision",
+          "ref": "Strength at most 0.35, a subtle vignette"
+        },
+        "sharpen": {
+          "scope": "video",
+          "label": "Sharpen",
+          "hint": "crisper detail for compressed gameplay captures",
+          "params": {"amount": {"type": "number", "min": 0.0, "max": 1.2, "default": 0.5}},
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "Wu et al. (2023)",
+          "ref": "Drawn with the FFmpeg unsharp filter (p5_render/edit_apply.py)"
+        },
+        "progress_bar": {
+          "scope": "video",
+          "label": "Progress bar",
+          "hint": "thin bar that fills toward the end card, keeps viewers to the end",
+          "params": {
+            "position": {"type": "enum", "values": ["top", "bottom"], "default": "top"},
+            "color": {"type": "enum", "values": ["brand_primary", "white"], "default": "brand_primary"}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "platform practice (progress indicators in short-form ads); design decision",
+          "ref": "Inside the safe zone; ends where the end card starts"
+        },
+        "backdrop": {
+          "scope": "video",
+          "label": "Backdrop",
+          "hint": "stacked layout only: livelier blurred background and a larger foreground",
+          "params": {
+            "mode": {"type": "enum", "values": ["dark_blur", "vivid_blur", "soft_light"], "default": "vivid_blur"},
+            "foreground_zoom": {"type": "number", "min": 1.0, "max": 1.35, "default": 1.12}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "design decision (a dark blurred band that fills about half of the 9:16 frame reads as dull)",
+          "ref": "Stacked layout (foreground_zoom crops the wide shot's sides so the picture grows downward; the text band above it is kept)"
+        },
+        "beat_pulse": {
+          "scope": "video",
+          "label": "Beat pulse",
+          "hint": "small zoom bump on the music beats, inside the climax only",
+          "params": {
+            "every": {"type": "enum", "values": [2, 4], "default": 2},
+            "zoom": {"type": "number", "min": 0.01, "max": 0.03, "default": 0.02},
+            "flash": {"type": "number", "min": 0.0, "max": 0.0, "default": 0.0}
+          },
+          "roles": "any",
+          "goals": "any",
+          "max_per_video": 1,
+          "conflicts": [],
+          "source": "platform practice (beat-synced edits); design decision",
+          "ref": "Beat pulse limits (beats on the output timeline from the audio plan or the music file, skipped without music; only inside render.beat_pulse_roles slots, at most render.beat_pulse_max, no flash, because a pulse on every beat read as constant shaking)"
+        }
+      },
+      "source": "design decision; platform practice (TikTok Creative Center, Meta Reels and Google ABCDs creative guidance); Smith (2012); Teixeira et al. (2012); Wu et al. (2023); Xue et al. (2026)",
+      "ref": "Edit tool catalog (scope slot = one slot, boundary = transition after a slot, video = whole video)"
+    },
+    "retired": {
+      "value": {
+        "glitch": "RGB split and full-frame noise read as a cheap template effect; a cut",
+        "slide": "a linear stock push (smoothup etc.) read as a template move; a cut"
+      },
+      "source": "design decision (audit renders of every tool); Xue et al. (2026) (engagement highest for moderately stimulating videos; shot rate drives sensation value); Smith (2012) (a motivated cut is not noticed); platform practice (editing guides: most professional transitions are straight cuts and effects mark moments; overuse reads as cheap; no jittery animation where the viewer must focus)",
+      "ref": "edit_tools.resolve_edit (a retired tool in an old plan or a user edit is dropped with this reason; the boundary becomes a cut)"
+    },
+    "accents": {
+      "value": {
+        "slot_tools": [
+          "punch_in",
+          "speed",
+          "slow_mo",
+          "freeze",
+          "callout",
+          "impact"
+        ],
+        "per_15s": 3,
+        "min": 2,
+        "max": 5,
+        "goal_scale": {
+          "awareness": 0.67,
+          "default": 1.0
+        },
+        "transitions_max": 2,
+        "shake_max": 1,
+        "shake_purposes": [
+          "payoff",
+          "open"
+        ],
+        "per_slot": 1,
+        "per_slot_payoff": 2,
+        "middle_purposes": [
+          "reveal",
+          "turn"
+        ],
+        "middle_max": 1,
+        "purposes": {
+          "payoff": {
+            "rank": {"default": 1, "conversion": 1},
+            "at": [
+              "climax"
+            ],
+            "tools": [
+              "impact",
+              "slow_mo",
+              "freeze",
+              "punch_in",
+              "flash"
+            ]
+          },
+          "open": {
+            "rank": {"default": 2, "conversion": 2},
+            "at": [
+              "first"
+            ],
+            "tools": [
+              "punch_in",
+              "impact",
+              "flash",
+              "whip"
+            ]
+          },
+          "build": {
+            "rank": {"default": 3, "conversion": 4},
+            "at": [
+              "into_climax",
+              "climax"
+            ],
+            "tools": [
+              "zoom",
+              "whip",
+              "speed",
+              "punch_in",
+              "flash"
+            ]
+          },
+          "reveal": {
+            "rank": {"default": 4, "conversion": 3},
+            "at": [
+              "middle",
+              "into_climax"
+            ],
+            "tools": [
+              "callout",
+              "freeze",
+              "punch_in",
+              "flash"
+            ]
+          },
+          "cta": {
+            "rank": {"default": 5, "conversion": 5},
+            "at": [
+              "closing"
+            ],
+            "tools": [
+              "punch_in",
+              "dissolve",
+              "dip_black"
+            ]
+          },
+          "turn": {
+            "rank": {"default": 6, "conversion": 6},
+            "at": [
+              "middle"
+            ],
+            "tools": [
+              "whip",
+              "dip_black",
+              "dissolve",
+              "speed"
+            ]
+          }
+        },
+        "infer": {
+          "first": "open",
+          "climax": "payoff",
+          "into_climax": "build",
+          "closing": "cta"
+        },
+        "clean_boundaries": true,
+        "strong_entries": [
+          "slam",
+          "pop"
+        ],
+        "strong_entry_positions": [
+          "first",
+          "climax",
+          "closing"
+        ]
+      },
+      "source": "Xue et al. (2026) (engagement highest for moderately stimulating videos; shot rate drives sensation value); Smith (2012) (a motivated cut is not noticed); platform practice (editing guides: effects mark an impact, a beat drop or a reveal, overuse reads as cheap); design decision (about one accent per 5 s, because test renders with an edit event every 1.5-2 s read as forced; for conversion a reveal ranks above a build, since showing the product is worth more than a transition into the climax)",
+      "ref": "edit_tools.apply_budget (clean by default: an accent = a slot tool of slot_tools or a transition other than a cut; it is kept only at a story beat whose `purpose` fits the code-computed position (first, middle, into_climax, climax, closing from the slot roles) and lists the tool as one of its devices; missing purpose → `infer` by position, middle slots have none; budget = per_15s × duration / 15 × goal_scale, limited to min–max; beats are served by rank (`rank` per goal, `default` for goals without their own), best accent of each beat first; per_slot accents per slot (per_slot_payoff on the payoff), no slot accents on consecutive slots except build → payoff, at most transitions_max transitions, shake_max shakes (others keep the flash only), middle_max reveal or turn; user edits are kept and counted (R6); every drop is reported with its reason (R8); boundaries without an accent are hard cuts when clean_boundaries; a slam or pop headline entry only at strong_entry_positions)"
+    },
+    "progress_bar_layout": {
+      "value": {
+        "anchor": {"9:16": "canvas_edge", "4:5": "canvas_edge", "16:9": "canvas_edge", "1:1": "canvas_edge", "default": "canvas_edge"},
+        "position": "top",
+        "height_share": 0.014,
+        "fill_alpha": 0.95,
+        "track_color": "#000000",
+        "track_alpha": 0.45,
+        "content_gap_share": 0.006
+      },
+      "source": "design decision (the time bar spans the full canvas width flush at the top in every format, so it never looks short or mid-frame; a dark track under the brand fill reads on light and dark footage; height 0.014 of the short side, 16 px at 1080, so it does not read as a hairline)",
+      "ref": "Progress bar position (canvas_edge: full width, y = 0; text, callout labels and subtitles use the safe zone below the bar box plus content_gap_share of H; the report records anchor and box_px)"
+    },
+    "backdrops": {
+      "value": {
+        "dark_blur": {"darken": 0.5, "saturation": 1.0, "contrast": 1.0, "brightness": 0.0, "band_scrim": 0.0},
+        "vivid_blur": {"darken": 0.82, "saturation": 1.45, "contrast": 1.04, "brightness": 0.0, "band_scrim": 0.45},
+        "soft_light": {"darken": 1.0, "saturation": 1.2, "contrast": 0.82, "brightness": 0.06, "band_scrim": 0.5}
+      },
+      "source": "design decision",
+      "ref": "Backdrop modes (dark_blur = the style.json reframe.bg_darken look; band_scrim = black alpha over the text band above the foreground, so headlines keep their contrast)"
+    },
+    "looks": {
+      "value": {
+        "natural": {"contrast": 1.04, "saturation": 1.08, "gamma": 1.0, "brightness": 0.0, "vibrance": 0.0, "shadows": [0, 0, 0], "highlights": [0, 0, 0]},
+        "vibrant_pop": {"contrast": 1.1, "saturation": 1.22, "gamma": 1.03, "brightness": 0.01, "vibrance": 0.25, "shadows": [0, 0, 0.02], "highlights": [0.02, 0.01, 0]},
+        "punchy_contrast": {"contrast": 1.2, "saturation": 1.12, "gamma": 0.97, "brightness": 0.0, "vibrance": 0.15, "shadows": [-0.02, 0, 0.03], "highlights": [0.03, 0.01, -0.02]},
+        "warm_cinematic": {"contrast": 1.1, "saturation": 0.96, "gamma": 1.0, "brightness": 0.0, "vibrance": 0.05, "shadows": [-0.04, 0.0, 0.05], "highlights": [0.06, 0.02, -0.05]},
+        "cool_tech": {"contrast": 1.1, "saturation": 1.04, "gamma": 1.02, "brightness": 0.0, "vibrance": 0.1, "shadows": [-0.03, 0.0, 0.05], "highlights": [-0.02, 0.01, 0.05]},
+        "neon_night": {"contrast": 1.16, "saturation": 1.3, "gamma": 0.96, "brightness": -0.01, "vibrance": 0.35, "shadows": [0.04, -0.03, 0.07], "highlights": [0.03, -0.01, 0.04]},
+        "clean_bright": {"contrast": 1.05, "saturation": 1.1, "gamma": 1.08, "brightness": 0.02, "vibrance": 0.15, "shadows": [0, 0, 0], "highlights": [0.01, 0.01, 0.0]}
+      },
+      "source": "design decision; colourfulness and contrast as aesthetic features: Datta et al. (2006); technical quality: Wu et al. (2023)",
+      "ref": "Parametric looks (ffmpeg eq + vibrance + colorbalance, scaled by intensity toward neutral; no LUT files)"
+    },
+    "profiles": {
+      "value": {
+        "classic": {
+          "label": "Classic",
+          "video": {},
+          "roles": {},
+          "static": [
+            {
+              "tool": "ken_burns",
+              "params": {
+                "zoom": 0.05
+              }
+            }
+          ],
+          "transitions": {}
+        },
+        "calm": {
+          "label": "Calm, cinematic",
+          "video": {
+            "look": {
+              "name": "warm_cinematic",
+              "intensity": 0.5
+            },
+            "vignette": {
+              "strength": 0.2
+            }
+          },
+          "roles": {
+            "hook": [
+              {
+                "tool": "punch_in",
+                "params": {
+                  "zoom": 0.08,
+                  "ramp_sec": 0.3,
+                  "at": "evidence"
+                },
+                "purpose": "open"
+              }
+            ]
+          },
+          "framing": [
+            "tall",
+            "split",
+            "stacked"
+          ],
+          "static": [
+            {
+              "tool": "ken_burns",
+              "params": {
+                "zoom": 0.05
+              }
+            }
+          ],
+          "transitions": {}
+        },
+        "standard": {
+          "label": "Standard",
+          "video": {
+            "look": {
+              "name": "vibrant_pop",
+              "intensity": 0.45
+            },
+            "vignette": {
+              "strength": 0.2
+            },
+            "backdrop": {
+              "mode": "vivid_blur",
+              "foreground_zoom": 1.0
+            }
+          },
+          "roles": {
+            "hook": [
+              {
+                "tool": "punch_in",
+                "params": {
+                  "zoom": 0.1
+                },
+                "purpose": "open"
+              }
+            ],
+            "climax": [
+              {
+                "tool": "impact",
+                "params": {
+                  "shake": 0.008,
+                  "flash": 0.2
+                },
+                "purpose": "payoff"
+              }
+            ]
+          },
+          "framing": [
+            "fill",
+            "tall",
+            "split",
+            "stacked"
+          ],
+          "static": [
+            {
+              "tool": "ken_burns",
+              "params": {
+                "zoom": 0.05
+              }
+            }
+          ],
+          "transitions": {}
+        },
+        "punchy": {
+          "label": "Punchy performance",
+          "video": {
+            "look": {
+              "name": "vibrant_pop",
+              "intensity": 0.6
+            },
+            "vignette": {
+              "strength": 0.2
+            },
+            "progress_bar": {},
+            "backdrop": {
+              "mode": "vivid_blur",
+              "foreground_zoom": 1.15
+            }
+          },
+          "roles": {
+            "hook": [
+              {
+                "tool": "punch_in",
+                "params": {
+                  "zoom": 0.14
+                },
+                "purpose": "open"
+              }
+            ],
+            "climax": [
+              {
+                "tool": "impact",
+                "params": {},
+                "purpose": "payoff"
+              },
+              {
+                "tool": "slow_mo",
+                "params": {},
+                "purpose": "payoff"
+              }
+            ]
+          },
+          "framing": [
+            "fill",
+            "tall",
+            "split",
+            "stacked"
+          ],
+          "static": [
+            {
+              "tool": "ken_burns",
+              "params": {
+                "zoom": 0.06
+              }
+            }
+          ],
+          "transitions": {
+            "into_climax": {
+              "tool": "zoom",
+              "purpose": "build"
+            }
+          }
+        },
+        "hype": {
+          "label": "Hype, fast",
+          "video": {
+            "look": {
+              "name": "punchy_contrast",
+              "intensity": 0.6
+            },
+            "vignette": {
+              "strength": 0.2
+            },
+            "beat_pulse": {
+              "every": 2,
+              "zoom": 0.02
+            },
+            "backdrop": {
+              "mode": "vivid_blur",
+              "foreground_zoom": 1.2
+            }
+          },
+          "roles": {
+            "hook": [
+              {
+                "tool": "punch_in",
+                "params": {
+                  "zoom": 0.16,
+                  "at": "start",
+                  "ramp_sec": 0.08
+                },
+                "purpose": "open"
+              }
+            ],
+            "climax": [
+              {
+                "tool": "impact",
+                "params": {
+                  "at": "start"
+                },
+                "purpose": "payoff"
+              },
+              {
+                "tool": "freeze",
+                "params": {
+                  "shape": "ring"
+                },
+                "purpose": "payoff"
+              }
+            ]
+          },
+          "framing": [
+            "fill",
+            "tall",
+            "split",
+            "stacked"
+          ],
+          "static": [
+            {
+              "tool": "ken_burns",
+              "params": {
+                "zoom": 0.08
+              }
+            }
+          ],
+          "transitions": {
+            "after_hook": {
+              "tool": "flash",
+              "purpose": "open"
+            },
+            "into_climax": {
+              "tool": "whip",
+              "params": {
+                "direction": "left"
+              },
+              "purpose": "build"
+            }
+          }
+        },
+        "production": {
+          "label": "Production (product demo)",
+          "hint": "a finished-ad edit: hard cuts on action, a whip where the place or product state changes, punch-ins on the proof moments, movement on every shot, kinetic headlines",
+          "spec": "edit grammar of a finished product ad",
+          "video": {
+            "look": {
+              "name": "vibrant_pop",
+              "intensity": 0.5
+            },
+            "vignette": {
+              "strength": 0.2
+            },
+            "progress_bar": {},
+            "backdrop": {
+              "mode": "vivid_blur",
+              "foreground_zoom": 1.15
+            }
+          },
+          "roles": {
+            "hook": [
+              {
+                "tool": "ken_burns",
+                "params": {
+                  "zoom": 0.06,
+                  "direction": "in",
+                  "pan": "none"
+                }
+              }
+            ]
+          },
+          "framing": [
+            "fill",
+            "tall",
+            "split",
+            "stacked"
+          ],
+          "static": [],
+          "transitions": {
+            "into_climax": {
+              "tool": "zoom",
+              "purpose": "build"
+            }
+          },
+          "forbid": [
+            "dissolve"
+          ],
+          "change_transitions": {
+            "min_gap_cuts": 2,
+            "tool": "whip",
+            "params": {
+              "sec": 0.2
+            },
+            "fallback": [
+              "zoom"
+            ],
+            "positions": {
+              "first": "open",
+              "middle": "turn",
+              "into_climax": "build",
+              "climax": "build"
+            }
+          },
+          "action": {
+            "roles": [
+              "feature",
+              "usage"
+            ],
+            "tool": "punch_in",
+            "params": {
+              "zoom": 0.08,
+              "ramp_sec": 0.12
+            },
+            "purpose": "reveal"
+          },
+          "punch_max_zoom": 0.1,
+          "long_shot": {
+            "min_sec": 2.5,
+            "tool": "punch_in",
+            "params": {
+              "zoom": 0.1,
+              "ramp_sec": 0.06,
+              "at": "middle"
+            }
+          },
+          "plain": {
+            "tool": "ken_burns",
+            "params": {
+              "zoom": 0.06,
+              "direction": "in",
+              "pan": "none"
+            }
+          },
+          "headlines": {
+            "style": "production_pop",
+            "entry": "style"
+          },
+          "text_system": {"style": "production_pop", "entry": "style", "keyword_max_chars": 24,
+                          "on_word": {"enabled": true, "min_len": 3, "min_prefix": 3, "early_sec": 0.067,
+                                      "min_hold_sec": 0.3, "max_lead_sec": 0.2, "carry_cut": true},
+                          "exit_before_cut_sec": 0.1, "chips": true, "captions": "none"},
+          "events": {"kinds": ["text_pop", "punch_in", "callout", "cold_open", "motion_peak"],
+                     "tactile_kinds": {"peel": "peel", "press": "press", "click": "tap", "unbox": "unbox"}},
+          "end_card": {"variant": "auto", "sec": 2.4, "sec_min": 2.2, "min_clip_sec": 0.3,
+                       "beat_snap": {"enabled": true, "sec_max": 2.6}},
+          "accents": {
+            "per_15s": 3.75,
+            "max": 6,
+            "transitions_max": 4,
+            "transitions_max_share": 0.45,
+            "transitions_in_budget": false,
+            "middle_max": 4,
+            "allow_adjacent": true,
+            "strong_entry_positions": [
+              "first",
+              "middle",
+              "into_climax",
+              "climax",
+              "closing"
+            ]
+          },
+          "max_per_video": {
+            "whip": 3,
+            "ken_burns": 12,
+            "punch_in": 6,
+            "headline": 12
+          },
+          "speed_ramp": {
+            "profiles": [
+              "production"
+            ],
+            "position": "head",
+            "into_roles": [
+              "usage",
+              "feature"
+            ],
+            "require_accent": false,
+            "min_slot_sec": 0.8,
+            "steps": [
+              1.6,
+              1.3,
+              1.0
+            ],
+            "ramp_sec": 0.5,
+            "ramp_sec_options": [
+              0.5,
+              0.4,
+              0.3
+            ],
+            "max_per_video": 2
+          }
+        }
+      },
+      "source": "design decision; platform practice (hook in the first 3 s and fast cuts: TikTok Creative Center; attract and brand early: Google ABCDs; a visual change every 2-3 s with motivated transitions: short-form editing guides); Teixeira et al. (2012); Xue et al. (2026) (moderate stimulation); Smith (2012) (a motivated cut is not noticed); Wu et al. (2023) (motion on static shots); calm profile restraint: report §3.2; production profile: hard cuts stay 55-75 % of the cuts and punch-ins land on proof moments, never above x1.10 on a low-resolution source, because a cut-only edit read as robotic (design decision)",
+      "ref": "edit_tools.resolve_edit (a profile is the code recipe: video tools, slot tools by role, a move for static shots, transitions by boundary kind; a model or user choice replaces the recipe per slot)"
+    },
+    "framing": {
+      "value": {
+        "formats": {
+          "9:16": {
+            "cover_bottom": 0.2,
+            "fill_min_visible": 0.74,
+            "fill_min_visible_hook": 0.78,
+            "tall_aspects": [[2, 3], [3, 4], [4, 5], [1, 1]],
+            "tall_min_visible": 0.8,
+            "band_min_share": 0.08,
+            "text_max_hidden": 0.02,
+            "split_min_static_share": 0.5,
+            "split_min_detail_visible": 0.45,
+            "detail_min_window_share": 0.45,
+            "force_min_visible": 0.6
+          },
+          "4:5": {
+            "cover_bottom": 0.08,
+            "fill_min_visible": 0.8,
+            "fill_min_visible_hook": 0.84,
+            "tall_aspects": [[1, 1], [5, 4]],
+            "tall_min_visible": 0.82,
+            "band_min_share": 0.06,
+            "text_max_hidden": 0.02,
+            "split_min_static_share": 0.5,
+            "split_min_detail_visible": 0.45,
+            "detail_min_window_share": 0.45,
+            "force_min_visible": 0.6
+          }
+        },
+        "pan": {"chunk_sec": 0.75, "max_chunks": 4, "min_shift": 0.04, "max_speed": 0.12, "scan_min_sec": 1.5, "scan_max": 0.3, "scan_hold_share": 0.12, "scan_min_gain": 0.03},
+        "split_divider_share": 0.004,
+        "split_max_detail_area": 0.35,
+        "split_repeat_text_on_overview": 0.5,
+        "split_repeat_min_static_share": 0.8,
+        "wide_panel": {"prefer": ["split", "stacked"], "min_visible": 0.8, "min_static_share": 0.6},
+        "backdrop_floor": {"ratio": 0.7, "min_luma": 0.14, "max_ratio": 0.9, "gamma_max": 2.2, "zoom_min_h": 0.45, "zoom_min_gain": 0.02},
+        "consistent": {
+          "enabled": true,
+          "position": "center",
+          "exclude_ui_panels": true,
+          "panel_fit": "crop",
+          "source_fills": {"enabled": true, "aspect_tolerance": 0.02},
+          "candidates": {
+            "9:16": [[9, 16], [2, 3], [3, 4], [4, 5], [1, 1], [5, 4], [16, 9]],
+            "4:5": [[4, 5], [1, 1], [5, 4], [16, 9]]
+          }
+        }
+      },
+      "source": "design decision (one stable centred picture area for the whole video: the tallest full-width aspect that keeps tall_min_visible on average and force_min_visible on every slot; UI panel slots do not choose the area and are cropped into it, because a letterbox left their text too small to read; when every source is at least as tall as the canvas the picture fills it; thresholds from measured footage, gameplay keeps 0.74-0.85 of its content in a 9:16 crop and UI screens 0.44-0.68); platform practice (the Reels and TikTok overlay covers about the lowest fifth of a 9:16 picture)",
+      "ref": "Framing measures (visible = centre-weighted content inside the window and above the overlay line; wide_panel, backdrop_floor, split_max_detail_area and the consistent picture area are measured by code)"
+    },
+    "goal_content_profiles": {
+      "value": [{"goal": "conversion", "content_types": ["product_demo"], "profile": "production"}],
+      "source": "design decision (the production profile is the default for a conversion product demo; a plan request, the brand kit or a render override may choose another)",
+      "ref": "edit_tools.default_profile (the first rule whose goal matches and whose content types meet the brief content_types wins, else goal_profiles)"
+    },
+    "goal_profiles": {
+      "value": {"conversion": "production", "skippable": "punchy", "sharing": "hype", "awareness": "production", "default": "standard"},
+      "source": "design decision; platform practice (the production profile is the default for conversion and awareness ads)",
+      "ref": "edit_tools.default_profile (a goal template, the plan's edit block, the brand kit or a render override may name another profile)"
+    },
+    "moments": {
+      "value": {
+        "edge_guard_sec": 0.15,
+        "beat_min_share": 0.15,
+        "evidence_fallback": "middle",
+        "speed_min_factor": 1.15
+      },
+      "source": "design decision",
+      "ref": "Treatment timing (speed_min_factor: a speed-up that rule 2 lowers below this is dropped, it would read as a mistake; at → slot time: start = edge_guard after the incoming transition; evidence = observed moment of the role's evidence feature (R8 at_sec), else fallback; beat = first output beat after beat_min_share of the slot)"
+    },
+    "render": {
+      "value": {
+        "max_treatments_per_slot": 2,
+        "foreground_max_bottom_share": 0.83,
+        "shake_hz": 7.5,
+        "shake_decay": 14.0,
+        "pulse_sec": 0.16,
+        "pulse_max": 24,
+        "flash_sec": 0.12,
+        "whip_blur_px_share": 0.05,
+        "whip_blur_share": 0.6,
+        "zoom_through": {"zoom_out": 0.35, "zoom_in": 0.2, "mix_start": 0.3, "mix_len": 0.4},
+        "beat_pulse_roles": ["climax"],
+        "beat_pulse_max": 4,
+        "glitch_shift_share": 0.012,
+        "glitch_noise": 30,
+        "vignette_max_angle": 0.9,
+        "callout_stroke_share": 0.012,
+        "callout_ring_share": 0.16,
+        "callout_draw_sec": 0.25,
+        "freeze_flash": 0.25,
+        "flash_max": 0.3,
+        "flash_style": "gamma",
+        "flash_gamma_per_amount": 2.0,
+        "flash_max_count": 1,
+        "flash_quiet_roles": ["hook", "closing"],
+        "label_size_share": 0.05
+      },
+      "source": "design decision; platform practice (editing guides: a flash of a few frames on a strong downbeat, not on every beat; overuse reads as cheap)",
+      "ref": "Effect sizes and limits (sizes as shares of the short side; a flash is a gamma pop capped at flash_max and flash_max_count, none in flash_quiet_roles; shake_hz stays below a quarter of the frame rate so the shake does not alias; beat pulses only in beat_pulse_roles; dropped flashes are reported, R8)"
+    },
+    "layout": {
+      "value": {
+        "enabled": true,
+        "design": "brand_card",
+        "text_gap_share": 0.02,
+        "hud": {
+          "min_slots": 3,
+          "cols": 24,
+          "cell_ratio": 1.5,
+          "min_cells": 2,
+          "search_share": 0.2,
+          "max_gap_rows": 1,
+          "margin_rows": 1
+        },
+        "designs": {
+          "brand_glass": {
+            "base_color": "brand_secondary",
+            "tint_color": "brand_primary",
+            "tint_share": 0.12,
+            "alpha_near": 0.5,
+            "alpha_far": 0.9,
+            "texture": {
+              "color": "brand_primary",
+              "alpha": 0.05,
+              "spacing_px": 14,
+              "width_px": 2
+            },
+            "shadow": {
+              "alpha": 0.55,
+              "px": 26
+            },
+            "line": {
+              "color": "brand_primary",
+              "alpha": 0.9,
+              "px": 4
+            },
+            "corner_px": 0
+          },
+          "brand_solid": {
+            "base_color": "brand_secondary",
+            "tint_color": "brand_primary",
+            "tint_share": 0.16,
+            "alpha_near": 0.94,
+            "alpha_far": 1.0,
+            "texture": {
+              "color": "brand_primary",
+              "alpha": 0.07,
+              "spacing_px": 14,
+              "width_px": 2
+            },
+            "shadow": {
+              "alpha": 0.6,
+              "px": 30
+            },
+            "line": {},
+            "corner_px": 0
+          },
+          "brand_card": {
+            "base_color": "brand_secondary",
+            "tint_color": "brand_primary",
+            "tint_share": 0.05,
+            "alpha_near": 0.94,
+            "alpha_far": 1.0,
+            "texture": {
+              "color": "brand_primary",
+              "alpha": 0.045,
+              "spacing_px": 14,
+              "width_px": 2
+            },
+            "shadow": {
+              "alpha": 0.6,
+              "px": 30
+            },
+            "line": {
+              "color": "brand_primary",
+              "alpha": 0.95,
+              "px": 5
+            },
+            "wordmark": {
+              "enabled": true,
+              "bands": ["top"],
+              "font": "Cinzel[wght].ttf",
+              "variation": {"Weight": 700},
+              "color": "brand_primary",
+              "alpha": 1.0,
+              "shadow": {"alpha": 0.6, "blur_px": 5, "offset_px": 3},
+              "max_band_share": 0.3,
+              "max_width_share": 0.4,
+              "tracking": 0.1,
+              "below_bar_gap_share": 0.25,
+              "min_size_share": 0.03
+            },
+            "corner_px": 36
+          }
+        }
+      },
+      "source": "design decision (an opaque brand-tone band with a fine texture and a rounded screen card reads as a designed frame around one stable picture, chosen over a blurred letterbox among three previewed designs; the game HUD is the cells at 1.5 x the median edge energy across the gameplay slots; the band wordmark is drawn only at 0.03 of the short side or larger, else left out; the wordmark face was picked from OFL fonts on real frames); platform practice (Meta Reels safe zone: no key text in the top 14 % and the bottom 35 %)",
+      "ref": "Designed frame (the frame still is overlaid after the look, shake and flashes and switched off at the end-card start; a headline starts under the HUD plus text_gap_share x H and inside the safe zone)"
+    },
+    "emphasis": {
+      "value": {
+        "enabled": true,
+        "roles": [
+          "climax"
+        ],
+        "tool": "punch_in",
+        "punch": {
+          "zoom": 0.12,
+          "ramp_sec": 0.1
+        },
+        "impact": {
+          "shake": 0.008,
+          "flash": 0.25,
+          "sec": 0.22
+        },
+        "snap_sec": 0.35,
+        "edge_guard_sec": 0.15,
+        "min_hold_sec": 0.3,
+        "drop_retiming": true,
+        "smooth_steps": 3,
+        "centroid_window_sec": 0.5
+      },
+      "source": "design decision (the payoff gets a punch-in or freeze plus an impact on the action peak, on a music beat within one frame; snap_sec allows about one beat at 170 BPM; retiming tools are dropped from the climax because a speed change moves the peak off the beat); Smith (2012) (an accent motivated by the action is not noticed); platform practice (an 8-15 % punch timed to a beat drop or reveal)",
+      "ref": "Payoff emphasis (peak = CLIP.analysis_meta.action.peak_sec inside the slot, else the smoothed frame difference; recorded in editing.edit.emphasis and timeline_events for the SFX layer)"
+    },
+    "closeup": {
+      "value": {
+        "enabled": true,
+        "roles": [
+          "feature",
+          "usage",
+          "climax"
+        ],
+        "zoom_target": 2.0,
+        "zoom_min": 1.5,
+        "skip_text_slots": true, "ramp_yield": true,
+        "zoom_max": 2.5,
+        "zoom_floor": 1.5,
+        "min_source_px_ratio": 0.9,
+        "max_share": 0.4,
+        "min_slot_sec": 1.0,
+        "min_motion_share": 0.3,
+        "smooth_steps": 3,
+        "centroid_window_sec": 0.5
+      },
+      "source": "design decision (a digital close-up is cut from the source around the action centre with at least 0.9 source pixels per output pixel, so the pixel floor wins over a larger asked zoom; zoom x1.5-2.5; at most 0.4 of the slots and never two adjacent, so wide and close alternate; a slot with a headline keeps its wide view so the action is not hidden under the text; when speed ramps take every open slot, the longest yields to a close-up)",
+      "ref": "Digital close-ups (min_motion_share inside the shown window of the slot; every candidate, skip reason and ramp_yield in editing.edit.closeups)"
+    },
+    "dim_lift": {
+      "value": {
+        "enabled": true,
+        "dim_luma": 0.2,
+        "floor_luma": 0.24,
+        "gamma_max": 1.45
+      },
+      "source": "design decision (no look may leave a dim clip darker than its source: the slot gamma rises until the median luma after the slot grade and the look reaches the source median and floor_luma, within gamma_max, because a dim climax clip read flat after a punchy look); dim_luma = selection.json measure_labels dark_max",
+      "ref": "Slot grade (grade.dim_lift; recorded per slot in render.grade.dim_lift; planning keeps the PQ-13 dim gate)"
+    },
+    "grade_shown": {
+      "value": {
+        "enabled": true,
+        "ratio_bounds": [
+          0.5,
+          2.0
+        ],
+        "saturation_total_max": 1.3
+      },
+      "source": "design decision (a slot is graded on the luma of the window it shows, not the whole frame, whose dark edges washed out a lit middle; saturation_total_max 1.3 = the natural look 1.08 x the matching maximum 1.2)",
+      "ref": "Slot grade (grade.shown_luma, grade.cap_saturation; recorded in render.grade)"
+    },
+    "exposure_match": {
+      "value": {"enabled": true, "ratio_goal": 1.5, "gamma_min": 0.7, "gamma_max": 1.8, "max_step": 0.35,
+                "edge_sec": 0.5, "hold_sec": 0.5, "ease_sec": 0.6,
+                "temperature_exempt": {"axis_deg_max": 15.0, "delta_min": 4.0, "delta_max": 16.0},
+                "exempt_purposes": ["reveal", "turn"], "exempt_tools": ["flash"]},
+      "source": "design decision (each slot exposure is pulled toward the plan median by a bounded step; ratio_goal 1.5 leaves a margin under the PQ-15 limit 1.8 because QA probes near the cuts; the edge bridge matches the first and last 0.5 s of the slots at each cut, since the jumps were measured inside the shots at their ends; deliberate light beats and warm-cool temperature changes across a setting change are exempt and recorded, a green-magenta tint is corrected, as in colour-grading practice)",
+      "ref": "Exposure matching (grade.exposure_bridge, grade.exposure_match, grade.light_beat; QA PQ-15 skips and lists a cut into a light-beat slot)"
+    },
+    "wb_match": {
+      "value": {
+        "enabled": true,
+        "strength": 0.6,
+        "frame_mean_strength": 0.25,
+        "neutral_min_share": 0.04,
+        "max_gain_dev": 0.1,
+        "frame_mean_max_gain_dev": 0.03,
+        "min_dev": 0.01,
+        "closed_loop": {"enabled": true, "iterations": 2, "ridge": 0.1, "min_step": 0.003, "frame_size": [270, 480]}
+      },
+      "source": "design decision (grey-world colour constancy on near-neutral pixels; shots are matched before the creative grade, as in colour-correction practice; closed_loop: the gains are solved on frames measured through the grade and the look, because the look re-adds a luma-dependent cast after a source-side match; least squares with ridge 0.1, two iterations)",
+      "ref": "White balance matching (grade.wb_estimate, grade.wb_gains, grade.closed_loop_gains; recorded in render.grade.wb)"
+    },
+    "brand_grade": {
+      "value": {
+        "enabled": true,
+        "default_look": "vibrant_pop",
+        "intensity": 0.5
+      },
+      "source": "design decision (one consistent brand grade across a set; default_look is the look most creatives chose, at intensity 0.5, the middle of the chosen range)",
+      "ref": "edit_tools.resolve_edit (after the plan and brand kit, the video look becomes the brand kit look, else default_look, at a fixed intensity, so every creative of a brand has the same grade; a replaced plan look is recorded in the edit report's dropped list; a render override still wins; the classic profile is untouched)"
+    },
+    "footage_kind": {
+      "value": {"cg_content_types": ["gameplay", "screen_recording"]},
+      "source": "design decision (on CG or screen-capture footage the palette is art direction, not a camera white balance, so wb_match, exposure_match and the PQ-15 cast test apply to camera footage only; the brief content_types decide: CG when every entry is in cg_content_types; a filmed phone screen is camera footage)",
+      "ref": "service.footage_kind (edit report editing.footage; QA pq15_colour cast N/A with the reason)"
+    },
+    "callout_anchor": {
+      "value": {"enabled": true, "max_spread": 0.12, "max_drift": 0.08, "max_per_slot": 1, "max_per_video": 2,
+                "max_label_words": 3, "min_start_sec": 0.15},
+      "source": "platform practice (product ads point out a feature with a ring or arrow and a one-to-three-word label when it is shown); design decision (the ring sits on the measured local-motion centre, never on a guess; no callout when the motion is spread over 0.12 of the frame, drifts more than 0.08, while a zoom moves the picture, in the first 0.15 s or with a label over 3 words; one per slot, two per video)",
+      "ref": "Callout anchor (service.callout_place, pro_edit.callout_anchor / anchor_on_canvas / source_time; edit report editing.edit.callouts[].anchor and dropped reasons)"
+    },
+    "tactile_level": {
+      "value": {"enabled": true, "max_gain_db": 24.0},
+      "source": "design decision (tactile slots play the clip sound 18-20 dB under the voice, the audio.json tactile_sound target; the gain limit keeps a near-silent slot from being lifted into its noise floor)",
+      "ref": "Tactile slot sound (the render brings a kept slot from its measured RMS level to the voiceover level plus under_voice_db, exempt from the original-sound bed level and ducking)"
+    },
+    "speed_ramp": {
+      "value": {"enabled": true, "profiles": ["standard", "punchy", "hype"], "into_roles": ["climax"],
+                "ramp_sec": 0.5, "steps": [1.25, 1.6, 2.0], "min_slot_sec": 1.2, "max_per_video": 1,
+                "accent_tol_frames": 1},
+      "source": "platform practice (a speed ramp into the cut is a staple of product and game ad edits); design decision (only into a climax cut on a downbeat or accent, on the slot before it; 0.5 s in three steps up to x2.0, the speed tool maximum; never on speaker slots, still pictures or slots under 1.2 s; one per video; calm and classic profiles do not ramp)",
+      "ref": "Speed ramp (edit_apply.ramp_targets / apply_ramp, effects.ramp_pieces; edit report editing.edit.speed_ramps and the slot's applied row)"
+    },
+    "recovery": {
+      "value": {
+        "stabilise": {"enabled": true, "jitter_min": 0.005, "jitter_full": 0.03, "zoom_min_pct": 2.0,
+                      "zoom_max_pct": 6.0, "maxangle_rad": 0.005, "smoothing_sec": 0.5, "shakiness": 5,
+                      "accuracy": 15, "border_check": {"enabled": true, "smoothing_steps": [1.0, 0.5, 0.25]}},
+        "denoise": {"enabled": true, "luma_mean_max": 0.2, "luma_full": 0.08, "noise_min": 2.0, "noise_full": 5.0,
+                    "noise_frames": 3, "hqdn3d_min": [1.5, 1.0, 3.0, 2.0],
+                    "hqdn3d_max": [3.0, 2.0, 5.0, 4.0]},
+        "sharpen": {"enabled": true, "sharp_rel_below": 0.5, "sharp_rel_full": 0.25, "cas_min": 0.2, "cas_max": 0.5},
+        "upscale": {"enabled": true, "up_min": 1.2, "up_full": 2.0, "cas_min": 0.2, "cas_max": 0.8, "max_upscale": 2.2}
+      },
+      "source": "design decision (recovery only when a measurement calls for it: sharpening runs from the soft-focus flag to full strength at the reject limits, so it acts only on clips the gate kept; stabilisation starts at half the slight-shake flag; denoise needs low light and a measured noise of at least 2 levels, never on noise-free CG; vidstab defaults and hqdn3d below its default strength; a crop enlarged 1.2x or more gets CAS sharpening up to 0.8 at 2x, the measured level that sharpens edges without halos; enlargement is capped at 2.2x; a slot whose exact stabiliser border exceeds the PQ-16 limit is rendered unstabilised); technical quality: Wu et al. (2023)",
+      "ref": "Footage recovery (restore.recovery_plan on CLIP.analysis_meta.measures; recorded in render.recovery with the measurement and the reason)"
+    },
+    "transition_vocabulary": {
+      "value": {
+        "state_tags": ["phone_mounted"],
+        "whip": {"enabled": true, "tail_sec": 0.5, "fps": 10, "frame_size": [320, 180], "min_speed": 0.08},
+        "match": {"enabled": true, "edge_sec": 0.04, "frame_size": [160, 90], "colour_grid": [4, 4],
+                  "shape_grid": [9, 16], "colour_de_scale": 30.0, "colour_min": 0.6, "shape_min": 0.55,
+                  "static_tol": 3, "margin": 0.1, "min_cuts": 4},
+        "split_edits": {"enabled": true, "j_scene_change_sec": 0.12, "l_after_climax_sec": 0.15}
+      },
+      "source": "platform practice of editing (a whip continues the camera move it cuts out of; a match cut joins two shots on a shared shape or colour and is never covered by a transition; J and L split edits); design decision (min_speed 0.08 of the frame per second is a visible pan; a match needs colour within 12 CIELAB deltaE and edge correlation 0.55, both 0.1 above the median cut of the edit, because a shared HUD made every cut look alike; J 0.12 s and L 0.15 s, 3-4 frames; a change of the observed product state is a state change)",
+      "ref": "Transition choice (transitions.content_motion / whip_direction: median phase-correlation shift of the outgoing slot's last tail_sec on the proxy; transitions.match_score on the outgoing slot's last frame and the incoming slot's first frame, then mark_matches against the edit's median (with at least min_cuts cuts); a match replaces a planned transition by a cut (recorded in dropped); transitions.split_edit: L after the climax, J at scene changes, else the style J-cut on transitions; signed lead into timeline.plan_handles; every decision in boundaries[].vocabulary)"
+    }
+  }
+}

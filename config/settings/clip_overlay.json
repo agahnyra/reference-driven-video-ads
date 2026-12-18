@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "description": "Supplementary clip observation: interface overlays and empty frame areas, with time spans. The model answers fixed options (clip_overlay.md); planning decides with code. clip_analysis.md and llm.json stay unchanged (RQ1 lock).",
+  "items": {
+    "route_task": {
+      "value": "clip_analysis",
+      "source": "design decision (the same provider chain and pinned model as the clip analysis observe the same footage; llm.json gets no new task while the RQ1 configuration is frozen, report §3.7)",
+      "ref": "§3.7, DFD 3.0, UC04"
+    },
+    "ui_overlay_options": {
+      "value": ["no", "brief", "most"],
+      "source": "design decision (three-level fixed answer as in report §3.3.1; brief = half of the clip or less)",
+      "ref": "§3.3.1"
+    },
+    "empty_area_options": {
+      "value": ["yes", "no"],
+      "source": "design decision (yes/no fixed answer, report §3.3.1)",
+      "ref": "§3.3.1"
+    },
+    "empty_area_max_moments": {
+      "value": 3,
+      "source": "design decision (one to three checkable time stamps, as the rationale at_sec of report §3.1.2)",
+      "ref": "§3.1.2"
+    },
+    "time_tolerance_sec": {
+      "value": 0.25,
+      "source": "design decision (a span or moment may start or end this far outside the clip; it is then clamped to the clip, so frame-rounding by the model is not an error)",
+      "ref": "T3.5"
+    }
+  }
+}

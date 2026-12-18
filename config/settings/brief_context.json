@@ -1,0 +1,62 @@
+{
+  "version": "1.1",
+  "description": "Brief and project context: limits of the free-text brief fields (purpose, target audience, things to avoid) and of the project information (description, verified facts), which of them switch the brief_context.md block on, the fact check of generated copy (R9: no unverified claims), and the language of all copy. The context is used only by the copy-writing tasks; clip and reference analysis never see it (observation only).",
+  "items": {
+    "language": {
+      "value": {
+        "options": {
+          "en": {"label": "English", "prompt_name": "English"},
+          "tr": {"label": "Türkçe", "prompt_name": "Turkish"}
+        },
+        "default": "en"
+      },
+      "source": "design decision (one language choice per brief that the voiceover, on-screen text, headline, CTA and subtitles all follow; Turkish and English are supported)",
+      "ref": "BRIEF.language"
+    },
+    "limits": {
+      "value": {
+        "purpose_max_chars": 600,
+        "target_audience_max_chars": 400,
+        "avoid_max_chars": 600,
+        "project_description_max_chars": 2000,
+        "project_facts_max": 30,
+        "project_fact_max_chars": 300
+      },
+      "source": "design decision (long enough for a key message, an audience and a short product summary; short enough to keep the copy-writing prompts small)",
+      "ref": "BRIEF.purpose, BRIEF.target_audience, BRIEF.avoid, PROJECT.description, PROJECT.facts"
+    },
+    "user_text_fields": {
+      "value": ["purpose", "target_audience", "avoid", "project_description", "project_facts"],
+      "source": "design decision (the context block is appended only when one of these fields has user text, or the brief language is not the default, so prompts stay byte-identical otherwise, as RQ2 needs)",
+      "ref": "Read when the prompts of the copy-writing tasks are built (RQ2)"
+    },
+    "fact_check": {
+      "value": {
+        "rules": ["unsupported_number"],
+        "severity": "warning",
+        "support_fields": ["product_name", "brand_name", "purpose", "target_audience", "project_description", "project_facts"],
+        "suffix_multipliers": {"k": 1000, "m": 1000000, "b": 1000000000},
+        "word_multipliers": {
+          "en": {
+            "thousand": {"value": 1000, "suffixes": [""]},
+            "million": {"value": 1000000, "suffixes": [""]},
+            "billion": {"value": 1000000000, "suffixes": [""]}
+          },
+          "tr": {
+            "bin": {"value": 1000, "suffixes": ["", "i", "e", "de", "den", "in", "lik", "ler", "lerce"]},
+            "milyon": {"value": 1000000, "suffixes": ["", "u", "a", "da", "dan", "un", "luk", "lar", "larca"]},
+            "milyar": {"value": 1000000000, "suffixes": ["", "ı", "a", "da", "dan", "ın", "lık", "lar", "larca"]}
+          }
+        },
+        "month_names": {
+          "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+          "tr": ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+        },
+        "abs_tolerance": 0,
+        "rel_tolerance": 0
+      },
+      "source": "design decision (report §3.4 and R9: the output carries no unverified claim; a number in generated copy must appear in the user's own brief or project text, the CTA, or the product or brand name; 'avoid' never supports a claim)",
+      "ref": "R9 fact check. Numbers match exactly after normalising thousands separators, decimal commas and k/m/b suffixes. Number words such as '10 bin' or '2 million' are multiplied (Turkish case suffixes follow vowel harmony), a numeric date gives its day, month and year, and a month name next to a number counts as its month number, so the same claim matches across Turkish and English."
+    }
+  }
+}

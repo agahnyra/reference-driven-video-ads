@@ -1,0 +1,58 @@
+{
+  "version": "1.1",
+  "description": "§3.3.1 candidate clip rules applied by code to the clips the model marks.",
+  "items": {
+    "duration": {
+      "value": {
+        "min_sec": 1.0,
+        "max_sec": 8.0
+      },
+      "source": "design decision",
+      "ref": "§3.3.1 (candidate clips last between one and eight seconds; clips shorter than one second are dropped)"
+    },
+    "within_shot": {
+      "value": true,
+      "source": "design decision",
+      "ref": "§3.3.1 (clips lie within a shot)"
+    },
+    "snap_to_cut_sec": {
+      "value": 0.5,
+      "source": "design decision",
+      "ref": "§3.3.1 (code snaps boundaries to the nearest cut within 0.5 seconds)"
+    },
+    "max_overlap": {
+      "value": {
+        "ratio": 0.5,
+        "relative_to": "shorter_clip",
+        "keep": "earlier"
+      },
+      "source": "design decision",
+      "ref": "§3.3.1 (clips overlap by at most 50%); measuring against the shorter clip and keeping the earlier one: design decision"
+    },
+    "natural_boundaries": {
+      "value": "instruction",
+      "source": "Smith (2012)",
+      "ref": "§3.3.1 (do not cut an action in the middle; start and end at natural moments) - enforced through the model instruction, not checkable by code"
+    },
+    "every_shot_covered": {
+      "value": {
+        "min_shot_sec": 1.0
+      },
+      "source": "design decision",
+      "ref": "§3.3.1 (the model marks candidate clips; every shot of at least one second gets at least one, so the quality gate, not the model, decides what is excluded)"
+    },
+    "keyframe_abstain": {
+      "value": {
+        "indicators": [
+          "shake",
+          "flicker",
+          "movement",
+          "sudden_start",
+          "fast_movement"
+        ]
+      },
+      "source": "design decision (still keyframes cannot show motion or change over time, §3.3.1; checked by comparing glm-4.5v video answers with claude-opus-5-5 keyframe answers on 44 clips)",
+      "ref": "§3.3.1: in ensemble mode a provider that answered from keyframes does not vote on these indicators when a provider that saw the video answered them"
+    }
+  }
+}

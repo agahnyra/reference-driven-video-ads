@@ -1,0 +1,84 @@
+{
+  "version": "1.4",
+  "description": "DFD 2.0 Preprocess Media: proxy, shot detection, keyframes, transcript, beats, and how footage is split into analysis requests. Also per-clip motion and brightness measurements, long mixed footage (shot detection with fades and dissolves, long-shot windows, output-budget segments, resumable per-segment jobs), speech with word timestamps, near duplicates by time-aligned frame hashes, and the product-state observation (clip_state), which runs in the ingest after the clip analysis within a per-media cost estimate and cap.",
+  "items": {
+    "proxy": {
+      "value": {"short_side": 720, "codec": "libx264", "crf": 28, "preset": "veryfast", "audio_bitrate": "96k"},
+      "source": "design decision",
+      "ref": "§3.3.1 (the model receives a 720p proxy)"
+    },
+    "shot_detection": {
+      "value": {"detector": "content", "threshold": 27.0, "min_scene_len_sec": 0.5},
+      "source": "design decision (PySceneDetect ContentDetector default threshold)",
+      "ref": "§3.3.1 (shot list detected by code), DFD 2.0"
+    },
+    "keyframes": {
+      "value": {"min_per_shot": 1, "max_per_shot": 3, "sec_per_keyframe": 3.0, "width": 640, "jpeg_quality": 85},
+      "source": "design decision",
+      "ref": "§3.3.1 (one to three keyframes per shot if the model does not accept video)"
+    },
+    "transcript": {
+      "value": {"engine": "faster-whisper", "model": "small", "compute_type": "int8", "beam_size": 5},
+      "source": "design decision",
+      "ref": "§3.3.1 (keyframes are sent with the transcript), §3.5"
+    },
+    "beats": {
+      "value": {"engine": "librosa", "sample_rate": 22050},
+      "source": "design decision",
+      "ref": "ERD MEDIA.beats, §3.5"
+    },
+    "analysis_segment": {
+      "value": {"max_sec": 60.0, "max_shots": 25},
+      "source": "design decision",
+      "ref": "§3.3.1 (one analysis request per group of consecutive shots, so each request stays within model input and output limits)"
+    },
+    "clip_motion": {
+      "value": {"fps": 20, "short_side": 270, "diff_lag_sec": 0.25, "profile_step_sec": 0.1, "centroid_step_sec": 0.5,
+                "peak_smooth_sec": 0.5, "peak_min_gap_sec": 1.0, "peaks_max": 3, "peak_min_motion": 0.45,
+                "pixel_noise": 0.04, "phase_min_response": 0.1, "camera_only_ratio": 0.35, "dim_luma_max": 0.2},
+      "source": "design decision (code measurements on the 720p proxy, not model answers; motion unit = mean |luma difference| x 100 between frames diff_lag_sec apart, the unit of the render measurement at 4 fps so selection.json measure_labels.static_max = peak_min_motion applies; camera motion removed by phase-correlation translation; dim_luma_max = selection.json measure_labels.dark_max, one definition of dark in the project: a library of usable game footage measured a median clip luma of 0.24 with the lower quartile at 0.18, and a clip seen as dark measured 0.19)",
+      "ref": "p2_preprocess clip_motion: PQ-8 closing action peak (action_peak_sec, motion_profile still tail), PQ-12 digital close-up (action_centroid), PQ-13 dark clip (dim); stored in CLIP.analysis_meta.measures"
+    },
+    "shot_detection_footage": {
+      "value": {"detector": "content+adaptive", "threshold": 27.0, "min_scene_len_sec": 0.5,
+                "adaptive": {"adaptive_threshold": 3.0, "window_width": 2, "min_content_val": 15.0}},
+      "source": "platform practice (PySceneDetect ContentDetector and AdaptiveDetector default parameters); design decision (the union of both detectors' cuts for user footage: on a game footage library AdaptiveDetector adds fades, dissolves and dialog pop-ins that ContentDetector misses, 75 boundaries in 757 s; reference analysis keeps shot_detection unchanged)",
+      "ref": "§3.3.1 (shot list detected by code). Fast in-game zooms inside one take are continuous camera moves, not cuts, and stay inside one shot"
+    },
+    "long_shot": {
+      "value": {"window_sec": 20.0},
+      "source": "design decision (a usable span longer than 20 s is split into equal windows, each analysed as its own request listing the shot with the window bounds, so the model marks at least one candidate clip per window: a 75 s take yields at least 4 candidates instead of 1; 20 s leaves room for about two distinct moments of up to 8 s, clip_rules.json duration)",
+      "ref": "§3.3.1; p3_analysis segments.windows_of (the windows of a long shot in the analysis requests)"
+    },
+    "segment_budget": {
+      "value": {"tokens_per_clip": 1250, "extra_clip_every_sec": 10.0, "budget_share": 0.8},
+      "source": "design decision (measured on one full analysis run with gemini-4-hydrogen: 137k output + 44k thinking tokens for 146 clips = about 1.25k tokens per candidate clip; a request is planned to use at most 80% of the provider's max_tokens so an answer is not truncated; a window is expected to hold one clip plus one per 10 s)",
+      "ref": "§3.3.1; p3_analysis pipeline (splits the shots into analysis requests); llm.json clip_analysis max_tokens"
+    },
+    "jobs": {
+      "value": {"preprocess_timeout_sec": 3600, "segment_timeout_sec": 900, "finish_timeout_sec": 1800, "retries": 1},
+      "source": "design decision (one RQ job per analysis request: a request is one model call with at most 2 correction rounds; a failed or timed-out request is retried once, then the media stops as failed with its progress and can be resumed from the first unfinished request)",
+      "ref": "DFD 2.0, 3.0; p2_preprocess jobs (timeouts and retries of the preprocess, segment and finish jobs)"
+    },
+    "clip_state_pass": {
+      "value": {"enabled": true, "usd_per_source_minute": 0.1, "max_usd": 2.0},
+      "source": "design decision (the planning hook gate, say_show, render N-13 hero_clip and the closing gates read the clip_state tags, so a new upload without them would fail those gates silently: the ingest runs the pass after the clip analysis, only on rights-cleared media (UC03) and only for clips without an answer of the current clip_state rules. usd_per_source_minute: the estimate per minute of footage the pass's requests send (each request sends its whole analysis segment); a full pass over 66 clips measured 0.090 USD per minute, rounded up so the estimate errs high. max_usd: the cap of one pass on one media, checked before the pass starts (estimate above it = the pass does not run and the media shows the reason) and enforced on the media's cost ledger while it runs; about three times the measured full pass and half of the analysis pass's own per-media maximum (llm.json media_cost_cap max_usd 4.0))",
+      "ref": "UC03, N-10, N-13; p2_preprocess jobs.observe_states_safely"
+    },
+    "speech": {
+      "value": {"snap_max_sec": 1.0, "sentence_gap_sec": 0.3, "speech_share_min": 0.2, "unheard_min_sec": 0.5},
+      "source": "design decision (a clip edge inside a spoken sentence moves to the nearest sentence boundary within 1 s, staying inside its window and within the clip duration rules; a sentence boundary is the end of a word ending in . ! ? or a pause of 0.3 s or more; a clip is a speech clip when transcribed words cover 20% of it; Whisper segments are first filtered with audio.json transcript_filter, one definition of a reliable transcript; voiced regions of the voice-activity detector that no transcribed sentence covers for 0.5 s or more, about two short words, count as sentences too, so an edge in speech the transcript missed or filtered out is still snapped or flagged)",
+      "ref": "§3.3.1; p3_analysis pipeline (speech clips and clip edges); Smith (2012) natural boundaries (clip_rules.json natural_boundaries)"
+    },
+    "near_duplicate": {
+      "value": {"hash": "dct64", "step_sec": 0.5, "max_frames": 40, "max_hamming": 10, "min_shared_frames": 3, "min_shared_share": 0.5},
+      "source": "design decision (perceptual DCT hash: 64 bits of the 8x8 lowest frequencies of a 32x32 luma image, one every 0.5 s of the clip, at most 40 per clip; two frames match within 10 of 64 bits; two clips are near duplicates when, at the best time alignment of their frame sequences, at least 3 aligned frames (1.5 s) and half of the shorter clip's frames match, i.e. they share at least half of the shorter clip's footage. The time alignment matches the same footage cut with different in/out points, which frames at fixed shares of each clip cannot)",
+      "ref": "DFD 3.0; p3_analysis dedup (near-duplicate clips of the library)"
+    },
+    "transcript_footage": {
+      "value": {"model": "small", "compute_type": "int8", "beam_size": 5, "chunks": {"vad_min_silence_sec": 0.3, "pad_sec": 0.2, "merge_gap_sec": 0.0, "max_chunk_sec": 30.0}},
+      "source": "design decision (footage transcript for word timing with the same faster-whisper model as transcript, run once per speech chunk found by its bundled Silero VAD, so the language is detected per chunk; one language per file misses the lines of a second language. A pause of 0.3 s splits chunks and chunks are not merged (0.2 s padding; 30 s is Whisper's window): read ad lines are separated by pauses of about 0.4-0.9 s. Measured on a synthetic video with lines in two languages (a development set, not RQ data): one call per file heard 6 of 10 lines (all 4 Turkish lines missed), Whisper's multilingual option 6 of 10, 0.5 s chunks merged across 1 s joined Turkish and English lines into one chunk (6 of 10), 0.3 s unmerged chunks 10 of 10. Known limit: on chunks under about 1 s the language can be misdetected and the words garbled; timing stays usable)",
+      "ref": "DFD 2.0; p2_preprocess analyzers.transcribe_footage (word timestamps for speech)"
+    }
+  }
+}

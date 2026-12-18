@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "id": "900000000000004",
+      "page_id": "111",
+      "ad_delivery_start_time": "2026-11-12",
+      "ad_snapshot_url": "https://www.facebook.com/ads/archive/render_ad/?id=900000000000004&access_token=FAKE-META-TOKEN",
+      "ad_delivery_stop_time": "2026-12-31",
+      "ad_creative_bodies": [
+        "Glow all day!"
+      ],
+      "ad_creative_link_titles": [
+        "GlowCo Serum"
+      ]
+    },
+    {
+      "id": "900000000000005",
+      "page_id": "111",
+      "ad_delivery_start_time": "2026-11-19T08:00:00+0000",
+      "ad_snapshot_url": "https://www.facebook.com/ads/archive/render_ad/?id=900000000000005&access_token=FAKE-META-TOKEN"
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "QVFIUmx",
+      "after": "QVFIUmy"
+    }
+  }
+}

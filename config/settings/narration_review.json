@@ -1,0 +1,191 @@
+{
+  "version": "1.4",
+  "description": "N-11 listening observation: an audio-capable model hears the final mix of a rendered creative, or a sound file without picture, and answers fixed-choice questions with a short justification and a timestamp; it gives no score. Code turns the answers into the N-11 check; render QA shows it. Not an RQ1/RQ2 measure.",
+  "items": {
+    "questions": {
+      "value": {
+        "narration_flow": {
+          "options": [
+            "one_continuous_read",
+            "separate_fragments",
+            "no_narration"
+          ]
+        },
+        "voice_accent": {
+          "options": [
+            "native",
+            "foreign_accent",
+            "no_narration"
+          ]
+        },
+        "delivery": {
+          "options": [
+            "natural_conversational",
+            "monotone_robotic",
+            "no_narration"
+          ]
+        },
+        "tone_variation": {
+          "options": [
+            "yes",
+            "partly",
+            "no_monotone",
+            "no_narration"
+          ]
+        },
+        "delivery_fits_line": {
+          "options": [
+            "yes",
+            "partly",
+            "no",
+            "no_narration"
+          ]
+        },
+        "unnatural_pauses": {
+          "options": [
+            "none",
+            "some",
+            "many",
+            "no_narration"
+          ]
+        },
+        "sfx_audible": {
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "music_level_jumps_during_speech": {
+          "options": [
+            "yes",
+            "no",
+            "no_music",
+            "no_narration"
+          ]
+        },
+        "speech_intelligible_over_music": {
+          "options": [
+            "yes",
+            "no",
+            "no_narration"
+          ]
+        },
+        "voice_text_compete": {
+          "options": [
+            "yes",
+            "no",
+            "no_narration",
+            "no_picture"
+          ]
+        }
+      },
+      "source": "design decision",
+      "ref": "N-11 (naturalness standard): one continuous read or fragments, native or foreign accent, natural or robotic delivery, unnatural pauses none/some/many, effects audible, music jumping during speech, speech intelligible over music, voice and on-screen text competing, tone variation between sentences, delivery fitting the line; voice_text_compete is no_picture when only a sound file is heard; fixed options, the model observes and code decides (report §3.1.2)"
+    },
+    "no_narration": {
+      "value": {
+        "question": "narration_flow",
+        "option": "no_narration",
+        "dependent": [
+          "voice_accent",
+          "delivery",
+          "tone_variation",
+          "delivery_fits_line",
+          "unnatural_pauses",
+          "music_level_jumps_during_speech",
+          "speech_intelligible_over_music",
+          "voice_text_compete"
+        ]
+      },
+      "source": "design decision",
+      "ref": "answer consistency: without narration every narration question is answered no_narration, with narration none is (returned to the model for correction, at most 2 rounds, T3.5)"
+    },
+    "verdict": {
+      "value": {
+        "fail_on": {
+          "narration_flow": [
+            "separate_fragments"
+          ],
+          "voice_accent": [
+            "foreign_accent"
+          ],
+          "delivery": [
+            "monotone_robotic"
+          ],
+          "unnatural_pauses": [
+            "many"
+          ],
+          "music_level_jumps_during_speech": [
+            "yes"
+          ],
+          "speech_intelligible_over_music": [
+            "no"
+          ],
+          "voice_text_compete": [
+            "yes"
+          ],
+          "tone_variation": [
+            "no_monotone",
+            "partly"
+          ],
+          "delivery_fits_line": [
+            "no",
+            "partly"
+          ]
+        },
+        "warn_on": {
+          "unnatural_pauses": [
+            "some"
+          ]
+        },
+        "fail_if_planned_but_not_heard": {
+          "sfx_audible": {
+            "planned": "sfx",
+            "not_heard": [
+              "no"
+            ]
+          },
+          "narration_flow": {
+            "planned": "voiceover",
+            "not_heard": [
+              "no_narration"
+            ]
+          }
+        },
+        "not_applicable": {
+          "voice_text_compete": [
+            "no_picture"
+          ]
+        }
+      },
+      "source": "design decision (never robotic: a calm, partly varied read is heard as monotone and fails)",
+      "ref": "N-11, N-12: any robotic sign fails the creative; some unnatural pauses is reported, not failed; effects and narration count only when the edit report says they were planned (audio.items type sfx or voiceover); tone_variation no_monotone or partly and delivery_fits_line no or partly fail"
+    },
+    "input": {
+      "value": {
+        "video_max_mb": 20,
+        "proxy_audio": true
+      },
+      "source": "design decision",
+      "ref": "the rendered file is sent with its sound track; above video_max_mb a proxy with audio (preprocess.json proxy) is sent instead (same limit as final_video_review)"
+    },
+    "no_picture": {
+      "value": {
+        "question": "voice_text_compete",
+        "option": "no_picture"
+      },
+      "source": "design decision",
+      "ref": "a sound file without picture (a voice sample) answers voice_text_compete with no_picture, and only then; it is not judged (N/A)"
+    },
+    "gate": {
+      "value": {
+        "repeats": 5,
+        "rule": "majority",
+        "min_call_passes": 3,
+        "min_answer_votes": 3
+      },
+      "source": "design decision (listener calls vary on near-identical audio, so one or two calls in a row pass or fail a read by chance; a majority of independent calls does not)",
+      "ref": "N-11, N-12 release gate (qa --observe on a finished creative): repeats independent listener calls, each call's answers stored; each question is decided by the majority (min_answer_votes) of its per-call pass values, not of the raw answer, so two passing answers such as unnatural_pauses none and some count together; partly still fails a call; N-11 passes when no question fails and at least min_call_passes calls pass; a call without an answer leaves N-11 not observed. Known-bad reads still fail under the majority rule (golden check). The voiceover take pick and the placed read use the same rule and gate"
+    }
+  }
+}

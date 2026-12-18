@@ -1,0 +1,328 @@
+{
+  "version": "1.7",
+  "description": "Editing style presets (typography, end card, transitions, colour matching, motion, reframing and audio balance), resolved by goal, channel and content type, then the project brand kit (DFD 4.0, DFD 5.0, R8).",
+  "items": {
+    "default_preset": {
+      "value": "clean_bold",
+      "source": "design decision",
+      "ref": "style.resolve (order: default preset → matching rules → project brand kit)"
+    },
+    "presets": {
+      "value": {
+        "clean_bold": {
+          "text_style": "clean_box",
+          "end_card": {
+            "enabled": true,
+            "sec": 1.8,
+            "min_clip_sec": 0.8,
+            "variant": "reward_card",
+            "cta_style": "button"
+          },
+          "transitions": {
+            "same_scene": "cut",
+            "scene_change": "dissolve",
+            "scene_change_sec": 0.2,
+            "after_hook": "cut",
+            "scene_luma_jump": 0.12,
+            "audio_xfade_sec": 0.06,
+            "j_cut_sec": 0.1
+          },
+          "color": {
+            "normalize": true,
+            "strength": 0.75,
+            "target_luma_min": 0.3,
+            "target_luma_max": 0.42,
+            "gamma_min": 0.85,
+            "gamma_max": 1.5,
+            "sat_min": 0.85,
+            "sat_max": 1.2,
+            "look": {
+              "contrast": 1.04,
+              "saturation": 1.08,
+              "sharpen": 0.3,
+              "lut": null
+            }
+          },
+          "motion": {
+            "push_in": 0.05
+          },
+          "audio": {
+            "original_under_music_db": -10.0,
+            "end_fade_sec": 0.35
+          }
+        },
+        "gameplay_punchy": {
+          "text_style": "bold_outline",
+          "end_card": {
+            "variant": "reward_card"
+          }
+        }
+      },
+      "source": "design decision; motion restraint: report §3.2 (a clip that looks too polished reads as an ad); colour matching: Datta et al. (2006), Wu et al. (2023); transitions: Smith (2012); brand end card kept short: Teixeira et al. (2010); every preset ends on the reward_card end card, 1.6-2.0 s (PQ-10)",
+      "ref": "style.resolve (a preset names a text style and an end-card variant; a shot below selection.json measure_labels.static_max gets the push-in)"
+    },
+    "resolve": {
+      "value": [
+        {
+          "match": {
+            "goal": "conversion"
+          },
+          "overrides": {
+            "end_card": {
+              "sec": 1.8,
+              "cta_style": "button"
+            }
+          }
+        },
+        {
+          "match": {
+            "goal": "sharing"
+          },
+          "overrides": {
+            "text_style": "white_pills",
+            "end_card": {
+              "sec": 1.6,
+              "cta_style": "button"
+            }
+          }
+        },
+        {
+          "match": {
+            "goal": "awareness"
+          },
+          "overrides": {
+            "text_style": "cinematic_band",
+            "end_card": {
+              "sec": 1.6,
+              "cta_style": "button"
+            }
+          }
+        },
+        {
+          "match": {
+            "goal": "skippable"
+          },
+          "overrides": {
+            "text_style": "bold_outline",
+            "end_card": {}
+          }
+        },
+        {
+          "match": {
+            "channel": "reddit"
+          },
+          "overrides": {
+            "end_card": {
+              "components": {
+                "brand_line": false
+              }
+            }
+          }
+        }
+      ],
+      "source": "design decision; brand exposure length: Teixeira et al. (2010); native-looking captions for sharing: platform practice (TikTok creative best practices); every goal ends on the filled animated button and the lighter outline CTA, Teixeira et al. (2012), is left to a brand kit, because it read weak at the end; end card 1.8 s for conversion, at least 1.6 s otherwise (PQ-10)",
+      "ref": "style.resolve (rules apply in order and later rules win; the project brand kit wins over all rules; a render may override text style and end-card variant)"
+    },
+    "brand_defaults": {
+      "value": {
+        "primary_color": "#FFD23F",
+        "on_primary_color": "#141414",
+        "secondary_color": "#15171C"
+      },
+      "source": "design decision",
+      "ref": "Used when the project brand kit has no colours; secondary = gradient end"
+    },
+    "safe_zones": {
+      "value": {
+        "instagram_reels": {
+          "9:16": {
+            "top": 0.14,
+            "bottom": 0.35,
+            "side": 0.08
+          },
+          "4:5": {
+            "top": 0.06,
+            "bottom": 0.08,
+            "side": 0.06
+          },
+          "16:9": {
+            "top": 0.07,
+            "bottom": 0.1,
+            "side": 0.05
+          }
+        },
+        "tiktok": {
+          "9:16": {
+            "top": 0.1,
+            "bottom": 0.26,
+            "side": 0.13
+          },
+          "4:5": {
+            "top": 0.08,
+            "bottom": 0.16,
+            "side": 0.1
+          },
+          "1:1": {
+            "top": 0.06,
+            "bottom": 0.12,
+            "side": 0.08
+          },
+          "16:9": {
+            "top": 0.06,
+            "bottom": 0.1,
+            "side": 0.06
+          }
+        },
+        "facebook_reels": {
+          "9:16": {
+            "top": 0.14,
+            "bottom": 0.35,
+            "side": 0.08
+          },
+          "4:5": {
+            "top": 0.06,
+            "bottom": 0.08,
+            "side": 0.06
+          },
+          "16:9": {
+            "top": 0.07,
+            "bottom": 0.1,
+            "side": 0.05
+          }
+        },
+        "meta_ads": {
+          "9:16": {
+            "top": 0.14,
+            "bottom": 0.35,
+            "side": 0.08
+          },
+          "4:5": {
+            "top": 0.06,
+            "bottom": 0.08,
+            "side": 0.06
+          },
+          "16:9": {
+            "top": 0.07,
+            "bottom": 0.1,
+            "side": 0.05
+          }
+        },
+        "reddit": {
+          "9:16": {
+            "top": 0.08,
+            "bottom": 0.2,
+            "side": 0.06
+          },
+          "4:5": {
+            "top": 0.05,
+            "bottom": 0.08,
+            "side": 0.05
+          },
+          "16:9": {
+            "top": 0.06,
+            "bottom": 0.12,
+            "side": 0.05
+          }
+        },
+        "x": {
+          "9:16": {
+            "top": 0.08,
+            "bottom": 0.2,
+            "side": 0.06
+          },
+          "4:5": {
+            "top": 0.05,
+            "bottom": 0.08,
+            "side": 0.05
+          },
+          "16:9": {
+            "top": 0.06,
+            "bottom": 0.12,
+            "side": 0.05
+          }
+        }
+      },
+      "source": "platform practice (Meta Reels: keep about 14 % at the top, 35 % at the bottom and 6 % at the sides free of text; feed and landscape placements have smaller overlays; TikTok 9:16 feed: the top 10 % holds the tabs, the bottom 26 % the caption and navigation, the right 13 % the action rail; centred text keeps the rail margin on both sides)",
+      "ref": "On-screen text, CTA and end card stay inside the safe zone of the plan channel and format"
+    },
+    "measure": {
+      "value": {
+        "fps": 4,
+        "width": 480,
+        "height": 270,
+        "dark_floor": 0.15,
+        "bright_ramp": 0.25,
+        "sat_floor": 0.12,
+        "sat_ramp": 0.2,
+        "dark_lead_ratio": 0.6,
+        "dark_lead_abs": 0.06,
+        "dark_lead_max_sec": 1.0,
+        "wb_sat_max": 0.2,
+        "wb_luma_min": 0.12,
+        "wb_luma_max": 0.92,
+        "wb_iterations": 3
+      },
+      "source": "design decision; exposure as a technical quality feature: Wu et al. (2023); design decision for white balance: the cast is read from near-neutral pixels (the grey-world assumption restricted to low-saturation mid-tones)",
+      "ref": "Footage measures (measured on the 720p proxy; wb_*: near-neutral pixels by HSV saturation and luma, refined wb_iterations times so a strong cast does not push the real greys out; clipped and crushed pixels carry no cast)"
+    },
+    "reframe": {
+      "value": {
+        "crop_min_retained": 0.75,
+        "center_prior_sigma": 0.3,
+        "max_pan_from_anchor": 0.15,
+        "max_full_bleed_upscale": 2.2,
+        "pillar": {
+          "16:9": {"fg_aspects": [[4, 5], [3, 4], [9, 16]], "min_kept": 0.88},
+          "1:1": {"fg_aspects": [[4, 5], [3, 4], [9, 16]], "min_kept": 0.88}
+        },
+        "stacked": {
+          "9:16": {
+            "fg_aspects": [
+              [
+                1,
+                1
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                4,
+                3
+              ]
+            ],
+            "fg_top": 0.255,
+            "min_kept": 0.88
+          },
+          "4:5": {
+            "fg_aspects": [
+              [
+                1,
+                1
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                4,
+                3
+              ]
+            ],
+            "fg_top": 0.2,
+            "min_kept": 0.88
+          }
+        },
+        "min_window_share": 0.72,
+        "content_quantile": 0.04,
+        "content_margin": 0.06,
+        "min_source_px_per_output_px": 0.75,
+        "max_zoom_full_bleed": 1.0,
+        "bg_blur_share": 0.035,
+        "bg_darken": 0.5
+      },
+      "source": "design decision (thresholds from measured footage: a crop window keeps 47-53 % of the content energy on UI screens and 60-68 % on gameplay; a full-bleed crop that would enlarge a slot more than 2.2x, the measured upscale ceiling of edit_tools recovery.upscale, takes the foreground layout); report §3.2 (a poor fit to the vertical frame is a reason to reject a clip); platform practice (a vertical source on a square or landscape canvas is shown at full height over its own blurred copy)",
+      "ref": "Reframing (content-aware window, one layout per plan; no punch-in on a landscape canvas; pillar layout and the full-bleed pixel floor)"
+    }
+  }
+}

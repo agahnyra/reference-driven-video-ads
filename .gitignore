@@ -1,0 +1,26 @@
+# secrets
+.env
+.env.*
+!.env.example
+# runtime data
+/data/
+/storage/
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+# node
+node_modules/
+.next/
+web/out/
+# os/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+tsconfig.tsbuildinfo
+*.tsbuildinfo

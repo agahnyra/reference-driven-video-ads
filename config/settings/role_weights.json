@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "description": "Table 3.4 role weights and §3.3.3 rules. RS(c, r) = sum w(r, f) * s(c, f) / sum w(r, f). Brand weights depend on the campaign goal and are merged in by code.",
+  "items": {
+    "roles": {
+      "value": ["hook", "establishing", "feature", "usage", "climax", "closing"],
+      "source": "Quesenberry and Coolsen (2014); hook as an opening specific to short formats: design decision",
+      "ref": "§3.3.3 (six roles following the five-act dramatic form)"
+    },
+    "weights": {
+      "value": {
+        "hook": {"technical_quality": 2, "aesthetics": 1, "product_clarity": 3, "attention": 3, "emotion": 2},
+        "establishing": {"technical_quality": 2, "aesthetics": 3, "human_presence": 1, "scale_fit": 3},
+        "feature": {"technical_quality": 2, "aesthetics": 1, "product_clarity": 3, "information_value": 3, "scale_fit": 2},
+        "usage": {"technical_quality": 1, "aesthetics": 2, "product_clarity": 1, "emotion": 3, "human_presence": 3, "information_value": 1},
+        "climax": {"technical_quality": 2, "aesthetics": 3, "product_clarity": 2, "attention": 2, "emotion": 3, "scale_fit": 2},
+        "closing": {"technical_quality": 2, "aesthetics": 2, "product_clarity": 3, "scale_fit": 1}
+      },
+      "source": "Quesenberry and Coolsen (2014); weights 3/2/1: design decision",
+      "ref": "T3.4 (campaign goal: sharing; brand row merged from brand_weight_<goal>)"
+    },
+    "preferred_scale": {
+      "value": {"establishing": "wide", "feature": "close", "climax": "close", "closing": "medium"},
+      "source": "design decision",
+      "ref": "T3.4 Scale fit row"
+    },
+    "scale_fit": {
+      "value": {"order": ["wide", "medium", "close", "detail"], "preferred": 5, "one_step": 3, "other": 1},
+      "source": "design decision",
+      "ref": "§3.3.3 (5 for the preferred scale, 3 one step away and 1 otherwise); scale order: design decision"
+    },
+    "brand_weight_sharing": {
+      "value": {"hook": {"weight": 1, "inverse": true, "inverse_base": 6}, "closing": {"weight": 3}},
+      "source": "Tellis et al. (2019)",
+      "ref": "§3.3.3 (sharing: hook rewards a brand kept in the background, 6 - brand score, weight 1; only the closing weights the brand, 3)"
+    },
+    "brand_weight_skippable": {
+      "value": {"hook": {"weight": 1}, "establishing": {"weight": 1}, "feature": {"weight": 1}, "usage": {"weight": 1}, "climax": {"weight": 1}, "closing": {"weight": 3}},
+      "source": "Teixeira et al. (2010)",
+      "ref": "§3.3.3 (skippable ad: weight 1 in the hook and middle roles, 3 in the closing)"
+    },
+    "brand_weight_awareness": {
+      "value": {"hook": {"weight": 2}, "closing": {"weight": 3}},
+      "source": "Elsen et al. (2016)",
+      "ref": "§3.3.3 (awareness: weight 2 in the hook, 3 in the closing)"
+    },
+    "brand_weight_conversion": {
+      "value": {"hook": {"weight": 1}, "establishing": {"weight": 1}, "feature": {"weight": 1}, "usage": {"weight": 1}, "climax": {"weight": 1}, "closing": {"weight": 3}},
+      "source": "design decision (the report gives no brand weights for conversion; paid conversion ads are skippable placements, so the skippable pattern of Teixeira et al. (2010) is reused)",
+      "ref": "§3.3.3"
+    },
+    "default_goal": {
+      "value": "sharing",
+      "source": "design decision (role scores use the goal of the project's latest brief; Table 3.4 is defined for sharing)",
+      "ref": "T3.4"
+    },
+    "hook_profile_bonus": {
+      "value": {"bonus": 0.5, "max": 5},
+      "source": "design decision",
+      "ref": "T3.5 Reference profile (+0.5 hook score, max. 5, for clips matching the dominant hook type)"
+    }
+  }
+}

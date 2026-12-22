@@ -2346,9 +2346,10 @@ def render_plan(db: Session, plan: Plan, aspect_ratio: str | None = None, overri
     return creative
 
 
-def audio_needed(brief: Brief, plan: Plan) -> bool:
+def audio_needed(db: Session, brief: Brief, plan: Plan) -> bool:
     """True when the brief requires a voiceover and the plan has no current take: none was generated, it was
-    rejected, or the narration changed after it was recorded."""
+    rejected, the narration changed after it was recorded, or the storyboard changed after the script was written."""
+    from app.p4_planning.narration import outdated
     from app.p4_planning.service import take_words
     from app.p5_render.qa import vo_required
 
@@ -2359,7 +2360,9 @@ def audio_needed(brief: Brief, plan: Plan) -> bool:
     if (audio.get("voiceover") or {}).get("status") != "generated":
         return True
     scripted = bool((meta.get("voiceover") or {}).get("sentences"))
-    return scripted and audio.get("subtitle_source") == "voiceover" and take_words(meta) is None
+    if scripted and audio.get("subtitle_source") == "voiceover" and take_words(meta) is None:
+        return True
+    return outdated(db, plan)
 
 
 def _wait_for_audio_build(plan_id: int) -> None:
@@ -2407,7 +2410,7 @@ def produce_job(plan_id: int, aspect_ratio: str | None = None, overrides: dict |
         stage("audio")
         _wait_for_audio_build(plan_id)
         db.refresh(plan)
-        if audio_needed(brief, plan):
+        if audio_needed(db, brief, plan):
             if plan.status == "approved":  # voice-led cuts move the storyboard, so it is approved again below
                 reopen(db, plan, user_id)
             made = produce_audio(plan_id)  # builds, repairs and commits in its own session

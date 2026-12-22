@@ -55,6 +55,24 @@ def test_finished_audio_and_music_are_not_produced_again(steps):
     assert steps.ran == ["render_job"]
 
 
+@pytest.mark.parametrize(("source", "changed", "expected"), [
+    ("model", True, ["reopen", "audio", "approve", "music", "render_job"]),
+    ("model", False, ["render_job"]),
+    ("user", True, ["render_job"]),  # the editor's words are kept
+])
+def test_changed_storyboard_gets_a_new_voiceover(steps, monkeypatch, source, changed, expected):
+    from app.p4_planning import narration
+
+    monkeypatch.setattr(narration, "context", lambda _db, _p: (SimpleNamespace(cta_text="Go"), [], [], None, None))
+    current = narration.fingerprint([], [], "Go")
+    steps.plan.status = "approved"
+    steps.plan.plan_meta.update(
+        audio={**steps.audio, "auto_music": {"status": "done"}},
+        voiceover={"mode": narration.MODE, "source": source, "storyboard": "before the edit" if changed else current})
+    rsvc.produce_job(1, "9:16", {}, 7)
+    assert steps.ran == expected
+
+
 def test_no_voice_at_all_stops_before_the_render_with_its_reason(steps):
     steps.audio = {"status": "failed", "error": "no provider"}
     rsvc.produce_job(1, "9:16", {}, 7)

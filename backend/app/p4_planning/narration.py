@@ -1308,6 +1308,17 @@ def fingerprint(slots: list[SlotLine], clips: list[int], cta: str | None) -> str
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
 
 
+def outdated(db: Session, plan: Plan) -> bool:
+    """True when the model wrote the stored script for another storyboard: a clip, an on-screen text or the call to
+    action changed since. The render then has the script written and recorded again. An editor's script is never
+    outdated here, because the model does not replace the editor's words."""
+    v = stored(plan)
+    if not v or v.get("source") == "user" or not v.get("storyboard"):
+        return False
+    brief, slots, clips, _, _ = context(db, plan)
+    return v["storyboard"] != fingerprint(slots, clips, brief.cta_text)
+
+
 def context(db: Session, plan: Plan) -> tuple[Brief, list[SlotLine], list[int], Checks, dict | None]:
     from app.p4_planning import service as svc
     from app.p4_planning.audio.service import voiceover_story

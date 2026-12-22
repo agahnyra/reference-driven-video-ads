@@ -1,5 +1,5 @@
 {
-  "version": "1.98",
+  "version": "1.99",
   "description": "Audio plan: voiceover script and TTS, licensed music/SFX search, subtitles, beat alignment and mixing (UC07–UC09, UC12, DFD 4.0 audio flows, D9, R9).",
   "items": {
     "voiceover_delivery": {
@@ -186,6 +186,11 @@
             "enabled": true,
             "source": "design decision (a model script can pass the text checks and still be heard as separate fragments in every take; one rewrite with the listener finding and one more take per audio job)"
           }
+        },
+        "auto_repair": {
+          "attempts": 3,
+          "allowance_usd": 0.15,
+          "source": "design decision (a render request ends in a video: a build that fails is repaired and tried again, and after the last attempt a rejected take is used and its finding is shown in the quality review)"
         }
       },
       "source": "design decision; platform practice (ElevenLabs v3/v4 prompting guide: audio tags, punctuation)",

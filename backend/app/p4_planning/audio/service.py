@@ -1060,18 +1060,18 @@ def overrun_tol(tc: dict | None = None) -> float:
 
 
 def fit_rejection(take_info: dict | None, nat_report: dict) -> dict | None:
-    """A take that does not fit is "rejected (N-2)": it ends past the video less its
-    tail (``take.overrun_sec``), or the read as placed fails N-2 (``naturalness`` checks). Render refuses a rejected
-    voiceover; the script must change before a rebuild. Per-slot lines (no take) are not judged here."""
+    """A take that ends past the video less its tail (``take.overrun_sec``) is "rejected (N-2)", because its last
+    words would be cut off; the script must change before a rebuild. The syllable rate alone never rejects a take: it
+    stays in ``naturalness`` as a recommendation, and the listener (N-11) judges how the read sounds. Per-slot lines
+    (no take) are not judged here."""
     if not take_info:
         return None
     over = float(take_info.get("overrun_sec") or 0.0)
     tol = float(take_info["overrun_tol_sec"]) if "overrun_tol_sec" in take_info else overrun_tol()
     bad = [c for c in nat_report.get("checks") or [] if c.get("gate") == "N-2" and not c.get("pass")]
-    if over <= tol + 1e-6 and not bad:
+    if over <= tol + 1e-6:
         return None
-    why = ([f"the read ends {over:.2f} s past the video less its tail (tolerance {tol:.3f} s)"]
-           if over > tol + 1e-6 else []) + [
+    why = [f"the read ends {over:.2f} s past the video less its tail (tolerance {tol:.3f} s)"] + [
         f"{c['measure']} {c['value']} outside {c.get('min')}-{c.get('max')}" for c in bad]
     return {"gate": "N-2", "status": "rejected (N-2): the take does not fit the video", "overrun_sec": over,
             "reason": "; ".join(why) + "; shorten the script and rebuild"}
@@ -1712,6 +1712,95 @@ def build_ai_audio_job(plan_id: int, subtitle_source: str = "auto") -> None:
         if plan is not None:
             _set_meta(plan, status="failed", error=str(e)[:2000])
             db.commit()
+    finally:
+        db.close()
+
+
+def repair_feedback(vo: dict) -> str:
+    """What the writer is told about a voiceover that was not usable (pure)."""
+    rej = vo.get("rejected") or {}
+    if rej.get("gate") == "N-2":
+        return (f"the read ran {float(rej.get('overrun_sec') or 0):.1f} s past the end of the video, so its last words "
+                "would be cut off; write a shorter script")
+    if rej:
+        return flow_feedback(rej) or f"a listener rejected the voiceover: {rej.get('reason')}"
+    return str(vo.get("status") or "the voiceover could not be made")
+
+
+def _repair(db: Session, plan: Plan, cfg: dict) -> None:
+    """Change what stopped the last build so that the next one can pass: a new script for a rejected or unusable one,
+    a small logged allowance for a spend cap reached halfway. A provider or network error needs only the next try."""
+    from app.p4_planning import narration
+    from app.p4_planning.audio import allowance as alw
+
+    meta = _meta(plan)
+    vo = meta.get("voiceover") or {}
+    stored = narration.stored(plan) or {}
+    if not vo.get("generated") and "cap" in str(vo.get("status")).lower():
+        grant_allowance(db, plan, "voiceover", cfg["allowance_usd"], "finish the video of a render request", "system")
+        return
+    unusable = bool(narration.unusable_errors(stored))
+    if stored.get("source") != "model" or not (vo.get("rejected") or vo.get("rate_probe", {}).get("stop") or unusable):
+        return
+    cap = float(vo.get("cap_usd") or 0.0) + alw.total(meta, "voiceover")
+    if vo.get("rejected") and float(vo.get("spent_usd") or 0.0) + float(vo.get("estimate_usd") or 0.0) > cap:
+        grant_allowance(db, plan, "voiceover", cfg["allowance_usd"], "one more take for a render request", "system")
+    text = "; ".join(narration.unusable_errors(stored)[:4]) if unusable else repair_feedback(vo)
+    try:
+        narration.rewrite_for_listener(db, plan, text, trigger="render request repair")
+    except narration.NarrationUnusable as e:  # the next round writes again
+        log.warning("plan %s: rewritten script still has errors: %s", plan.plan_id, e)
+
+
+def accept_take(db: Session, plan: Plan) -> bool:
+    """Use the last take although a check rejected it, once the repairs are used up, so the user gets a video to
+    judge. The finding is kept in ``voiceover.accepted_with`` and render QA still reports it. False without a take."""
+    vo = dict(_meta(plan).get("voiceover") or {})
+    rej = vo.pop("rejected", None)
+    if not vo.get("generated") or not rej:
+        return False
+    _set_meta(plan, voiceover={**vo, "status": "generated", "accepted_with": rej}, status="building", error=None)
+    _log(plan, None, "voiceover_accepted_with_finding", gate=rej.get("gate"), reason=str(rej.get("reason"))[:500])
+    db.commit()
+    after_take(db, plan)
+    plan = db.get(Plan, plan.plan_id)
+    _set_meta(plan, status="ready", error=None)
+    db.commit()
+    return True
+
+
+def produce_audio(plan_id: int, subtitle_source: str = "auto") -> dict:
+    """Build the voiceover for a render request and repair it without asking anyone.
+
+    Up to ``voiceover_delivery.auto_repair.attempts`` builds; between two builds the cause of the failure is repaired
+    (``_repair``). After the last one a rejected take is still used (``accept_take``). Returns {"ok", "attempts",
+    "error"}; not ok only when no voice could be made at all."""
+    from app.p4_planning.audio.meta_merge import guard
+
+    cfg = load_settings("audio").get("voiceover_delivery")["auto_repair"]
+    db = guard(SessionLocal())
+    try:
+        for n in range(1, cfg["attempts"] + 1):
+            build_ai_audio_job(plan_id, subtitle_source)
+            db.expire_all()
+            plan = db.get(Plan, plan_id)
+            meta = _meta(plan)
+            vo = meta.get("voiceover") or {}
+            if meta.get("status") == "ready" and vo.get("status") == "generated":
+                return {"ok": True, "attempts": n, "error": None}
+            error = meta.get("error") or vo.get("status")
+            log.warning("plan %s: audio build %s of %s: %s", plan_id, n, cfg["attempts"], error)
+            if n < cfg["attempts"]:
+                try:
+                    _repair(db, plan, cfg)
+                except Exception:  # the next build is tried as it is
+                    db.rollback()
+                    log.warning("plan %s: audio repair failed", plan_id, exc_info=True)
+                if vo.get("rate_probe", {}).get("stop") and n == cfg["attempts"] - 1:
+                    _set_meta(plan, rate_probe_override={"reason": "last build of a render request", "by": "system"})
+                    db.commit()
+        plan = db.get(Plan, plan_id)
+        return {"ok": accept_take(db, plan), "attempts": cfg["attempts"], "error": error}
     finally:
         db.close()
 

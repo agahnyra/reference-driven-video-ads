@@ -55,7 +55,7 @@ def test_tempo_fit_for_overrides_by_language():
     assert (tr["below_syllables_per_sec"], tr["target_syllables_per_sec"], tr["max_ratio"]) == (5.5, 5.6, 1.05)
 
 
-def test_a_take_that_overruns_or_fails_n2_is_rejected():
+def test_only_a_take_that_overruns_is_rejected_and_the_rate_is_a_recommendation():
     ok = {"checks": [{"gate": "N-2", "measure": "syllables_per_sec", "value": 5.6, "min": 5.5, "max": 7.0,
                       "pass": True}]}
     assert fit_rejection({"overrun_sec": 0.0}, ok) is None
@@ -64,5 +64,4 @@ def test_a_take_that_overruns_or_fails_n2_is_rejected():
     assert r["gate"] == "N-2" and r["status"].startswith("rejected (N-2)") and "5.31 s past" in r["reason"]
     bad = {"checks": [{"gate": "N-2", "measure": "syllables_per_sec", "value": 3.65, "min": 4.95, "max": 6.3,
                        "pass": False}]}
-    r = fit_rejection({"overrun_sec": 0.0}, bad)
-    assert r["status"].startswith("rejected (N-2)") and "3.65 outside 4.95-6.3" in r["reason"]
+    assert fit_rejection({"overrun_sec": 0.0}, bad) is None

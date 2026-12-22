@@ -2388,7 +2388,7 @@ def produce_job(plan_id: int, aspect_ratio: str | None = None, overrides: dict |
     it. ``plan_meta.render.stage`` names the step in progress; a failure is stored as a failed render."""
     from app.p4_planning.audio.auto_music import after_approval
     from app.p4_planning.audio.meta_merge import guard
-    from app.p4_planning.audio.service import build_ai_audio_job, items_of
+    from app.p4_planning.audio.service import items_of, produce_audio
     from app.p4_planning.service import approve, reopen
 
     db = guard(SessionLocal())
@@ -2410,11 +2410,10 @@ def produce_job(plan_id: int, aspect_ratio: str | None = None, overrides: dict |
         if audio_needed(brief, plan):
             if plan.status == "approved":  # voice-led cuts move the storyboard, so it is approved again below
                 reopen(db, plan, user_id)
-            build_ai_audio_job(plan_id)  # commits in its own session and stores its error
+            made = produce_audio(plan_id)  # builds, repairs and commits in its own session
             db.refresh(plan)
-            audio = (plan.plan_meta or {}).get("audio") or {}
-            if audio.get("status") == "failed":
-                raise RenderError(f"the voiceover could not be produced: {audio.get('error')}")
+            if not made["ok"]:
+                raise RenderError(f"the voiceover could not be produced: {made['error']}")
             voiceover_ready(brief, plan)
         approved_now = plan.status != "approved"
         if approved_now:

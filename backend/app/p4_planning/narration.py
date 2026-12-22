@@ -856,9 +856,12 @@ def findings(answer: dict, ck: Checks) -> Findings:
                         f"({ck.voice['label']}: {ck.voice['hint']}), as the hook headline does")
     if retried(ck.say_show.get("level", "")):  # issue_levels: advisory_retry still goes back to the writer
         adv += say_show_errors(say_show_rows(groups, texts, ck), ck)
+    slow = slow_read_findings(texts, ck)
+    adv += slow
     lf = listen_findings(texts, ck)  # arc, emphasis, rhythm, flow, density: advisory; the listen part is ranked
     # an early landing beyond the take's reach (fc.listen, already in adv) ranks with the listen findings
-    return Findings(errs, adv + delivery_tag_errors(sents, texts, ck) + lf, round(gap, 2), fc.listen + lf)
+    return Findings(errs, adv + delivery_tag_errors(sents, texts, ck) + lf, round(gap, 2),
+                    slow + fc.listen + lf)
 
 
 def fixed_cut_errors(groups: list[tuple[int, list[int]]], texts: list[str], ck: Checks) -> list[str]:
@@ -1010,6 +1013,23 @@ def rate_floor_errors(groups: list[tuple[int, list[int]]], texts: list[str], ck:
     return [f"sentence {i + 1} on slot {num} cannot start before about {at:.1f} s, so the read before it would be "
             f"under {ck.rate_floor:g} syllables per second (N-2): add about {short} syllables before it "
             f"{fill_hint(ck)}"]
+
+
+def slow_read_findings(texts: list[str], ck: Checks) -> list[str]:
+    """Tell the writer when its pauses make the whole read slower than the N-2 floor.
+
+    The voice's pace is fixed, so the script sets the rate through its pauses: many short sentences read slower than
+    a few long ones. ``est_read_rate`` measures the script the way N-2 measures the take, before any paid read."""
+    if not ck.rate_floor or not texts:
+        return []
+    rate, ev = est_read_rate(texts, ck.lang, ck.cfg)
+    if not rate or rate >= ck.rate_floor:
+        return []
+    spare = ev["sec"] - ev.get("syllables_n2", 0) / ck.rate_floor
+    return [f"the {len(texts)} sentences read at about {rate:.2f} syllables per second, under {ck.rate_floor:g} (N-2), "
+            f"because {ev.get('pauses_sec', 0):.1f} s of it are pauses: take about {spare:.1f} s of pauses out by "
+            f"joining short sentences{joiners(ck.cfg.get('flow'), ck.lang)} and dropping commas; keep the length and "
+            "add no claim"]
 
 
 def fill_hint(ck: Checks) -> str:
@@ -1530,7 +1550,7 @@ def _record(plan: Plan, sents: list[dict], slots: list[SlotLine], ck: Checks, fp
     return v
 
 
-def rewrite_for_listener(db: Session, plan: Plan, feedback: str) -> dict:
+def rewrite_for_listener(db: Session, plan: Plan, feedback: str, trigger: str = "N-11 narration_flow") -> dict:
     """A forced model rewrite after the N-11 listener rejected the take; called once per audio job by
     build_ai_audio_job (audio.json voiceover_delivery.listener.flow_rewrite). The listener's verdict goes into the
     prompt as one more correction; the rounds, best round and critical/advisory rules are those of ensure_narration.
@@ -1547,13 +1567,14 @@ def rewrite_for_listener(db: Session, plan: Plan, feedback: str) -> dict:
     if not fb:
         raise ValueError("rewrite_for_listener needs the listener's verdict")
     svc._log(plan, None, "narration_listener_rewrite", reason=fb[:500])
-    v = ensure_narration(db, plan, force=True, listener=fb)
+    v = ensure_narration(db, plan, force=True, listener=fb, trigger=trigger)
     if v is None:
         raise NarrationUnusable(f"plan {plan.plan_id}: no narration (the voiceover is off or the model call failed)")
     return v
 
 
-def ensure_narration(db: Session, plan: Plan, force: bool = False, listener: str | None = None) -> dict | None:
+def ensure_narration(db: Session, plan: Plan, force: bool = False, listener: str | None = None,
+                     trigger: str = "N-11 narration_flow") -> dict | None:
     """The plan's narration (plan_meta.voiceover), written by the model when there is none or the storyboard changed
     since the model wrote it (clips, on-screen texts, call to action). None with the voiceover off (RQ2) or when the
     model call failed (the error is logged; audio then falls back to the slot lines). An editor's script (source
@@ -1610,7 +1631,7 @@ def ensure_narration(db: Session, plan: Plan, force: bool = False, listener: str
                  "model_version": res.model_version, "rounds": res.rounds, "remaining_errors": res.errors,
                  "advisories": res.advisories, "round_chosen": res.round_chosen,
                  "fact_check": res.fact_warnings, "llm_logs": res.logs,
-                 **({"rewrite": {"trigger": "N-11 narration_flow", "feedback": listener, "at": svc.now_iso()}}
+                 **({"rewrite": {"trigger": trigger, "feedback": listener, "at": svc.now_iso()}}
                     if listener else {}),
                  **_claim_record(cl, res.answer["sentences"], "model"),
                  "pace_check": rate_margin_warnings(groups_of(res.answer["sentences"]),

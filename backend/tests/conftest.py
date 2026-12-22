@@ -50,6 +50,18 @@ def isolated_cost_ledger(monkeypatch):
     return ledger
 
 
+@pytest.fixture(autouse=True)
+def isolated_queue(monkeypatch):
+    """Jobs a test enqueues never reach the running workers: test ids collide with real plans."""
+    from rq import Queue
+
+    from app.core import queue as q
+
+    monkeypatch.setattr(q, "queue", lambda name="default": Queue("pytest", connection=q.redis_conn()))
+    yield
+    Queue("pytest", connection=q.redis_conn()).delete(delete_jobs=True)
+
+
 def _run_database(base_url: str):
     """One throwaway database per pytest run, so parallel test runs never truncate each other's tables or
     deadlock. Set TEST_DB_SHARED=1 to use the configured database instead."""

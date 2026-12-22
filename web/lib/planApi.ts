@@ -28,6 +28,8 @@ export function renderFormats(doc: SettingsDocument | null | undefined): { forma
 
 export interface RenderState {
   status: RenderStatus;
+  /** Step in progress while the video is produced (status "queued") */
+  stage?: "audio" | "approval" | "music";
   /** Output format requested for this render */
   aspect_ratio?: AspectRatio;
   at?: string;
@@ -1017,4 +1019,13 @@ export function isPlanning(s: PlanningStatus | null | undefined): boolean {
 
 export function isRendering(r: RenderState | null | undefined): boolean {
   return !!r && (r.status === "queued" || r.status === "rendering");
+}
+
+/** What the running production is doing now. */
+export function renderStageLabel(r: RenderState | null | undefined): string {
+  if (r?.status === "rendering") return "Video render ediliyor…";
+  if (r?.stage === "audio") return "Seslendirme hazırlanıyor…";
+  if (r?.stage === "approval") return "Storyboard onaylanıyor…";
+  if (r?.stage === "music") return "Müzik hazırlanıyor…";
+  return "Sırada…";
 }

@@ -455,10 +455,18 @@ class RenderRequest(BaseModel):
 
 @router.post("/plans/{plan_id}/render", status_code=202)
 def render(plan_id: int, body: RenderRequest | None = None, db: Session = Depends(get_db),
-           _: User = Depends(editor)):
+           user: User = Depends(editor)):
+    """UC13: produce the video in one request. The job builds a missing voiceover, approves a draft storyboard
+    (UC10), adds the music and renders. Only blocking rule errors refuse it."""
     p = _plan(db, plan_id)
-    if p.status != "approved":
-        raise HTTPException(409, "approve the storyboard before rendering (UC10)")
+    if (p.plan_meta or {}).get("status") != "ready":
+        raise HTTPException(409, "the storyboard is not ready")
+    if p.status == "draft":
+        blocking = [i["message"] for i in svc.recheck(db, p) if blocks(i["level"])]
+        db.commit()
+        if blocking:
+            raise HTTPException(409, f"{len(blocking)} error(s) must be fixed before rendering: "
+                                     + "; ".join(blocking[:3]))
     rcfg = load_settings("render")
     ratio = (body.aspect_ratio if body else None) or rcfg.get("output")["aspect_ratio"]
     if ratio not in rcfg.get("formats"):
@@ -485,8 +493,7 @@ def render(plan_id: int, body: RenderRequest | None = None, db: Session = Depend
     p.plan_meta = {**(p.plan_meta or {}), "render": {"status": "queued", "aspect_ratio": ratio,
                                                      "overrides": overrides, "at": svc.now_iso()}}
     db.commit()
-    enqueue("app.p5_render.service.render_job", p.plan_id, ratio, *([overrides] if overrides else []),
-            job_timeout=3600)
+    enqueue("app.p5_render.service.produce_job", p.plan_id, ratio, overrides, user.user_id, job_timeout=5400)
     return _plan_summary(p)
 
 

@@ -276,9 +276,9 @@ def test_plan_storyboard_render_end_to_end(client, library, queued, db):
         # 1:1 is a render format too; an unknown ratio is still rejected
         assert client.post(f"/api/plans/{plan_id}/render", headers=h, json={"aspect_ratio": "2:3"}).status_code == 422
         assert client.post(f"/api/plans/{plan_id}/render", headers=h, json={"aspect_ratio": "1:1"}).status_code == 202
-        assert queued[-1][-1] == "1:1"
+        assert queued[-1][2] == "1:1"
         assert client.post(f"/api/plans/{plan_id}/render", headers=h, json={"aspect_ratio": "4:5"}).status_code == 202
-        assert queued[-1][-1] == "4:5"
+        assert queued[-1][2] == "4:5"
         # text style and end-card variant for one render only
         assert client.post(f"/api/plans/{plan_id}/render", headers=h,
                            json={"text_style": "nope"}).status_code == 422
@@ -286,14 +286,14 @@ def test_plan_storyboard_render_end_to_end(client, library, queued, db):
                            json={"end_card_variant": "nope"}).status_code == 422
         assert client.post(f"/api/plans/{plan_id}/render", headers=h,
                            json={"text_style": "kinetic_words", "end_card_variant": "split_frame"}).status_code == 202
-        assert queued[-1][-1] == {"text_style": "kinetic_words", "end_card_variant": "split_frame"}
+        assert queued[-1][3] == {"text_style": "kinetic_words", "end_card_variant": "split_frame"}
         # edit profile and colour look for one render only (classic = the plain look)
         for body in ({"edit_profile": "nope"}, {"look": "nope"}):
             r = client.post(f"/api/plans/{plan_id}/render", headers=h, json=body)
             assert r.status_code == 422 and "unknown" in r.json()["detail"]
         assert client.post(f"/api/plans/{plan_id}/render", headers=h,
                            json={"edit_profile": "classic", "look": "natural"}).status_code == 202
-        assert queued[-1][-1] == {"edit_profile": "classic", "look": "natural"}
+        assert queued[-1][3] == {"edit_profile": "classic", "look": "natural"}
         for ratio, size in (("4:5", (1080, 1350)), ("16:9", (1920, 1080))):
             cf = render_plan(db, db.get(Plan, plan_id), ratio)
             pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json",

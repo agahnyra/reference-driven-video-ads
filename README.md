@@ -186,8 +186,9 @@ A first ad, in the panel:
    import them from there.
 3. Run the analysis. The model answers the fixed observation questions and the code scores every clip.
 4. Write a brief: product, audience, objective, format and length.
-5. Create a plan from a template. Review the storyboard, change slots if needed, and approve it.
-6. Build the voiceover and music, approve them, then render. Each render comes with an edit report.
+5. Create a plan from a template. Review the storyboard and change slots if needed.
+6. Click render. The missing voiceover and music are produced, the storyboard is approved and the video is
+   rendered, in that order. Each render comes with an edit report.
 
 To stop the stack, run `docker compose down`. `docker compose down -v` also deletes the database volume; the
 files under `storage/` remain until you remove them.

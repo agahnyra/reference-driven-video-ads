@@ -10,7 +10,7 @@ export type PlanStepState = "done" | "current" | "busy" | "blocked" | "upcoming"
 
 export interface PlanStepAction {
   label: string;
-  /** in-page anchor ("#approve"), plan tab ("?tab=audio") or another page ("/creatives/12") */
+  /** in-page anchor ("#render"), plan tab ("?tab=audio") or another page ("/creatives/12") */
   href: string;
 }
 
@@ -90,9 +90,7 @@ export function computePlanSteps(
             ? "done"
             : audioStatus === "failed"
               ? "failed"
-              : approved || errs > 0
-                ? "upcoming"
-                : "current",
+              : "upcoming",
       detail: !ready
         ? "Plan hazır olunca"
         : audioBuilding
@@ -101,39 +99,35 @@ export function computePlanSteps(
             ? "Hazır"
             : audioStatus === "failed"
               ? "Ses planı başarısız"
-              : "Seslendirme ve müzik henüz hazırlanmadı",
+              : "Render ile otomatik hazırlanır",
       action: ready ? { label: "Ses sekmesini aç", href: "?tab=audio" } : undefined,
     },
     {
       key: "approve",
       title: "Onay",
-      // Audio comes before approval; approval is still possible, so not blocked.
-      state: approved ? "done" : !ready || errs > 0 ? "blocked" : audioStatus === "ready" ? "current" : "upcoming",
+      state: approved ? "done" : !ready || errs > 0 ? "blocked" : "upcoming",
       detail: approved
         ? "Onaylandı"
         : !ready
           ? "Plan hazır olunca"
           : errs > 0
             ? "Önce hataları düzeltin"
-            : audioStatus === "ready"
-              ? "Storyboard'u onaylayın"
-              : "Ses planından sonra",
-      action: ready && !approved && errs === 0 ? { label: "Onaya git", href: "#approve" } : undefined,
+            : "Render ile otomatik onaylanır",
     },
     {
       key: "render",
       title: "Render",
-      state: rendering ? "busy" : latest ? "done" : p.render?.status === "failed" ? "failed" : approved ? "current" : "blocked",
+      state: rendering ? "busy" : latest ? "done" : p.render?.status === "failed" ? "failed" : ready && errs === 0 ? "current" : "blocked",
       detail: rendering
         ? "Video render ediliyor"
         : latest
           ? `${videos.length > 1 ? `${videos.length} video · ` : ""}Video #${latest.creative_id} hazır`
           : p.render?.status === "failed"
             ? "Render başarısız"
-            : approved
-              ? "Format seçip render edin"
-              : "Onaydan sonra",
-      action: approved && !rendering ? { label: latest ? "Render seçenekleri" : "Render et", href: "#render" } : undefined,
+            : ready && errs === 0
+              ? "Tek tıkla ses, müzik ve video hazırlanır"
+              : "Hatalar düzeltilince",
+      action: ready && errs === 0 && !rendering ? { label: latest ? "Render seçenekleri" : "Render et", href: "#render" } : undefined,
     },
     {
       key: "review",

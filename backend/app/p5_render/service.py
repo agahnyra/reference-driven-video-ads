@@ -6,6 +6,7 @@ import html
 import json
 import logging
 import re
+import time
 import traceback
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -18,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.core import storage
 from app.core.db import SessionLocal
+from app.core.queue import enqueue
 from app.core.rules import load_settings
 from app.models import AudioPlan, Brief, Clip, Creative, Media, Plan, Project, Shot
 from app.p1_brief.context import language_info
@@ -2342,6 +2344,103 @@ def render_plan(db: Session, plan: Plan, aspect_ratio: str | None = None, overri
     creative.edit_report_path = f"{base}/edit_report.json"
     db.commit()
     return creative
+
+
+def audio_needed(brief: Brief, plan: Plan) -> bool:
+    """True when the brief requires a voiceover and the plan has no current take: none was generated, it was
+    rejected, or the narration changed after it was recorded."""
+    from app.p4_planning.service import take_words
+    from app.p5_render.qa import vo_required
+
+    if not vo_required(brief, load_settings("qa").get("naturalness")["vo_required"]):
+        return False
+    meta = plan.plan_meta or {}
+    audio = meta.get("audio") or {}
+    if (audio.get("voiceover") or {}).get("status") != "generated":
+        return True
+    scripted = bool((meta.get("voiceover") or {}).get("sentences"))
+    return scripted and audio.get("subtitle_source") == "voiceover" and take_words(meta) is None
+
+
+def _wait_for_audio_build(plan_id: int) -> None:
+    """Wait while another worker builds this plan's audio, so the same voiceover is not generated twice."""
+    from rq.job import Job
+    from rq.registry import StartedJobRegistry
+
+    from app.core.queue import queue
+
+    q = queue()
+    poll = load_settings("audio").get("auto_music")["render_poll_sec"]
+    while True:
+        running = Job.fetch_many(StartedJobRegistry(queue=q).get_job_ids(), connection=q.connection)
+        if not any(j and j.func_name.endswith("build_ai_audio_job") and j.args and j.args[0] == plan_id
+                   for j in running):
+            return
+        time.sleep(poll)
+
+
+def produce_job(plan_id: int, aspect_ratio: str | None = None, overrides: dict | None = None,
+                user_id: int | None = None) -> None:
+    """RQ entry point of the render button: build the missing audio, approve the storyboard, add the music and
+    queue the render.
+
+    Only missing steps run. The render request is the user's approval (UC10); a blocking rule error still stops
+    it. ``plan_meta.render.stage`` names the step in progress; a failure is stored as a failed render."""
+    from app.p4_planning.audio.auto_music import after_approval
+    from app.p4_planning.audio.meta_merge import guard
+    from app.p4_planning.audio.service import build_ai_audio_job, items_of
+    from app.p4_planning.service import approve, reopen
+
+    db = guard(SessionLocal())
+
+    def stage(name: str) -> None:
+        plan.plan_meta = {**(plan.plan_meta or {}), "render": {
+            "status": "queued", "stage": name, "aspect_ratio": aspect_ratio, "overrides": overrides or {},
+            "at": now_iso()}}
+        db.commit()
+
+    try:
+        plan = db.get(Plan, plan_id)
+        if plan is None:
+            return
+        brief = db.get(Brief, plan.brief_id)
+        stage("audio")
+        _wait_for_audio_build(plan_id)
+        db.refresh(plan)
+        if audio_needed(brief, plan):
+            if plan.status == "approved":  # voice-led cuts move the storyboard, so it is approved again below
+                reopen(db, plan, user_id)
+            build_ai_audio_job(plan_id)  # commits in its own session and stores its error
+            db.refresh(plan)
+            audio = (plan.plan_meta or {}).get("audio") or {}
+            if audio.get("status") == "failed":
+                raise RenderError(f"the voiceover could not be produced: {audio.get('error')}")
+            voiceover_ready(brief, plan)
+        approved_now = plan.status != "approved"
+        if approved_now:
+            stage("approval")
+            approve(db, plan, user_id)
+        a = db.scalar(select(AudioPlan).where(AudioPlan.plan_id == plan_id))
+        has_music = a is not None and any(f.type == "music" for _, f in items_of(db, a))
+        music = (((plan.plan_meta or {}).get("audio") or {}).get("auto_music") or {}).get("status")
+        stage("music")
+        if approved_now or (not has_music and music in (None, "failed")):
+            try:  # a music failure never stops the video (edit-report warning)
+                after_approval(db, plan, user_id)
+            except Exception:
+                db.rollback()
+                log.warning("music before render failed for plan %s", plan_id, exc_info=True)
+        # the music job was queued first, and render_job waits for it
+        enqueue("app.p5_render.service.render_job", plan_id, aspect_ratio, overrides or {}, job_timeout=3600)
+    except Exception as e:
+        db.rollback()
+        log.error("producing plan %s failed: %s", plan_id, traceback.format_exc())
+        plan = db.get(Plan, plan_id)
+        if plan is not None:
+            plan.plan_meta = {**(plan.plan_meta or {}), "render": {"status": "failed", "error": str(e)[:2000]}}
+            db.commit()
+    finally:
+        db.close()
 
 
 def render_job(plan_id: int, aspect_ratio: str | None = None, overrides: dict | None = None) -> None:

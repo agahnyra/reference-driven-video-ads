@@ -20,14 +20,14 @@ test("errors block approval and make 'fix errors' the next step", () => {
   assert.equal(steps.find((s) => s.key === "approve")?.state, "blocked");
 });
 
-test("warnings only: audio plan, then approval", () => {
+test("warnings only: render is the next step, with or without audio", () => {
   const noAudio = computePlanSteps({ ...base, issues: [{ level: "warning" }] }, { status: null });
   assert.equal(noAudio.steps[1].detail, "Hata yok · 1 uyarı");
-  assert.equal(noAudio.next?.key, "audio");
+  assert.equal(noAudio.next?.key, "render");
   assert.equal(noAudio.steps.find((x) => x.key === "approve")?.state, "upcoming");
   const withAudio = computePlanSteps({ ...base, issues: [{ level: "warning" }] }, { status: "ready" });
-  assert.equal(withAudio.next?.key, "approve");
-  assert.equal(withAudio.next?.action?.href, "#approve");
+  assert.equal(withAudio.next?.key, "render");
+  assert.equal(withAudio.next?.action?.href, "#render");
 });
 
 test("approved → render; rendered → review of this plan's own latest video", () => {

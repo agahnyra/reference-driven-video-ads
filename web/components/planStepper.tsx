@@ -19,7 +19,7 @@ const STATE_STYLE: Record<PlanStepState, { ring: string; text: string }> = {
   upcoming: { ring: "bg-white text-slate-400 ring-1 ring-slate-300", text: "text-slate-500" },
 };
 
-/** "#approve" / "?tab=audio" are relative to this plan's page; other hrefs are absolute. */
+/** "#render" / "?tab=audio" are relative to this plan's page; other hrefs are absolute. */
 function resolve(planId: number, href: string): string {
   return href.startsWith("#") || href.startsWith("?") ? `/plans/${planId}${href}` : href;
 }

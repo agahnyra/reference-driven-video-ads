@@ -61,6 +61,7 @@ import {
   isAudioBuilding,
   isPlanning,
   isRendering,
+  renderStageLabel,
   planApi,
   renderFormats,
   type ClipCard,
@@ -167,7 +168,7 @@ function Storyboard() {
       wasRendering.current = false;
       if (p.render?.status === "done") toast.success("Video hazır", "Render tamamlandı; videoyu inceleyip onaylayabilirsiniz.");
       if (p.render?.status === "failed") toast.error("Render başarısız", p.render.error ?? undefined);
-      void progress.reload();
+      void Promise.all([progress.reload(), audio.reload(), feedback.reload()]);
     }
   }, [p]);
 
@@ -384,7 +385,6 @@ function Storyboard() {
               levels={levels}
               slots={allSlots}
               onChanged={refreshAll}
-              reloadPlan={() => plan.reload()}
               editOptions={editOptions.data ?? null}
             />
           </aside>
@@ -439,7 +439,7 @@ function Storyboard() {
           plans={progress.data?.plans ?? []}
           projectId={p.project_id}
           hidePlanFilter
-          emptyHint="Storyboard onaylanıp render edilince bu storyboard'un videoları burada görünür."
+          emptyHint="Render edilince bu storyboard'un videoları burada görünür."
         />
       )}
 
@@ -468,7 +468,7 @@ function Storyboard() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Control panel: approve (UC10) → render options (format, text style, end card) → render (UC13) → videos
+// Control panel: checks → render (UC13; also approves the storyboard, UC10) → videos
 
 function ControlPanel({
   plan: p,
@@ -478,7 +478,6 @@ function ControlPanel({
   levels,
   slots,
   onChanged,
-  reloadPlan,
   editOptions,
 }: {
   plan: PlanDetail;
@@ -488,7 +487,6 @@ function ControlPanel({
   levels: IssueLevels;
   slots: PlanSlot[];
   onChanged: () => Promise<void>;
-  reloadPlan: () => Promise<void>;
   editOptions: EditOptions | null;
 }) {
   const toast = useToast();
@@ -522,16 +520,6 @@ function ControlPanel({
     }
   }
 
-  const approve = () =>
-    run("approve", async () => {
-      try {
-        await planApi.approve(p.plan_id);
-        toast.success("Storyboard onaylandı", "Değişmeyen slotlar kabul edilmiş öneri olarak kaydedildi. Şimdi render seçeneklerini belirleyin.");
-      } finally {
-        await onChanged();
-      }
-    });
-
   const render = () =>
     run("render", async () => {
       await planApi.render(p.plan_id, aspectRatio, {
@@ -540,8 +528,8 @@ function ControlPanel({
         ...(renderProfile ? { edit_profile: renderProfile } : {}),
         ...(renderLook ? { look: renderLook } : {}),
       });
-      toast.info("Render sıraya alındı", `${aspectRatio} · birkaç dakika sürebilir.`);
-      await reloadPlan();
+      toast.info("Video hazırlanıyor", "Eksik ses ve müzik üretilir, ardından video render edilir. Başka bir şey yapmanız gerekmez.");
+      await onChanged();
     });
 
   const reopen = () =>
@@ -597,18 +585,18 @@ function ControlPanel({
         )}
       </Card>
 
-      {/* Step 3: approve */}
-      {p.status === "draft" && (
-        <Card title="Storyboard onayı" icon="check" id="approve" className="scroll-mt-6">
-          <p className="mb-4 text-sm text-slate-600">
-            Klipleri, kırpmaları ve ekran metinlerini kontrol edin. Onaydan sonra render seçenekleri açılır.
-          </p>
+      {/* Render: one click builds the missing audio, approves the storyboard, adds the music and renders */}
+      {p.planning_status === "ready" && (
+        <Card title="Video" icon="clapper" id="render" className="scroll-mt-6">
           {canEdit ? (
-            <>
+            <div className="space-y-4">
+              <p className="text-sm text-slate-600">
+                Tek tıkla seslendirme, müzik ve video sırayla hazırlanır. Render etmek storyboard&apos;u da onaylar.
+              </p>
               {errs.length > 0 && (
-                <div className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900 ring-1 ring-inset ring-rose-200">
+                <div className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900 ring-1 ring-inset ring-rose-200">
                   <div className="font-semibold">
-                    {errs.length} {errWord} onayı engelliyor
+                    {errs.length} {errWord} render&apos;ı engelliyor
                   </div>
                   <ul className="mt-1 space-y-0.5 text-xs">
                     {errs.map((i, k) => (
@@ -621,28 +609,6 @@ function ControlPanel({
                   </ul>
                 </div>
               )}
-              <Button
-                className="w-full"
-                size="lg"
-                icon="check"
-                loading={busy === "approve"}
-                disabled={busy !== null || errs.length > 0}
-                onClick={() => void approve()}
-              >
-                Storyboard&apos;u onayla
-              </Button>
-            </>
-          ) : (
-            <p className="text-xs text-slate-500">Salt okunur görünüm.</p>
-          )}
-        </Card>
-      )}
-
-      {/* Step 4: render options */}
-      {p.status === "approved" && (
-        <Card title="Render seçenekleri" icon="clapper" id="render">
-          {canEdit ? (
-            <div className="space-y-4">
               <div>
                 <div className="mb-1.5 text-sm font-medium text-slate-700">Format</div>
                 <div className="grid grid-cols-3 gap-2">
@@ -706,12 +672,14 @@ function ControlPanel({
                   </Link>
                 </>
               )}
-              <Button className="w-full" size="lg" icon="play" loading={busy === "render" || rendering} disabled={busy !== null} onClick={() => void render()}>
-                {rendering ? "Render ediliyor…" : p.render?.status === "done" ? "Yeniden render et" : "Videoyu render et"}
+              <Button className="w-full" size="lg" icon="play" loading={busy === "render" || rendering} disabled={busy !== null || rendering || errs.length > 0} onClick={() => void render()}>
+                {rendering ? renderStageLabel(p.render) : p.render?.status === "done" ? "Yeniden render et" : "Videoyu render et"}
               </Button>
-              <Button className="w-full" variant="ghost" size="sm" icon="edit" disabled={busy !== null || rendering} onClick={() => void reopen()}>
-                Storyboard&apos;u değişiklik için aç
-              </Button>
+              {p.status === "approved" && (
+                <Button className="w-full" variant="ghost" size="sm" icon="edit" disabled={busy !== null || rendering} onClick={() => void reopen()}>
+                  Storyboard&apos;u değişiklik için aç
+                </Button>
+              )}
             </div>
           ) : (
             <p className="text-xs text-slate-500">Salt okunur görünüm.</p>
@@ -730,7 +698,7 @@ function ControlPanel({
           <ul className="divide-y divide-slate-100">
             {rendering && (
               <li className="flex items-center gap-2 px-5 py-3 text-sm text-sky-700">
-                <Spinner /> {p.render?.aspect_ratio ?? ""} render ediliyor…
+                <Spinner /> {p.render?.aspect_ratio ?? ""} · {renderStageLabel(p.render)}
               </li>
             )}
             {[...p.creatives]

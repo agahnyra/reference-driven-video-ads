@@ -64,6 +64,16 @@ def test_early_absorb_sec_from_the_settings():
     assert rm.early_absorb_sec("en", [], 0.0, 0.0, 0) == 0.1
 
 
+def test_a_slot_never_outgrows_its_clip_when_the_room_after_a_cut_is_exactly_used_up():
+    """Slot 4 follows a cut that moved as far as slots 4 and 5 allow, so its own earliest and latest end coincide."""
+    lengths = [1.733, 3.015, 1.814, 1.876, 1.0, 2.062, 3.5]
+    ranges = [(1.35, 2.25), (2.25, 3.75), (1.406, 2.344), (1.406, 2.344), (1.0, 1.25), (2.0, 2.5), (2.25, 3.75)]
+    max_len = [2.9, 3.5, 2.0, 1.883, 3.6, 3.5, 3.5]
+    out, _ = cuts_to_voice(lengths, ranges, max_len, {1: 1.574, 2: 4.386, 3: 6.234}, None, {5, 6}, 0.0)
+    _valid(out, ranges, max_len, sum(lengths))
+    assert _cuts(out)[2] == 6.305
+
+
 def test_a_headline_slot_never_shrinks_below_its_reading_minimum(monkeypatch):
     """fit_plan_to_voice raises a text slot's lower bound to headline_min_sec, never above the slot's current length."""
     from types import SimpleNamespace

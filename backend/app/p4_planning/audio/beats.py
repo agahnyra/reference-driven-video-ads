@@ -188,7 +188,8 @@ def cuts_to_voice(lengths: list[float], ranges: list[tuple[float, float]], max_l
             nt = next((j for j in sorted(targets) if k < j < nxt), None)
             if nt is not None:  # room for the next voice-led cut that wants to come earlier
                 want = min(want, targets[nt] - sum(lo[k:nt]))
-        c = round(min(max(want, a), b), 3) if a <= b else old[k]
+        # a and b can meet in one point; cuts are rounded to 1 ms, so a may then sit a hair above b
+        c = round(min(max(want, a), b), 3) if a <= b + 1e-3 else old[k]
         if abs(c - old[k]) > 1e-3 or (k in targets and abs(c - want) > 1e-3):
             note = {"cut": k, "from": old[k], "to": c, "reason": "voice-led cut" if k in targets else "follows"}
             if k in targets and abs(c - want) > 1e-3:
